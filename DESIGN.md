@@ -9,11 +9,11 @@ Herramienta operativa y de lectura para equipos de convivencia escolar. Se usa e
 
 ## Superficies
 
-| Token | Valor | Uso |
-|---|---|---|
-| `bg-surface` | `#f3f7fa` | Fondo de página (`body`) |
+| Token               | Valor     | Uso                                           |
+| ------------------- | --------- | --------------------------------------------- |
+| `bg-surface`        | `#f3f7fa` | Fondo de página (`body`)                      |
 | `bg-surface-sunken` | `#f8fafc` | Paneles internos, timeline, cuerpo de modales |
-| `bg-white` | `#fff` | Tarjetas, tablas y controles elevados |
+| `bg-white`          | `#fff`    | Tarjetas, tablas y controles elevados         |
 
 No se inventan fondos nuevos con hex sueltos. Un hex solo se acepta en documento impreso, exportación a Excel o preview de carta.
 
@@ -33,13 +33,13 @@ Escalas: `brand` (azul institucional), `secondary` (naranja), `neutral`, y sever
 
 Inter para UI, JetBrains Mono para números, fechas y códigos de expediente.
 
-| Rol | Clase |
-|---|---|
-| Título de página | `text-2xl font-bold` |
+| Rol                       | Clase                                           |
+| ------------------------- | ----------------------------------------------- |
+| Título de página          | `text-2xl font-bold`                            |
 | Título de sección / modal | `text-sm font-bold` o `text-base font-semibold` |
-| Cuerpo | `text-sm` (14px) |
-| Secundario | `text-xs` (12px) |
-| Metadatos y chips | `text-11px` |
+| Cuerpo                    | `text-sm` (14px)                                |
+| Secundario                | `text-xs` (12px)                                |
+| Metadatos y chips         | `text-11px`                                     |
 
 Piso absoluto: **11px**. No existen `text-8px`, `text-9px` ni `text-[Npx]`: la escala vive en `@theme` (`text-11px`, `text-13px`). Cualquier texto que se lea en flujo va en `text-xs` o superior.
 

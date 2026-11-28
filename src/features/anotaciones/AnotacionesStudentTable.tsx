@@ -359,27 +359,48 @@ export default memo(function AnotacionesStudentTable({
           <table className="min-w-full">
             <thead className="border-b border-neutral-200/60 bg-neutral-50">
               <tr aria-label="Estado de carga de estudiantes">
-                <th scope="col" className="px-4 py-3 text-left font-semibold text-neutral-700 text-xs">
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-left font-semibold text-neutral-700 text-xs"
+                >
                   Estudiante
                 </th>
 
-                <th scope="col" className="hidden px-4 py-3 text-left font-semibold text-neutral-700 text-xs md:table-cell">
+                <th
+                  scope="col"
+                  className="hidden px-4 py-3 text-left font-semibold text-neutral-700 text-xs md:table-cell"
+                >
                   Curso
                 </th>
 
-                <th scope="col" className="px-4 py-3 text-center font-semibold text-neutral-700 text-xs">
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-center font-semibold text-neutral-700 text-xs"
+                >
                   Positivas
                 </th>
-                <th scope="col" className="px-4 py-3 text-center font-semibold text-neutral-700 text-xs">
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-center font-semibold text-neutral-700 text-xs"
+                >
                   Negativas
                 </th>
-                <th scope="col" className="hidden px-4 py-3 text-left font-semibold text-neutral-700 text-xs lg:table-cell">
+                <th
+                  scope="col"
+                  className="hidden px-4 py-3 text-left font-semibold text-neutral-700 text-xs lg:table-cell"
+                >
                   Último Registro
                 </th>
-                <th scope="col" className="px-4 py-3 text-left font-semibold text-neutral-700 text-xs">
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-left font-semibold text-neutral-700 text-xs"
+                >
                   Estado
                 </th>
-                <th scope="col" className="hidden px-4 py-3 text-left font-semibold text-neutral-700 text-xs md:table-cell">
+                <th
+                  scope="col"
+                  className="hidden px-4 py-3 text-left font-semibold text-neutral-700 text-xs md:table-cell"
+                >
                   Estado de cartas
                 </th>
               </tr>

@@ -506,19 +506,34 @@ export default function StudentsPanel({ privacyMode }: StudentsPanelProps) {
                         <table className="w-full text-left">
                           <thead>
                             <tr className="border-neutral-100 border-b">
-                              <th scope="col" className="px-5 py-3 font-semibold text-neutral-700 text-xs">
+                              <th
+                                scope="col"
+                                className="px-5 py-3 font-semibold text-neutral-700 text-xs"
+                              >
                                 Nombre
                               </th>
-                              <th scope="col" className="px-5 py-3 font-semibold text-neutral-700 text-xs">
+                              <th
+                                scope="col"
+                                className="px-5 py-3 font-semibold text-neutral-700 text-xs"
+                              >
                                 RUN
                               </th>
-                              <th scope="col" className="hidden px-5 py-3 font-semibold text-neutral-700 text-xs sm:table-cell">
+                              <th
+                                scope="col"
+                                className="hidden px-5 py-3 font-semibold text-neutral-700 text-xs sm:table-cell"
+                              >
                                 Curso
                               </th>
-                              <th scope="col" className="px-5 py-3 font-semibold text-neutral-700 text-xs">
+                              <th
+                                scope="col"
+                                className="px-5 py-3 font-semibold text-neutral-700 text-xs"
+                              >
                                 Actividad
                               </th>
-                              <th scope="col" className="hidden px-5 py-3 font-semibold text-neutral-700 text-xs md:table-cell">
+                              <th
+                                scope="col"
+                                className="hidden px-5 py-3 font-semibold text-neutral-700 text-xs md:table-cell"
+                              >
                                 Última actividad
                               </th>
                             </tr>

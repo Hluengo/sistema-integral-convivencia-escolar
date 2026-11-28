@@ -30,12 +30,12 @@ La plataforma ayuda a documentar el trabajo; la valoración de los hechos, las m
 
 Capturas tomadas de la aplicación en producción el 20 de noviembre de 2026, con el modo de privacidad activado. Las vistas de expedientes y anotaciones se encuadraron para no mostrar registros individuales. Las cifras del panel corresponden a la instancia mostrada y no representan resultados de otros establecimientos.
 
-| Panel de gestión | Asistente legal |
-| :---: | :---: |
+|                                  Panel de gestión                                   |                                   Asistente legal                                   |
+| :---------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------: |
 | ![Panel actual con indicadores y etapas procesales](docs/screenshots/dashboard.jpg) | ![Vista actual del revisor de debido proceso](docs/screenshots/asistente-legal.jpg) |
 
-| Expedientes | Anotaciones |
-| :---: | :---: |
+|                                            Expedientes                                             |                                            Anotaciones                                             |
+| :------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------: |
 | ![Controles actuales de expedientes, sin registros individuales](docs/screenshots/expedientes.jpg) | ![Controles actuales de anotaciones, sin registros individuales](docs/screenshots/anotaciones.jpg) |
 
 [Ver también el formulario de un nuevo expediente](docs/screenshots/nuevo-expediente.jpg).
@@ -44,14 +44,14 @@ Capturas tomadas de la aplicación en producción el 20 de noviembre de 2026, co
 
 ![Infografía de las seis áreas de Gestión de Casos](docs/infografias/modulos-plataforma.svg)
 
-| Área | Funciones disponibles |
-| --- | --- |
-| **Expedientes** | Consultar etapas, responsables, bitácora y acciones del procedimiento. |
-| **Anotaciones** | Revisar el historial por estudiante, la clasificación y el estado de cartas asociadas. |
-| **Documentos** | Preparar documentos institucionales e imprimirlos con registro de actuaciones. |
-| **Reportes** | Filtrar información, visualizar indicadores y exportar datos a Excel. |
-| **Administración** | Gestionar usuarios, roles, cursos, estudiantes y configuración institucional. |
-| **Privacidad** | Enmascarar nombres y RUT en pantalla mediante el modo de privacidad. |
+| Área               | Funciones disponibles                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| **Expedientes**    | Consultar etapas, responsables, bitácora y acciones del procedimiento.                 |
+| **Anotaciones**    | Revisar el historial por estudiante, la clasificación y el estado de cartas asociadas. |
+| **Documentos**     | Preparar documentos institucionales e imprimirlos con registro de actuaciones.         |
+| **Reportes**       | Filtrar información, visualizar indicadores y exportar datos a Excel.                  |
+| **Administración** | Gestionar usuarios, roles, cursos, estudiantes y configuración institucional.          |
+| **Privacidad**     | Enmascarar nombres y RUT en pantalla mediante el modo de privacidad.                   |
 
 Las secciones disponibles para cada persona dependen de su rol y permisos en el establecimiento.
 
@@ -79,12 +79,12 @@ flowchart LR
     SB --> AUTH["Auth, PostgreSQL y Storage"]
 ```
 
-| Carpeta | Contenido |
-| --- | --- |
-| `src/` | Interfaz, módulos funcionales y servicios compartidos. |
-| `server/` y `api/` | API, autenticación y entrada para despliegue. |
-| `supabase/` | Migraciones, políticas de acceso y validación. |
-| `docs/` | [Guía de documentación](docs/README.md), arquitectura, operación y referencias. |
+| Carpeta            | Contenido                                                                       |
+| ------------------ | ------------------------------------------------------------------------------- |
+| `src/`             | Interfaz, módulos funcionales y servicios compartidos.                          |
+| `server/` y `api/` | API, autenticación y entrada para despliegue.                                   |
+| `supabase/`        | Migraciones, políticas de acceso y validación.                                  |
+| `docs/`            | [Guía de documentación](docs/README.md), arquitectura, operación y referencias. |
 
 ### Desarrollo local
 
@@ -101,15 +101,15 @@ npm run dev
 
 La aplicación de desarrollo se sirve en `http://localhost:3000`. El archivo `.env.example` enumera las variables y distingue las claves de servidor. Nunca incluyas secretos ni datos de estudiantes en un commit.
 
-| Comando | Propósito |
-| --- | --- |
-| `npm run dev` | Iniciar el servidor y Vite en desarrollo. |
-| `npm run typecheck` | Revisar tipos de TypeScript. |
-| `npm run lint:code` | Revisar el código con ESLint. |
-| `npm run test` | Ejecutar pruebas unitarias y de integración. |
-| `npm run test:e2e` | Ejecutar pruebas de navegador. |
-| `npm run build` | Construir la web y las entradas del servidor. |
-| `npm run ci` | Ejecutar el control de calidad configurado. |
+| Comando             | Propósito                                     |
+| ------------------- | --------------------------------------------- |
+| `npm run dev`       | Iniciar el servidor y Vite en desarrollo.     |
+| `npm run typecheck` | Revisar tipos de TypeScript.                  |
+| `npm run lint:code` | Revisar el código con ESLint.                 |
+| `npm run test`      | Ejecutar pruebas unitarias y de integración.  |
+| `npm run test:e2e`  | Ejecutar pruebas de navegador.                |
+| `npm run build`     | Construir la web y las entradas del servidor. |
+| `npm run ci`        | Ejecutar el control de calidad configurado.   |
 
 Para la configuración de despliegue, consulta [la guía de Vercel y Supabase](docs/DEPLOY.md). Para decisiones de diseño y desarrollo, consulta la [guía de documentación](docs/README.md) y el [manual de ingeniería](docs/engineering/HANDBOOK.md).
 
