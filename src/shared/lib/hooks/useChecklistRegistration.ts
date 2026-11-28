@@ -167,7 +167,7 @@ export function useChecklistRegistration({
           : "causa",
       );
     },
-    [causa.bitacora, causa.incidenteId, getResponsableName],
+    [causa.bitacora, causa.id, causa.incidenteId, getResponsableName],
   );
 
   const handleFileChange = useCallback(
