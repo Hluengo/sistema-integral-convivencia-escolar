@@ -99,7 +99,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-La aplicación de desarrollo se sirve en `http://localhost:3001`. El archivo `.env.example` enumera las variables y distingue las claves de servidor. Nunca incluyas secretos ni datos de estudiantes en un commit.
+La aplicación de desarrollo se sirve en `http://localhost:3000`. El archivo `.env.example` enumera las variables y distingue las claves de servidor. Nunca incluyas secretos ni datos de estudiantes en un commit.
 
 | Comando | Propósito |
 | --- | --- |
