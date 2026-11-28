@@ -1,0 +1,3 @@
+# Normaliza a LF en el repositorio y en el checkout, en cualquier sistema.
+# Evita diffs completos por CRLF y que `prettier --check` falle sin motivo.
+* text=auto eol=lf
