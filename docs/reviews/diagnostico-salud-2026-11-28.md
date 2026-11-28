@@ -5,24 +5,24 @@
 > **Entorno local:** Windows, Node **v26.5.0**, npm 11.17.0 (sin nvm/fnm/volta)
 > **CI de referencia:** `.github/workflows/ci.yml`, Node **22**
 > **Alcance:** typecheck, lint, tests+cobertura, build, presupuesto de bundle, auditoría de dependencias, formato, y prueba de humo de la app (dev y producción)
-> **Método:** ejecución real de los comandos del proyecto. Sin escrituras en Supabase, sin commit, sin deploy.
+> **Método:** ejecución real de los comandos del proyecto. Sin escrituras en Supabase ni deploy. Las correcciones derivadas de este diagnóstico se registran en la sección 6.
 
 ---
 
 ## 1. Resumen ejecutivo
 
-| Frente | Comando | Resultado | Veredicto |
-|---|---|---|---|
-| Tipos | `npm run typecheck` | 0 errores (`strict: true`) | ✅ |
-| Lint | `npm run lint:code` | 0 errores, **1 warning** | ✅ |
-| Tests | `npm run test:coverage` | **1.033/1.033**, 219 suites, 44,5 s | ✅ |
-| Cobertura | (mismo comando) | líneas **91,37 %** · ramas 82,92 % · funciones 91,76 % (umbral 80 %) | ✅ |
-| Build | `npm run build` | 2.291 módulos, 1,76 s; `server.cjs` 227,3 kB; `api/index.js` 222,3 kB | ✅ |
-| Presupuesto JS | `npm run check:bundle` | inicial 771,6 kB/972,8 kB (79 %) · total 2,17 MB/3,15 MB (69 %) | ✅ |
-| Dependencias | `npm audit --omit=dev` | 0 vulnerabilidades | ✅ |
-| Formato | `npm run format:check` | **29 archivos** con CRLF | ⚠️ |
-| Humo dev | `PORT=3999 npm run dev` | 200, cliente Vite inyectado, `#root` presente | ✅ |
-| Humo prod | `NODE_ENV=production node dist/server.cjs` | 200, `/api/health` 200, `/api/admin/institution` 401, CSP + HSTS + nosniff | ✅ |
+| Frente         | Comando                                    | Resultado                                                                  | Veredicto |
+| -------------- | ------------------------------------------ | -------------------------------------------------------------------------- | --------- |
+| Tipos          | `npm run typecheck`                        | 0 errores (`strict: true`)                                                 | ✅        |
+| Lint           | `npm run lint:code`                        | 0 errores, **1 warning**                                                   | ✅        |
+| Tests          | `npm run test:coverage`                    | **1.033/1.033**, 219 suites, 44,5 s                                        | ✅        |
+| Cobertura      | (mismo comando)                            | líneas **91,37 %** · ramas 82,92 % · funciones 91,76 % (umbral 80 %)       | ✅        |
+| Build          | `npm run build`                            | 2.291 módulos, 1,76 s; `server.cjs` 227,3 kB; `api/index.js` 222,3 kB      | ✅        |
+| Presupuesto JS | `npm run check:bundle`                     | inicial 771,6 kB/972,8 kB (79 %) · total 2,17 MB/3,15 MB (69 %)            | ✅        |
+| Dependencias   | `npm audit --omit=dev`                     | 0 vulnerabilidades                                                         | ✅        |
+| Formato        | `npm run format:check`                     | **30 archivos**: 21 solo por fin de línea, 9 con deriva real               | ⚠️        |
+| Humo dev       | `PORT=3999 npm run dev`                    | 200, cliente Vite inyectado, `#root` presente                              | ✅        |
+| Humo prod      | `NODE_ENV=production node dist/server.cjs` | 200, `/api/health` 200, `/api/admin/institution` 401, CSP + HSTS + nosniff | ✅        |
 
 **Veredicto:** el proyecto está **verde y es desplegable** tal como está. No hay fallos de tipos, ni errores de lint, ni tests rojos, ni vulnerabilidades en dependencias de producción. Los problemas encontrados son de **entorno, higiene de repo y un warning con impacto funcional menor**, no de arquitectura.
 
@@ -56,18 +56,23 @@ Bajo el sandbox de Windows del agente, `npm run test:coverage` y `npm run dev` f
 
 **Acción:** agregar `"engines": { "node": ">=22 <27" }` a `package.json` (y opcionalmente `.nvmrc` con `22`), o mover CI a la versión que realmente se usa.
 
-### P2 — `format:check` falla por fin de línea CRLF (29 archivos)
+### P2 — `format:check` falla por fin de línea y por deriva real de Prettier (30 archivos)
 
-`npm run format:check` reporta 29 archivos. Verificado con `git diff --ignore-cr-at-eol`: **la diferencia es solo CRLF**, el contenido ya está formateado. No existe `.gitattributes` ni `endOfLine` configurado, y `lint-staged` ejecuta `prettier --write` en el pre-commit: al commitear cualquiera de esos 29 archivos, Prettier lo reescribirá con LF y el diff se inflará con líneas no relacionadas (ruido que dificulta la revisión de cambios legales).
+`npm run format:check` reporta 30 archivos (incluido `.memory/sesion-actual.md`, sin trackear). Al analizarlos se separan dos causas:
 
-**Acción:** `git add --renormalize .` + `.gitattributes` con `* text=auto eol=lf` (o `endOfLine: "auto"` en un `.prettierrc`), y luego un commit único de normalización.
+- **21 archivos solo difieren por CRLF.** No existe `.gitattributes` y `core.autocrlf=true` deja CRLF en el checkout, aunque **git ya guarda LF en el índice** (verificado: el blob de `HEAD` no tiene CR). Por eso `git add --renormalize .` no produce ningún cambio: no hay nada que renormalizar. El fallo es del checkout, no del repositorio.
+- **9 archivos tienen deriva real de Prettier:** `DESIGN.md`, `README.md`, `docs/README.md`, `docs/reviews/diagnostico-salud-2026-11-28.md`, `AdminView.tsx`, `AnotacionesStudentTable.tsx`, `EditCausaModalForm.tsx`, `PlatformView.tsx` y `StudentsPanel.tsx`. Son cambios mecánicos (alineación de tablas markdown y ajuste de atributos JSX), propios de archivos editados sin pasar por Prettier.
+
+El riesgo es el mismo en ambos casos: `lint-staged` ejecuta `prettier --write` en el pre-commit, así que el próximo commit que toque esos archivos mezclará el cambio funcional con líneas no relacionadas, justo en un proyecto donde los diffs se revisan con criterio legal.
+
+**Acción:** `.gitattributes` con `* text=auto eol=lf` para que el checkout entregue LF, más un commit de formato aparte. `--renormalize` no es necesario y conviene no usarlo: no tiene efecto aquí y puede arrastrar cambios sin commitear de otros archivos.
 
 ### P3 — Warning `exhaustive-deps` con impacto documental
 
 `src/shared/lib/hooks/useChecklistRegistration.ts:170` omite `causa.id` de las dependencias de `handleStartRegister`, pero la línea 151 lo usa:
 
 ```ts
-defaultObservations.replaceAll("[N.° de expediente]", causa.id)
+defaultObservations.replaceAll("[N.° de expediente]", causa.id);
 ```
 
 Si el expediente cambia sin que cambien `causa.bitacora` ni `causa.incidenteId`, el callback conserva el `id` anterior y la observación del hito puede quedar con el **número de otro expediente**. Es de bajo riesgo por la forma en que se monta el modal, pero el dato termina en una constancia.
@@ -99,23 +104,38 @@ Además, la memoria registra **1.050 tests / 221 suites** y hoy se midieron **1.
 
 ## 4. Qué no se ejecutó (y por qué)
 
-| Frente | Motivo |
-|---|---|
-| Playwright E2E (`test:e2e`, `test:e2e:offline`) | Requiere navegadores instalados y app levantada; CI ya los corre. |
-| Accesibilidad (`test:a11y`) | Igual que el anterior (Chromium + servidor). |
-| Lighthouse CI | Configurado para runner de CI; en local Windows hay límite EPERM conocido. |
-| `test:db:runbook` (pgTAP) | Requiere Docker + Supabase local. |
-| `test:multitenant`, `test:roles` | Tocan el Supabase **real** en solo-lectura; no se ejecutan sin autorización explícita. |
-| `security:secrets` (gitleaks) | Herramienta externa no instalada. |
+| Frente                                          | Motivo                                                                                 |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Playwright E2E (`test:e2e`, `test:e2e:offline`) | Requiere navegadores instalados y app levantada; CI ya los corre.                      |
+| Accesibilidad (`test:a11y`)                     | Igual que el anterior (Chromium + servidor).                                           |
+| Lighthouse CI                                   | Configurado para runner de CI; en local Windows hay límite EPERM conocido.             |
+| `test:db:runbook` (pgTAP)                       | Requiere Docker + Supabase local.                                                      |
+| `test:multitenant`, `test:roles`                | Tocan el Supabase **real** en solo-lectura; no se ejecutan sin autorización explícita. |
+| `security:secrets` (gitleaks)                   | Herramienta externa no instalada.                                                      |
 
 ---
 
 ## 5. Próximos pasos sugeridos (en orden)
 
-1. Alinear Node: `engines` + `.nvmrc` o subir CI a 26 (decisión del equipo).
-2. Normalizar fin de línea (`.gitattributes` + `--renormalize`) y commitear aparte, sin mezclar con cambios funcionales.
-3. Cerrar el fix de `EditCausaModalForm.tsx` con su test de regresión.
-4. Corregir el warning de `useChecklistRegistration` (una línea).
-5. Corregir el puerto en el README.
-6. Revisar la deriva de tests (1.050 → 1.033).
-7. Después de eso, retomar los pendientes de Supabase y el runbook A01–A13.
+1. Cerrar el fix de `EditCausaModalForm.tsx` con su test de regresión y commitearlo.
+2. Revisar la deriva de tests (1.050 → 1.033) antes de la próxima medición de cobertura.
+3. Retomar los pendientes de Supabase (advisors) y el runbook A01–A13.
+4. Decidir si CI se queda en Node 22 o sube a la versión que usa el equipo.
+
+---
+
+## 6. Correcciones aplicadas (2026-11-28)
+
+Cada corrección se hizo en un commit propio, con los hooks del repositorio activos y **sin tocar** el cambio pendiente de `EditCausaModalForm.tsx`.
+
+| Commit     | Corrección                                                     | Verificación                                                                         |
+| ---------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `0cdfb805` | `causa.id` en las dependencias de `handleStartRegister` + test | El test falla sin el arreglo (`DC-2026-001` en lugar de `DC-2026-002`) y pasa con él |
+| `990b7b50` | README: puerto de desarrollo 3001 → 3000                       | —                                                                                    |
+| `f34d95cb` | `engines` `>=22 <27` y `.nvmrc` en 22                          | Typecheck y tests siguen verdes en Node 26                                           |
+| `200f25ba` | `.gitattributes` con `* text=auto eol=lf`                      | `git check-attr` devuelve `eol: lf`; el working tree queda en LF                     |
+| `e0ca5902` | Prettier en los 7 archivos con deriva real                     | `npm run format:check` pasa                                                          |
+
+Los 21 archivos que solo diferían por CRLF se convirtieron en el working tree sin cambiar un byte de contenido: git ya guardaba LF, así que no hubo nada que commitear.
+
+**Estado final verificado:** `typecheck` 0 errores · `lint:code` sin warnings · `format:check` limpio · **1.034/1.034 tests** en 220 suites (las 1.033 previas más el test nuevo) · cobertura 91,52 % líneas / 82,90 % ramas / 91,68 % funciones · `build` OK · `check:bundle` dentro de presupuesto · `npm audit` 0 vulnerabilidades.
