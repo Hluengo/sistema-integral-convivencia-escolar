@@ -43,7 +43,7 @@ Agregar en Vercel Dashboard > Project Settings > Environment Variables:
 2. `npm run test:coverage` - todas las pruebas, cobertura mínima de 80%
 3. `npm run build`
 4. Aplicar migraciones SQL antes de desplegar el frontend/serverless
-5. En producción son obligatorias `VITE_APP_MEMBERSHIPS_ENABLED=true` y `VITE_APP_MEMBERSHIPS_ENFORCED=true`; el servidor no arranca sin ambas (verificar primero el backfill de membresías)
+5. En producción son obligatorias `VITE_APP_MEMBERSHIPS_ENABLED=true` y `VITE_APP_MEMBERSHIPS_ENFORCED=true`; el servidor no arranca sin ambas (verificar primero el backfill de membresías). Mantener ambas también en Preview y Development para paridad de validación
 6. Verificar RLS policies activas
 7. Verificar que el recurso Upstash for Redis (Marketplace de Vercel, plan Free) siga conectado al proyecto: inyecta `KV_REST_API_URL` y `KV_REST_API_TOKEN` en Production, Preview y Development; el servidor también acepta `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`. Sin credenciales solo hay advertencia y límite en memoria por instancia
 
