@@ -227,7 +227,7 @@ test.describe("Auditoría integral 2026-08-15 (E2E final)", () => {
       const downloadPromise = page.waitForEvent("download", {
         timeout: 30_000,
       });
-      await page.getByRole("button", { name: "Exportar Excel" }).click();
+      await page.getByRole("button", { name: "Exportar informe" }).click();
       const download = await downloadPromise;
       expect(download.suggestedFilename()).toMatch(/\.xlsx$/);
     });
