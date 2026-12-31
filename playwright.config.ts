@@ -8,6 +8,8 @@ dotenv.config({ path: ".env.local" });
 // Se puede forzar el modo legacy con E2E_MEMBERSHIPS_ENABLED=false.
 process.env.VITE_APP_MEMBERSHIPS_ENABLED =
   process.env.E2E_MEMBERSHIPS_ENABLED ?? "true";
+process.env.VITE_APP_MEMBERSHIPS_ENFORCED =
+  process.env.E2E_MEMBERSHIPS_ENFORCED ?? "true";
 
 const baseURL = process.env.E2E_BASE_URL || "http://localhost:3000";
 const serverPort = new URL(baseURL).port || "3000";
