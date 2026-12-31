@@ -3,7 +3,8 @@
 import { Router, type Request, type Response } from "express";
 import { randomUUID } from "node:crypto";
 import multer from "multer";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { getSupabaseAdminClient as getAdminClient } from "../../lib/supabaseAdmin.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { requireTenant } from "../../middleware/requireTenant.js";
 import { requireRole } from "../../middleware/requireRole.js";
@@ -105,20 +106,6 @@ interface InstitutionDocument {
 
 function getRequest(req: Request): AuthenticatedRequest {
   return req as AuthenticatedRequest;
-}
-
-function getAdminClient(): SupabaseClient {
-  const url = process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL;
-  const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new Error("Supabase administrativo no configurado.");
-  return createClient(url, key, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-      detectSessionInUrl: false,
-    },
-  });
 }
 
 export function cleanText(value: unknown, max = 500): string | null {

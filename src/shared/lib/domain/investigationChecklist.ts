@@ -8,22 +8,45 @@ import {
   type FaseProcedimental,
 } from "../types";
 
-export const INVESTIGATION_BASE_ITEM_IDS = ["chk_inv_1", "chk_inv_2"] as const;
+export const INVESTIGATION_BASE_ITEM_IDS = ["chk_res_4", "chk_inv_2"] as const;
 export const MEDIATION_FLOW_ITEM_IDS = ["chk_inv_3", "chk_inv_4"] as const;
 export const MEDIATION_OUTCOME_ITEM_IDS = ["chk_inv_5", "chk_inv_6"] as const;
 export const INVESTIGATION_REINFORCED_ITEM_IDS = [
+  "chk_inv_1",
   "chk_inv_7",
   "chk_inv_8",
-  "chk_inv_9",
 ] as const;
 export const INVESTIGATION_INTERVIEW_ITEM_IDS = ["chk_res_4"] as const;
+export const INVESTIGATION_CLOSURE_FLOW_ITEM_IDS = [
+  "chk_res_2",
+  "chk_inv_9",
+] as const;
+/**
+ * Hitos obligatorios del flujo ordinario de Investigación (sin mediación):
+ * entrevista realizada, recopilación de evidencias, informe de cierre de
+ * indagación emitido y su envío por correo. Los reforzados v2 ocultos no se
+ * muestran; `chk_inv_9` solo existe en versión 2 y se omite en expedientes
+ * históricos al no estar persistido.
+ */
+export const INVESTIGATION_MANDATORY_ITEM_IDS = [
+  "chk_res_4",
+  "chk_inv_2",
+  "chk_res_2",
+  "chk_inv_9",
+] as const;
 export const INVESTIGATION_ITEM_IDS = [
-  ...INVESTIGATION_BASE_ITEM_IDS,
-  ...INVESTIGATION_INTERVIEW_ITEM_IDS,
+  ...INVESTIGATION_MANDATORY_ITEM_IDS,
+  ...INVESTIGATION_REINFORCED_ITEM_IDS,
   ...MEDIATION_FLOW_ITEM_IDS,
   ...MEDIATION_OUTCOME_ITEM_IDS,
-  ...INVESTIGATION_REINFORCED_ITEM_IDS,
 ] as const;
+
+export const SEGUIMIENTO_COMBINED_ITEM_IDS = [
+  "chk_seg_3",
+  "chk_seg_4",
+] as const;
+export const DEADLINE_EXPIRY_ITEM_LABEL =
+  "Plazo Vencido sin Reconsideración o Apelación";
 
 export const PHASE_PREFIXES: Readonly<Record<FaseProcedimental, string>> = {
   Recepción: "chk_rec",
@@ -35,21 +58,25 @@ export const PHASE_PREFIXES: Readonly<Record<FaseProcedimental, string>> = {
 
 /**
  * Hitos operativos visibles en la ruta. Los IDs omitidos se conservan para
- * reconstruir expedientes históricos, pero representan estados transitorios
- * que no requieren un registro independiente.
- * Apelación opera con 3 hitos (chk_imp_2 recibida, chk_imp_4 resuelta, chk_imp_7 notificada).
- * chk_imp_1 (derecho informado) es implícito al notificar la resolución
- * (chk_res_6), que incluye la cláusula de reconsideración; chk_imp_3 es
- * revisión interna y chk_imp_5 es cierre que vive en Seguimiento.
+ * reconstruir expedientes históricos y para el contrato atómico de alta, pero
+ * no se muestran ni suman al avance:
+ * - Investigación: 4 hitos en v2 (entrevista, evidencias, informe de cierre y
+ *   envío a correo) y los 3 primeros en v1. Mediación es un subflujo alterno.
+ * - Resolución: informe concluyente emitido y su envío a correo.
+ * - Apelación: recepción o plazo vencido, apelación resuelta y envío de
+ *   resolución ejecutoriada. El plazo vencido registra además la resolución
+ *   implícita y habilita el envío.
+ * - Seguimiento: medida o ingreso a PIP, y seguimiento finalizado y cierre
+ *   como un solo hito operativo (chk_seg_3 + chk_seg_4).
  */
 export const ACTIVE_PHASE_ITEM_IDS: Readonly<
   Record<FaseProcedimental, readonly string[]>
 > = {
   Recepción: ["chk_rec_1", "chk_rec_2", "chk_rec_3"],
-  Investigación: INVESTIGATION_ITEM_IDS,
-  Resolución: ["chk_res_2", "chk_res_6"],
-  Apelación: ["chk_imp_2", "chk_imp_4", "chk_imp_7"],
-  Seguimiento: ["chk_seg_1", "chk_seg_3", "chk_seg_4"],
+  Investigación: INVESTIGATION_MANDATORY_ITEM_IDS,
+  Resolución: ["chk_res_6", "chk_res_5"],
+  Apelación: ["chk_imp_2", "chk_imp_4", "chk_imp_5"],
+  Seguimiento: ["chk_seg_1", "chk_seg_3"],
 };
 
 type InvestigationItemId = (typeof INVESTIGATION_ITEM_IDS)[number];
@@ -135,6 +162,15 @@ function filterChecklistByIds(
   return checklist.filter((item) => allowedIds.has(item.id));
 }
 
+function orderedItemsByIds(
+  byId: Map<string, ChecklistItem>,
+  ids: readonly string[],
+): ChecklistItem[] {
+  return ids
+    .map((id) => byId.get(id))
+    .filter((item): item is ChecklistItem => Boolean(item));
+}
+
 export function isMediationState(
   estadoActual: EstadoCausa | undefined,
 ): boolean {
@@ -173,21 +209,11 @@ export function getApplicableInvestigationItemIds(
   causa: CausaChecklistContext,
 ): string[] {
   if (!isMediationActive(causa)) {
-    return [
-      INVESTIGATION_BASE_ITEM_IDS[0],
-      ...INVESTIGATION_INTERVIEW_ITEM_IDS,
-      INVESTIGATION_BASE_ITEM_IDS[1],
-    ];
+    return [...INVESTIGATION_MANDATORY_ITEM_IDS];
   }
 
   const outcome = getMediationOutcome(causa.checklistDebidoProceso);
-  const ids = [
-    INVESTIGATION_BASE_ITEM_IDS[0],
-    ...INVESTIGATION_INTERVIEW_ITEM_IDS,
-    INVESTIGATION_BASE_ITEM_IDS[1],
-    ...MEDIATION_FLOW_ITEM_IDS,
-    ...INVESTIGATION_REINFORCED_ITEM_IDS,
-  ];
+  const ids = [...INVESTIGATION_MANDATORY_ITEM_IDS, ...MEDIATION_FLOW_ITEM_IDS];
 
   if (outcome === "agreement") return [...ids, "chk_inv_5"];
   if (outcome === "failed") return [...ids, "chk_inv_6"];
@@ -199,16 +225,16 @@ export function getInvestigationChecklistProgress(
 ): ChecklistProgress {
   const checklist = causa.checklistDebidoProceso;
   const byId = new Map(checklist.map((item) => [item.id, item]));
-  const countCompleted = (ids: readonly string[]) =>
-    ids.reduce((count, id) => count + (byId.get(id)?.completado ? 1 : 0), 0);
-  const countExisting = (ids: readonly string[]) =>
-    ids.reduce((count, id) => count + (byId.has(id) ? 1 : 0), 0);
-
-  const baseTotal = countExisting(INVESTIGATION_BASE_ITEM_IDS);
-  const baseCompleted = countCompleted(INVESTIGATION_BASE_ITEM_IDS);
+  const mandatoryIds = INVESTIGATION_MANDATORY_ITEM_IDS.filter((id) =>
+    byId.has(id),
+  );
+  const completed = mandatoryIds.reduce(
+    (count, id) => count + (byId.get(id)?.completado ? 1 : 0),
+    0,
+  );
   // Mediación es un subflujo alternativo: puede registrarse, pero no bloquea
   // el avance ni aumenta el total de hitos obligatorios de Investigación.
-  return { total: baseTotal, completed: baseCompleted };
+  return { total: mandatoryIds.length, completed };
 }
 
 export function getInvestigationChecklistModel(
@@ -223,7 +249,10 @@ export function getInvestigationChecklistModel(
   return {
     mediationActive,
     mediationOutcome,
-    baseItems: filterChecklistByIds(checklist, INVESTIGATION_BASE_ITEM_IDS),
+    baseItems: filterChecklistByIds(
+      checklist,
+      INVESTIGATION_MANDATORY_ITEM_IDS,
+    ),
     mediationFlowItems: filterChecklistByIds(
       checklist,
       MEDIATION_FLOW_ITEM_IDS,
@@ -239,14 +268,61 @@ export function getInvestigationChecklistModel(
 export function getNextInvestigationChecklistItem(
   causa: CausaChecklistContext,
 ): ChecklistItem | null {
-  const checklist = causa.checklistDebidoProceso;
-  const byId = new Map(checklist.map((item) => [item.id, item]));
+  return (
+    getApplicableInvestigationItems(causa).find((item) => !item.completado) ??
+    null
+  );
+}
 
-  for (const id of INVESTIGATION_BASE_ITEM_IDS) {
-    const item = byId.get(id);
-    if (item && !item.completado) return item;
-  }
-  return null;
+function getAppealApplicableItems(
+  byId: Map<string, ChecklistItem>,
+): ChecklistItem[] {
+  const items = orderedItemsByIds(byId, ACTIVE_PHASE_ITEM_IDS.Apelación);
+  const deadlineExpired = byId.get("chk_imp_6");
+  if (!deadlineExpired?.completado) return items;
+
+  // Sin recurso: el plazo vencido acredita la recepción/vencimiento y la
+  // apelación queda resuelta por ministerio de la ley, habilitando el envío
+  // de la resolución ejecutoriada.
+  return items.map((item) => {
+    if (item.id !== "chk_imp_2" && item.id !== "chk_imp_4") return item;
+    if (item.completado) return item;
+    return {
+      ...item,
+      completado: true,
+      fechaCompletado: item.fechaCompletado ?? deadlineExpired.fechaCompletado,
+      registradoPor: item.registradoPor ?? deadlineExpired.registradoPor,
+      observaciones: item.observaciones ?? deadlineExpired.observaciones,
+      documentoNombre: item.documentoNombre ?? deadlineExpired.documentoNombre,
+      documentoUrl: item.documentoUrl ?? deadlineExpired.documentoUrl,
+    };
+  });
+}
+
+function getSeguimientoApplicableItems(
+  byId: Map<string, ChecklistItem>,
+): ChecklistItem[] {
+  const first = orderedItemsByIds(byId, ["chk_seg_1"]);
+  const finalItem = byId.get("chk_seg_3");
+  if (!finalItem) return first;
+  const closureItem = byId.get("chk_seg_4");
+  const bothCompleted = Boolean(
+    finalItem.completado && closureItem?.completado,
+  );
+  const combined = bothCompleted
+    ? {
+        ...finalItem,
+        completado: true,
+        fechaCompletado:
+          finalItem.fechaCompletado ?? closureItem?.fechaCompletado,
+        registradoPor: finalItem.registradoPor ?? closureItem?.registradoPor,
+        observaciones: finalItem.observaciones ?? closureItem?.observaciones,
+        documentoNombre:
+          finalItem.documentoNombre ?? closureItem?.documentoNombre,
+        documentoUrl: finalItem.documentoUrl ?? closureItem?.documentoUrl,
+      }
+    : { ...finalItem, completado: false };
+  return [...first, combined];
 }
 
 export function getApplicableChecklistItems(
@@ -257,17 +333,16 @@ export function getApplicableChecklistItems(
     return getApplicableInvestigationItems(causa);
   }
 
-  const activeIds = new Set(ACTIVE_PHASE_ITEM_IDS[phase]);
-  const items = causa.checklistDebidoProceso.filter((item) =>
-    activeIds.has(item.id),
+  const byId = new Map(
+    causa.checklistDebidoProceso.map((item) => [item.id, item]),
   );
-  if (phase !== "Apelación") return items;
-
-  const requestReceived = items.some(
-    (item) => item.id === "chk_imp_2" && item.completado,
-  );
-  if (requestReceived) return items;
-  return items;
+  if (phase === "Apelación") {
+    return getAppealApplicableItems(byId);
+  }
+  if (phase === "Seguimiento") {
+    return getSeguimientoApplicableItems(byId);
+  }
+  return orderedItemsByIds(byId, ACTIVE_PHASE_ITEM_IDS[phase]);
 }
 
 export function getApplicableInvestigationItems(
@@ -283,6 +358,6 @@ export function getApplicableInvestigationItems(
 
 /**
  * Derecho a apelar informado: explícito (chk_imp_1 completado) o implícito
- * al notificar la resolución (chk_res_6 completado, que incluye la cláusula
- * de reconsideración). Regla derivada, no escribe en DB.
+ * al notificar la resolución (chk_res_6 completado), regla derivada sin
+ * escritura en base.
  */

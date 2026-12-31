@@ -4,6 +4,8 @@ import type {
   HechoEvidenciaRow,
   HechoRow,
 } from "../../api/services/hechos.service";
+import { getFaseForEstado } from "../data";
+import { isValidStateTransition } from "../schemas/editCausaForm";
 import {
   EstadoCausa,
   type Causa,
@@ -28,6 +30,32 @@ export function getAppealDeadline(startDate: string): string {
   return new Date(
     new Date(startDate).getTime() + 48 * 60 * 60 * 1000,
   ).toISOString();
+}
+
+export type ConclusiveReportAdvance =
+  "advance" | "blocked-behind" | "already-advanced";
+
+/**
+ * Registrar el Informe Concluyente (chk_res_6) intenta pasar el expediente a
+ * "En Plazo de Apelación". Ese salto solo es legal desde la fase de
+ * Resolución: la base rechaza con un 400 cualquier transición que salte una
+ * fase completa (p. ej. Recepción → Apelación).
+ *
+ * - "advance": el estado persistido está en Resolución y puede avanzar.
+ * - "blocked-behind": el estado está atrasado; hay que omitir el avance.
+ * - "already-advanced": ya está en Apelación o Seguimiento; no se toca.
+ */
+export function getConclusiveReportAdvance(
+  estadoActual: EstadoCausa,
+): ConclusiveReportAdvance {
+  const fase = getFaseForEstado(estadoActual);
+  if (fase === "Apelación" || fase === "Seguimiento") {
+    return "already-advanced";
+  }
+  if (fase !== "Resolución") return "blocked-behind";
+  return isValidStateTransition(estadoActual, EstadoCausa.EN_PLAZO_APELACION)
+    ? "advance"
+    : "blocked-behind";
 }
 
 const done = (causa: Causa, id: string) =>
@@ -79,9 +107,13 @@ export function canSendClosureCommunication(causa: Causa): TransitionDecision {
       "La comunicación se habilita después de resolver la apelación o registrar el vencimiento del plazo.",
     );
   }
-  if (!done(causa, "chk_imp_7")) {
-    blockers.push("Falta notificar la decisión definitiva.");
-  }
+  blockers.push(
+    ...requiredIfPresent(
+      causa,
+      "chk_imp_5",
+      "Falta registrar el envío de la resolución ejecutoriada.",
+    ),
+  );
   return decision([...new Set(blockers)]);
 }
 
@@ -116,9 +148,9 @@ export function canCloseInvestigation(
   blockers.push(
     ...requiredIfPresent(
       causa,
-      "chk_inv_8",
-      "Faltan descargos o registrar el plazo vencido.",
-    ).filter(() => !hasBitacora(causa, /descargo/i)),
+      "chk_res_2",
+      "Falta emitir el informe de cierre de indagación.",
+    ),
   );
   if (!factsAreConcluded(hechos))
     blockers.push("Todos los hechos deben tener una conclusión.");
@@ -139,7 +171,7 @@ export function canStartDecisionAnalysis(
     ...requiredIfPresent(
       causa,
       "chk_inv_9",
-      "Falta cerrar formalmente la indagación.",
+      "Falta enviar el correo del informe de cierre de indagación.",
     ),
   );
   return decision([...new Set(blockers)]);
@@ -150,18 +182,13 @@ export function canNotifyDecision(causa: Causa): TransitionDecision {
   blockers.push(
     ...requiredIfPresent(
       causa,
-      "chk_res_7",
-      "Falta determinar hechos y participación individual.",
+      "chk_res_6",
+      "Falta emitir el informe concluyente.",
     ),
     ...requiredIfPresent(
       causa,
-      "chk_res_8",
-      "Falta analizar RICE, historial y proporcionalidad.",
-    ),
-    ...requiredIfPresent(
-      causa,
-      "chk_res_9",
-      "Falta incorporar la decisión fundada.",
+      "chk_res_5",
+      "Falta enviar el correo del informe concluyente.",
     ),
   );
   if (!done(causa, "chk_res_4") && !hasBitacora(causa, /entrevista|descargo/i))
@@ -171,10 +198,18 @@ export function canNotifyDecision(causa: Causa): TransitionDecision {
 
 export function canStartMeasures(causa: Causa): TransitionDecision {
   const blockers: string[] = [];
-  if (!done(causa, "chk_imp_7"))
-    blockers.push("La decisión definitiva aún no está notificada.");
-  if (!done(causa, "chk_seg_1"))
-    blockers.push("Falta iniciar la medida o plan de acompañamiento.");
+  blockers.push(
+    ...requiredIfPresent(
+      causa,
+      "chk_imp_5",
+      "Falta registrar el envío de la resolución ejecutoriada.",
+    ),
+    ...requiredIfPresent(
+      causa,
+      "chk_seg_1",
+      "Falta iniciar la medida o el ingreso a PIP.",
+    ),
+  );
   return decision(blockers);
 }
 
@@ -185,39 +220,38 @@ export function canCloseCase(
   const blockers = [
     ...requiredIfPresent(
       causa,
-      "chk_res_7",
-      "Falta determinar hechos y participación individual.",
+      "chk_res_6",
+      "Falta emitir el informe concluyente.",
     ),
     ...requiredIfPresent(
       causa,
-      "chk_res_8",
-      "Falta analizar RICE, historial y proporcionalidad.",
+      "chk_res_5",
+      "Falta enviar el correo del informe concluyente.",
     ),
     ...requiredIfPresent(
       causa,
-      "chk_res_9",
-      "Falta incorporar la decisión fundada.",
+      "chk_imp_4",
+      "Falta resolver la apelación o registrar el plazo vencido.",
     ),
-    ...(causa.checklistDebidoProceso.some(
-      (item) => item.id === "chk_imp_6" && !item.completado,
-    ) && !reconsideraciones?.some((record) => record.estado !== "pendiente")
-      ? ["Falta resolver la reconsideración o registrar el plazo vencido."]
-      : []),
     ...requiredIfPresent(
       causa,
-      "chk_imp_7",
-      "Falta notificar la decisión definitiva.",
+      "chk_imp_5",
+      "Falta registrar el envío de la resolución ejecutoriada.",
     ),
     ...requiredIfPresent(
       causa,
       "chk_seg_1",
-      "Falta iniciar la medida o plan de acompañamiento.",
+      "Falta iniciar la medida o el ingreso a PIP.",
     ),
-    ...requiredIfPresent(causa, "chk_seg_3", "Falta finalizar el seguimiento."),
+    ...requiredIfPresent(
+      causa,
+      "chk_seg_3",
+      "Falta finalizar el seguimiento y cerrar la causa.",
+    ),
     ...requiredIfPresent(
       causa,
       "chk_seg_4",
-      "Falta registrar el cierre de la causa.",
+      "Falta finalizar el seguimiento y cerrar la causa.",
     ),
     ...requiredIfPresent(
       causa,

@@ -1,7 +1,7 @@
 /** @license SPDX-License-Identifier: Apache-2.0 */
 
 import { Router } from "express";
-import { createClient } from "@supabase/supabase-js";
+import { getSupabaseAdminClient as getAdminClient } from "../../lib/supabaseAdmin.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { requireTenant } from "../../middleware/requireTenant.js";
 import { requireRole } from "../../middleware/requireRole.js";
@@ -72,20 +72,6 @@ export function isSafeDocumentoHtml(value: unknown): value is string {
       inspected.replace(HTML_SPACE_CONTROLS, ""),
     )
   );
-}
-
-function getAdminClient() {
-  const url = process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL;
-  const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new Error("Supabase administrativo no configurado.");
-  return createClient(url, key, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-      detectSessionInUrl: false,
-    },
-  });
 }
 
 router.post(

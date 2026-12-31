@@ -247,7 +247,8 @@ async function injectTenantContext(
     !supabaseUrl ||
     !anonKey ||
     !URL.canParse(supabaseUrl) ||
-    process.env.E2E_USE_JWT_CLAIMS === "true"
+    (process.env.E2E_USE_JWT_CLAIMS === "true" &&
+      process.env.NODE_ENV !== "production")
   ) {
     const claims = user.app_metadata;
     const tenantId =

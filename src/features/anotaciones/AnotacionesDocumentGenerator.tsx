@@ -49,6 +49,15 @@ function getSnapshotString(
   return typeof value === "string" ? value : null;
 }
 
+function isDocType(value: unknown): value is DocType {
+  return (
+    value === "amonestacion" ||
+    value === "compromiso_conductual" ||
+    value === "compromiso_conductual_dupla" ||
+    value === "derivacion"
+  );
+}
+
 interface AnotacionesDocumentGeneratorProps {
   draftRecordId?: string;
   draftEnabled?: boolean;
@@ -109,7 +118,44 @@ export default function AnotacionesDocumentGenerator({
     draftEnabled,
   );
   const previewRef = useRef<HTMLDivElement>(null);
-  const { docType, setDocType } = documentState;
+  const { docType, setDocType, discardDraft: discardDocumentDraft } = documentState;
+
+  const handleDiscardDraft = useCallback(() => {
+    const snapshotDocType = getSnapshotString(
+      initialContentSnapshot,
+      "docType",
+    );
+    const nextDocType = isDocType(snapshotDocType)
+      ? snapshotDocType
+      : isDocType(initialDocType)
+        ? initialDocType
+        : undefined;
+    const snapshotLetterContent = initialContentSnapshot?.letterContent;
+    discardDocumentDraft({
+      docType: nextDocType,
+      apoderadoName:
+        getSnapshotString(initialContentSnapshot, "apoderadoName") ||
+        student.apoderado_nombre ||
+        "",
+      inspectorName:
+        getSnapshotString(initialContentSnapshot, "inspectorName") || "",
+      coordinatorName:
+        getSnapshotString(initialContentSnapshot, "coordinatorName") || "",
+      emittedBy: getSnapshotString(initialContentSnapshot, "emittedBy") || "",
+      letterContent: isLetterContent(snapshotLetterContent)
+        ? snapshotLetterContent
+        : undefined,
+    });
+    selectedAnnotations.discardSelection();
+    setExportError(null);
+    setPrintMessage(null);
+  }, [
+    discardDocumentDraft,
+    initialContentSnapshot,
+    initialDocType,
+    selectedAnnotations,
+    student.apoderado_nombre,
+  ]);
 
   useEffect(() => {
     if (documentState.hasRestoredDraft) {
@@ -122,12 +168,7 @@ export default function AnotacionesDocumentGenerator({
       initialContentSnapshot,
       "docType",
     );
-    if (
-      snapshotDocType === "amonestacion" ||
-      snapshotDocType === "compromiso_conductual" ||
-      snapshotDocType === "compromiso_conductual_dupla" ||
-      snapshotDocType === "derivacion"
-    ) {
+    if (isDocType(snapshotDocType)) {
       setDocType(snapshotDocType);
       initialDocTypeApplied.current = true;
     }
@@ -166,15 +207,17 @@ export default function AnotacionesDocumentGenerator({
 
   useEffect(() => {
     if (documentState.hasRestoredDraft) return;
-    if (initialDocType && !initialDocTypeApplied.current) {
-      const nextDocType = initialDocType as DocType;
+    if (isDocType(initialDocType) && !initialDocTypeApplied.current) {
+      const nextDocType = initialDocType;
       setDocType(nextDocType);
       documentState.loadDefaultLetterContent(nextDocType);
       initialDocTypeApplied.current = true;
     }
   }, [documentState, initialDocType, setDocType]);
 
-  const hasInitialDocType = initialDocType !== undefined;
+  const hasInitialDocType =
+    isDocType(initialDocType) ||
+    isDocType(getSnapshotString(initialContentSnapshot, "docType"));
 
   useEffect(() => {
     if (hasInitialDocType) return;
@@ -376,6 +419,7 @@ export default function AnotacionesDocumentGenerator({
               onResetLetterContent={() =>
                 documentState.resetLetterContent(docType)
               }
+              onDiscardDraft={handleDiscardDraft}
               selectedAnnotationsForDoc={Array.from(
                 selectedAnnotations.selectedIds,
               )}

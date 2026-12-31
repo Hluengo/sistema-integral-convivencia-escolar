@@ -48,7 +48,9 @@ export default defineConfig({
           ...process.env,
           PORT: serverPort,
           NODE_ENV: "production",
-          E2E_USE_JWT_CLAIMS: "true",
+          // Never enable the JWT-claims bypass in the production-like E2E server.
+          // Authenticated E2E flows must use explicit credentials instead.
+          E2E_USE_JWT_CLAIMS: "false",
           // Producción exige Upstash; en E2E basta un valor ficticio porque
           // el rate limit cae a memoria cuando Redis no responde.
           UPSTASH_REDIS_REST_URL:

@@ -18,7 +18,11 @@ import type { Causa } from "@/shared/lib/types";
 import { getCurrentDateStr } from "@/shared/lib/anotacionesUtils";
 import { useAuthStore } from "@/shared/lib/stores/authStore";
 import { useSessionDraftKey } from "@/shared/lib/hooks/useSessionDraftKey";
-import { readSessionDraft, writeSessionDraft } from "@/shared/lib/sessionDraft";
+import {
+  clearSessionDraft,
+  readSessionDraft,
+  writeSessionDraft,
+} from "@/shared/lib/sessionDraft";
 import { fetchInstitutionDocumentSettings } from "@/shared/api/services/institution.service";
 import Button from "@/shared/ui/Button";
 import LetterPreviewViewport from "@/src/features/anotaciones/docgen/LetterPreviewViewport";
@@ -105,6 +109,8 @@ export default function CausaNotificationGenerator({
     `${causa.id}:${documentId ?? "new"}`,
   );
   const draftKey = canEdit ? scopedKey : null;
+  const suppressDraftWriteRef = useRef(false);
+  const [draftResetVersion, setDraftResetVersion] = useState(0);
   const [draft] = useState(() =>
     readSessionDraft(
       draftKey,
@@ -146,13 +152,30 @@ export default function CausaNotificationGenerator({
   const [isSending, setIsSending] = useState(false);
   const [content, setContent] = useState<NotificationContent>(draft.content);
   useEffect(() => {
+    if (suppressDraftWriteRef.current) {
+      suppressDraftWriteRef.current = false;
+      return;
+    }
     writeSessionDraft(draftKey, {
       apoderadoName,
       apoderadoEmail,
       emittedBy,
       content,
     });
-  }, [draftKey, apoderadoName, apoderadoEmail, emittedBy, content]);
+  }, [
+    draftKey,
+    draftResetVersion,
+    apoderadoName,
+    apoderadoEmail,
+    emittedBy,
+    content,
+  ]);
+
+  // Limpieza terminal: un documento notificado/anulado ya no admite edición,
+  // así que su borrador de trabajo no debe permanecer en la sesión.
+  useEffect(() => {
+    if (!canEdit) clearSessionDraft(scopedKey);
+  }, [canEdit, scopedKey]);
 
   useEffect(() => {
     if (!causa.studentId || initialSnapshot?.apoderadoName?.trim()) return;
@@ -190,6 +213,21 @@ export default function CausaNotificationGenerator({
   const [hasOverflow, setHasOverflow] = useState(false);
   const [printMessage, setPrintMessage] = useState<string | null>(null);
 
+  const discardDraft = () => {
+    suppressDraftWriteRef.current = true;
+    clearSessionDraft(scopedKey);
+    setApoderadoName(initialSnapshot?.apoderadoName ?? "");
+    setApoderadoEmail(causa.apoderadoEmail ?? "");
+    setEmittedBy(
+      initialSnapshot?.emittedBy || getNotificacionResponsable(causa),
+    );
+    setContent(
+      buildPrefilledNotificationContent(causa, initialSnapshot?.content),
+    );
+    setPrintMessage(null);
+    setDraftResetVersion((version) => version + 1);
+  };
+
   const dateStr = getCurrentDateStr();
 
   const currentSnapshot = useMemo(
@@ -203,6 +241,16 @@ export default function CausaNotificationGenerator({
       }),
     [apoderadoName, causa, content, emittedBy, privacyMode],
   );
+
+  const markNotified = useCallback(async () => {
+    await onMarkNotified(currentSnapshot);
+    clearSessionDraft(scopedKey);
+  }, [currentSnapshot, onMarkNotified, scopedKey]);
+
+  const annulDocument = useCallback(async () => {
+    await onAnnul();
+    clearSessionDraft(scopedKey);
+  }, [onAnnul, scopedKey]);
 
   const printFileName = useMemo(
     () => `Notificacion_Inicio_Indagacion_${causa.id}_${dateStr}`,
@@ -286,7 +334,7 @@ export default function CausaNotificationGenerator({
       }
       await onSaveApoderadoEmail(to);
       setPrintMessage("Correo enviado. Marcando como notificada…");
-      await onMarkNotified(currentSnapshot);
+      await markNotified();
     } catch (error) {
       setPrintMessage(
         `Error al enviar: ${error instanceof Error ? error.message : "desconocido"}`,
@@ -300,7 +348,7 @@ export default function CausaNotificationGenerator({
     currentSnapshot,
     hasOverflow,
     institutionQuery.data?.official_name,
-    onMarkNotified,
+    markNotified,
     onSaveApoderadoEmail,
   ]);
 
@@ -420,8 +468,16 @@ export default function CausaNotificationGenerator({
                 borrador
               </Button>
               <Button
+                variant="ghost"
+                onClick={discardDraft}
+                disabled={isProcessing}
+                className="rounded-md px-2.5 py-1.5 text-11px font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Descartar borrador
+              </Button>
+              <Button
                 variant="custom"
-                onClick={() => void onMarkNotified(currentSnapshot)}
+                onClick={() => void markNotified()}
                 disabled={isProcessing}
                 className="rounded-md border border-leve-200 bg-leve-50 px-2.5 py-1.5 text-11px font-semibold text-leve-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
@@ -495,8 +551,17 @@ export default function CausaNotificationGenerator({
                   </Button>
 
                   <Button
+                    variant="ghost"
+                    onClick={discardDraft}
+                    disabled={isProcessing}
+                    className="rounded-xl px-4 py-2.5 font-medium disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Descartar borrador
+                  </Button>
+
+                  <Button
                     variant="custom"
-                    onClick={() => void onMarkNotified(currentSnapshot)}
+                    onClick={() => void markNotified()}
                     disabled={isProcessing}
                     className="rounded-xl border border-leve-200 bg-leve-50 px-4 py-2.5 font-medium text-leve-700 shadow-xs hover:bg-leve-100 disabled:cursor-not-allowed disabled:opacity-50"
                   >
@@ -526,7 +591,7 @@ export default function CausaNotificationGenerator({
                   {documentStatus === "Pendiente" && (
                     <Button
                       variant="secondary"
-                      onClick={() => void onAnnul()}
+                      onClick={() => void annulDocument()}
                       disabled={isProcessing}
                       className="rounded-xl px-4 py-2.5 font-medium text-gravisima-600 disabled:cursor-not-allowed disabled:opacity-50"
                     >

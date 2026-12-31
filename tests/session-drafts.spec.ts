@@ -19,10 +19,18 @@ async function mount(
       {
         name: "identidad-ficticia",
         setup(plugin) {
+          plugin.onResolve({ filter: /\?url$/ }, (args) => ({
+            path: args.path,
+            namespace: "url-stub",
+          }));
+          plugin.onLoad({ filter: /.*/, namespace: "url-stub" }, () => ({
+            loader: "js",
+            contents: "export default '';",
+          }));
           plugin.onResolve(
             {
               filter:
-                /(?:stores\/authStore|services\/(?:annotations|institution|causas|bitacora|checklist|storage|disciplinary-storage|disciplinary-rules).service|lib\/supabase)$/,
+                /(?:stores\/authStore|services\/(?:annotations|institution|causas|bitacora|checklist|storage|disciplinary-storage|disciplinary-rules|admin|platform|documentTemplates|cartas|hechos|reconsideracion|seguimiento).service|lib\/(?:supabase|useTimelineContext)|hooks\/useCoursesQuery)$/,
             },
             (args) => ({
               path: args.path.split("/").at(-1)!,
@@ -40,26 +48,46 @@ async function mount(
           export const useAuthStore = create(() => ({ user: { id: 'user-a' }, tenantId: 'tenant-a', isAuthenticated: true }));
         `
                 : args.path === "institution.service"
-                  ? `export async function fetchInstitutionDocumentSettings() { return { official_name: 'Colegio ficticio' }; }`
-                  : args.path === "supabase"
-                    ? `export const supabase = { from: () => ({select:()=>({eq:()=>({maybeSingle:async()=>({data:null,error:null})})})}), auth:{getSession:async()=>({data:{session:null}})} };`
-                    : args.path === "causas.service"
-                      ? `export function updateCausa(causa) { window.saveCalls = [...(window.saveCalls||[]), causa.observaciones]; return new Promise(resolve=>{window.completeSave=()=>resolve(true)}); }`
-                      : args.path === "bitacora.service"
-                        ? `export async function saveBitacora(){return true;}`
-                        : args.path === "checklist.service"
-                          ? `export async function saveChecklist(){return true;}`
-                          : args.path === "disciplinary-rules.service"
-                            ? `export async function fetchDisciplinaryRules(){return [];}`
-                            : args.path === "disciplinary-storage.service"
-                              ? `
+                  ? `export async function fetchInstitutionDocumentSettings() { return { official_name: 'Colegio ficticio' }; } export async function fetchInstitutionSettings(){return {};} export async function updateInstitutionSettings(){return {};} export async function fetchInstitutionRules(){return [];} export async function createInstitutionRule(){return {};} export async function publishInstitutionRule(){return {};} export async function uploadInstitutionLogo(){return '';} export async function fetchPlatformInstitutionSettings(){return {};} export async function updatePlatformInstitutionSettings(){return {};} export async function fetchPlatformInstitutionRules(){return [];} export async function createPlatformInstitutionRule(){return {};} export async function publishPlatformInstitutionRule(){return {};} export async function uploadPlatformInstitutionLogo(){return '';} export async function fetchPlatformInstitutionDocuments(){return [];} export async function archivePlatformInstitutionDocument(){return {};} export async function uploadPlatformInstitutionDocument(){return {};}`
+                  : args.path === "storage.service"
+                    ? `export const DOCUMENT_UPLOAD_ACCEPT='.pdf,.txt'; export const DOCUMENT_UPLOAD_PLACEHOLDER='Seleccionar archivo'; export const DOCUMENT_UPLOAD_HELPER_TEXT='Archivo opcional'; export async function uploadDocument(){return 'ficticio/documento.txt';} export async function openDocument(){} export async function getDocumentUrl(){return 'https://files.test/documento';}`
+                    : args.path === "useTimelineContext"
+                      ? `import { createContext, useContext } from "react"; export const TimelineContext = createContext(null); export function useTimelineContext(){const ctx=useContext(TimelineContext); if(ctx) return ctx; return {currentRole:'convivencia',registeringItemId:null,setRegisteringItemId:()=>{},regName:'',setRegName:()=>{},regObservations:'',setRegObservations:()=>{},regFileName:'',regFile:null,regText:'',setRegText:()=>{},regActionDate:'',setRegActionDate:()=>{},handleStartRegister:()=>{},handleFileChange:()=>{},handleSaveRegistration:async()=>{},isSavingRegistration:false,registrationError:null,createManualLog:async(input)=>{window.manualLogs=[...(window.manualLogs||[]),input];return 'entry-a';},isCreatingManualLog:false,manualLogError:null,resetManualLogError:()=>{}};}`
+                      : args.path === "supabase"
+                        ? `export const supabase = { from: () => ({select:()=>({eq:()=>({maybeSingle:async()=>({data:null,error:null})})})}), auth:{getSession:async()=>({data:{session:null}})} };`
+                        : args.path === "causas.service"
+                          ? `export function updateCausa(causa) { window.saveCalls = [...(window.saveCalls||[]), causa.observaciones]; return new Promise(resolve=>{window.completeSave=()=>resolve(true)}); }`
+                          : args.path === "bitacora.service"
+                            ? `export async function saveBitacora(){return true;}`
+                            : args.path === "checklist.service"
+                              ? `export async function saveChecklist(){return true;}`
+                              : args.path === "disciplinary-rules.service"
+                                ? `export async function fetchDisciplinaryRules(){return [];}`
+                                : args.path === "useCoursesQuery"
+                                  ? `export function useCoursesQuery(){return {data:[],isLoading:false,isPending:false,isError:false,error:null,refetch:async()=>({})};}`
+                                  : args.path === "admin.service"
+                                    ? `export const ADMIN_ROLES=['admin','direccion','convivencia','inspectoria','profesor_jefe','teacher','inspector','user','staff']; export async function fetchAdminMembers(){return {members:[],invitations:[],history:[]};} export async function fetchUsageStats(){return {events:[],dailyActiveUsers:[]};} export async function inviteAdminMember(email,role){window.adminInvites=[...(window.adminInvites||[]),{email,role}];} export async function updateAdminMember(){} export async function cancelAdminInvitation(){} export async function resendAdminInvitation(){} export async function importOwnTenantBase(){return {coursesInserted:1,studentsInserted:2,duplicates:0,errors:[]};} export async function importTeacherWorkbook(){return {inserted:1,skippedExisting:0,rosterSize:1,errors:[]};}`
+                                    : args.path === "platform.service"
+                                      ? `export async function fetchPlatformTenants(){return {tenants:[{id:'tenant-x',name:'Colegio Ficticio',slug:'colegio-ficticio',created_at:'2026-01-01T00:00:00Z',user_count:2}]};} export async function provisionTenant(input){window.provisioned=[...(window.provisioned||[]),input];return {tenant:{id:'tenant-new',name:input.name,slug:input.slug||'nuevo'},invitation:{email:input.adminEmail,status:'pending'}};} export async function fetchPlatformTenantSummary(){return {tenant_id:'tenant-x',users:2,courses:1,students:2,cases:0,templates:2,institution_documents:0};} export async function resendTenantAdminInvitation(){} export async function importTenantBase(){return {coursesInserted:1,studentsInserted:2,duplicates:0,errors:[]};}`
+                                      : args.path === "documentTemplates.service"
+                                        ? `export async function fetchAdminDocumentTemplates(){return [{id:'tpl-a',doc_type:'informe_cierre_indagacion',label:'Informe de Cierre',system_prompt:'Prompt original'}];} export async function updateDocumentTemplate(input){window.templateUpdates=[...(window.templateUpdates||[]),input];}`
+                                        : args.path === "cartas.service"
+                                          ? `export async function registerPhysicalCartaForStudent(){return {ok:true,message:'Constancia registrada.'};} export async function fetchCartaTableStates(){return [];}`
+                                          : args.path === "hechos.service"
+                                            ? `export async function fetchHechos(){return [];} export async function fetchHechoEvidencias(){return [];}`
+                                            : args.path === "reconsideracion.service"
+                                              ? `export async function fetchReconsideraciones(){return [];}`
+                                              : args.path === "seguimiento.service"
+                                                ? `export async function fetchSeguimiento(){return [];}`
+                                                : args.path === "disciplinary-storage.service"
+                                  ? `
                               export const MAX_DISCIPLINARY_PDF_BYTES=10485760;
                               export function validateDisciplinaryPdf(){return null;}
                               export async function uploadDisciplinaryFile(file,tenant,student='pending-student') {window.uploadCalls=(window.uploadCalls||0)+1;return {bucket:'disciplinary-processes',storagePath:tenant+'/'+student+'/draft/test.pdf',originalName:file.name,storedName:'test.pdf',mimeType:'application/pdf',size:file.size};}
                               export async function deleteDisciplinaryFile(){window.deleteCalls=(window.deleteCalls||0)+1;}
                               export async function restoreDisciplinaryFile(input){window.restoreCalls=(window.restoreCalls||0)+1;if(sessionStorage.getItem('fail-pdf-restore'))throw new Error('Archivo no disponible; su revisión se conserva.');return new File(['%PDF-test'],input.originalName,{type:'application/pdf'});}
                             `
-                              : `export async function fetchDocumentAnalyses(){return [];} export async function updateAnnotation() { if (window.failSave) throw new Error('Fallo de red simulado'); }`),
+                                  : `export async function fetchDocumentAnalyses(){return [];} export async function updateAnnotation() { if (window.failSave) throw new Error('Fallo de red simulado'); }`),
           }));
         },
       },
@@ -381,6 +409,22 @@ test("editor: conserva el respaldo y envía la edición encolada durante un guar
       ),
     )
     .toBeNull();
+  await texto.fill("Edición temporal descartable.");
+  await page.getByRole("button", { name: "Descartar borrador" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        sessionStorage.getItem("draft:v2:user-a:tenant-a:edit-causa:case-a"),
+      ),
+    )
+    .toBeNull();
+  await expect(texto).not.toHaveValue("Edición temporal descartable.");
+  await texto.fill("Edición posterior al descarte.");
+  expect(
+    await page.evaluate(() =>
+      sessionStorage.getItem("draft:v2:user-a:tenant-a:edit-causa:case-a"),
+    ),
+  ).toContain("Edición posterior");
 });
 
 test("carta: conserva las anotaciones seleccionadas al recargar", async ({
@@ -433,6 +477,45 @@ test("notificación: recupera texto pendiente sin enviar ni alterar un snapshot 
   await expect(
     page.getByText("Relato pendiente que debe restaurarse", { exact: true }),
   ).not.toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Object.keys(sessionStorage).filter((key) =>
+          key.includes("notification"),
+        ),
+      ),
+    )
+    .toEqual([]);
+});
+
+test("carta: limpia el borrador y la selección al pasar a estado terminal", async ({
+  page,
+}) => {
+  await mount(
+    page,
+    `
+    import React from 'react'; import { createRoot } from 'react-dom/client';
+    import { useDocumentState } from './src/features/anotaciones/docgen/hooks/useDocumentState';
+    import { useSelectedAnnotations } from './src/features/anotaciones/docgen/hooks/useSelectedAnnotations';
+    const recordId='student-a:amonestacion:carta-a';
+    function App(){ const [enabled, setEnabled]=React.useState(true); const state=useDocumentState(recordId, enabled); const selection=useSelectedAnnotations([{id:'ann-a',type:'Negativa'}], recordId, enabled); return <><input aria-label="Apoderado" value={state.apoderadoName} onChange={e=>state.setApoderadoName(e.target.value)}/><button onClick={()=>setEnabled(false)}>Marcar procesada</button></>; }
+    createRoot(document.getElementById('root')).render(<App/>);
+  `,
+  );
+  await page.getByLabel("Apoderado").fill("Apoderado ficticio");
+  await page.waitForFunction(() =>
+    Object.keys(sessionStorage).some((key) => key.includes("letter")),
+  );
+  await page.getByRole("button", { name: "Marcar procesada" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Object.keys(sessionStorage).filter(
+          (key) => key.includes("letter") || key.includes("letter-selection"),
+        ),
+      ),
+    )
+    .toEqual([]);
 });
 
 test("anotaciones: conserva edición entre pestañas internas, tras fallo y recarga", async ({
@@ -467,6 +550,21 @@ test("anotaciones: conserva edición entre pestañas internas, tras fallo y reca
   await expect(page.getByLabel("Texto de la anotación")).toHaveValue(
     "Trabajo pendiente de prueba",
   );
+  await page.getByRole("button", { name: "Descartar borrador" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        sessionStorage.getItem(
+          "draft:v2:user-a:tenant-a:edit-annotations:student-a",
+        ),
+      ),
+    )
+    .toBeNull();
+  await expect(
+    page.getByLabel("Texto de la anotación", { exact: true }),
+  ).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("button", { name: /Editar anotación/i })).toBeVisible();
 });
 
 test("incidente: restaura curso, estudiantes y fecha chilena sin crear registros al recuperar", async ({
@@ -566,6 +664,18 @@ test("incidente: restaura curso, estudiantes y fecha chilena sin crear registros
   await expect(
     page.getByLabel("Estudiantes involucrados", { exact: true }),
   ).toHaveValues([]);
+  await page.getByRole("button", { name: "Descartar borrador" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        sessionStorage.getItem("draft:v2:user-a:tenant-a:new-incidente:new"),
+      ),
+    )
+    .toBeNull();
+  await expect(page.getByLabel("Hechos comunes", { exact: true })).toHaveValue(
+    "",
+  );
+  await expect(page.getByLabel("Curso", { exact: true })).toHaveValue("");
 });
 
 test("hito: recupera campos incompletos por expediente e hito y exige reseleccionar archivo", async ({
@@ -589,6 +699,7 @@ test("hito: recupera campos incompletos por expediente e hito y exige reseleccio
         <textarea aria-label="Evidencia" value={hook.regText} onChange={e=>hook.setRegText(e.target.value)}/>
         <input aria-label="Archivo" type="file" onChange={hook.handleFileChange}/>
         <input aria-label="Compartir" type="checkbox" checked={hook.documentScope==='incidente'} onChange={e=>hook.setDocumentScope(e.target.checked?'incidente':'causa')}/>
+        <button onClick={hook.discardRegistrationDraft}>Descartar borrador</button>
         <output>{hook.regFileName}</output></>;}
     createRoot(document.getElementById('root')).render(<App/>);
   `,
@@ -616,6 +727,19 @@ test("hito: recupera campos incompletos por expediente e hito y exige reseleccio
   );
   await expect(page.getByLabel("Compartir")).toBeChecked();
   await expect(page.getByLabel("Archivo")).toHaveValue("");
+  await page.getByRole("button", { name: "Descartar borrador" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        sessionStorage.getItem(
+          "draft:v2:user-a:tenant-a:checklist-registration:case-a:chk-test",
+        ),
+      ),
+    )
+    .toBeNull();
+  await expect(page.getByLabel("Responsable")).toHaveValue("Inspectoría");
+  await expect(page.getByLabel("Evidencia")).toHaveValue("");
+  await expect(page.getByLabel("Compartir")).not.toBeChecked();
 });
 
 test("evidencia adicional: recupera texto, alcance y exige reseleccionar archivo", async ({
@@ -958,4 +1082,540 @@ test("bitácora: respalda detalles y espera confirmación durable sin borrar la 
   await expect(
     page.getByLabel("Título de la entrada", { exact: true }),
   ).toHaveValue("");
+});
+
+test("ruta del expediente: evidencia adicional se restaura sin reemplazar el hito", async ({
+  page,
+}) => {
+  await mount(
+    page,
+    `
+    import React from 'react';
+    import { createRoot } from 'react-dom/client';
+    import RutaYoloView from './src/features/timeline/RutaYoloView';
+    const causa={
+      id:'causa-a', estudianteId:'student-a', estudianteNombre:'Estudiante ficticio', estudianteCurso:'8 A',
+      responsable:'Convivencia', observaciones:'Hecho ficticio', medidasEjecutadas:[], tipoInfraccion:'Leve',
+      estadoActual:'Recepción de Denuncia', fechaApertura:'2026-04-15', comprometeAulaSegura:false,
+      incidenteId:'incidente-a',
+      bitacora:[],
+      checklistDebidoProceso:[{id:'chk_inv_2',label:'Recopilación de evidencias',completado:true,fechaCompletado:'2026-04-16',registradoPor:'Convivencia',observaciones:'Evidencia ya registrada.',documentoNombre:'',documentoUrl:''}],
+    };
+    function App(){return <RutaYoloView causa={causa} currentFase="Investigación" selectedPhase="Investigación" onSelectPhase={()=>{}}/>;}
+    createRoot(document.getElementById('root')).render(<App/>);
+  `,
+  );
+  await page.getByRole("button", { name: "Registrar entrada manual" }).click();
+  await page.getByLabel("Título de la entrada").fill("Evidencia pendiente");
+  await page.getByLabel("Descripción").fill("Descripción aún no guardada.");
+  await page
+    .getByLabel("Texto de evidencia adicional")
+    .fill("Texto de acta pendiente.");
+  await page
+    .getByLabel("Compartir evidencia adicional con el incidente grupal")
+    .check();
+  await page.reload();
+  await page.getByRole("button", { name: "Registrar entrada manual" }).click();
+  await expect(page.getByLabel("Título de la entrada")).toHaveValue(
+    "Evidencia pendiente",
+  );
+  await expect(page.getByLabel("Descripción")).toHaveValue(
+    "Descripción aún no guardada.",
+  );
+  await expect(page.getByLabel("Texto de evidencia adicional")).toHaveValue(
+    "Texto de acta pendiente.",
+  );
+  await expect(
+    page.getByLabel("Compartir evidencia adicional con el incidente grupal"),
+  ).toBeChecked();
+  await page.getByRole("button", { name: "Guardar en historial" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (
+            window as unknown as {
+              manualLogs?: {
+                title: string;
+                documentText?: string;
+                documentScope?: string;
+              }[];
+            }
+          ).manualLogs?.[0],
+      ),
+    )
+    .toMatchObject({
+      title: "Evidencia pendiente",
+      documentText: "Texto de acta pendiente.",
+      documentScope: "incidente",
+    });
+});
+
+test("notificación: descartar borrador restaura el texto inicial y limpia el almacenamiento", async ({
+  page,
+}) => {
+  await mount(
+    page,
+    `
+    import React from 'react'; import { createRoot } from 'react-dom/client';
+    import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+    import Generator from './src/features/causas/notificacionDocgen/CausaNotificationGenerator';
+    const causa={id:'causa-a',estudianteNombre:'Estudiante ficticio',estudianteCurso:'8 A',responsable:'Inspectoría',observaciones:'Hecho ficticio',medidasEjecutadas:[],tipoInfraccion:'Leve',estadoActual:'Recepción de Denuncia',fechaApertura:'2026-04-15'};
+    function App(){ return <QueryClientProvider client={new QueryClient()}><Generator causa={causa} privacyMode={false} initialSnapshot={null} documentStatus={null} isProcessing={false} feedback={null} onSaveDraft={()=>{}} onMarkNotified={()=>{}} onSaveApoderadoEmail={()=>{}} onAnnul={()=>{}} /></QueryClientProvider>; }
+    createRoot(document.getElementById('root')).render(<App/>);
+  `,
+  );
+  const relato = page.getByLabel("Hechos que motivan la indagación", {
+    exact: true,
+  });
+  await relato.fill("Relato que debe descartarse");
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Object.keys(sessionStorage).some((key) =>
+          key.includes("notification"),
+        ),
+      ),
+    )
+    .toBe(true);
+  await page.getByRole("button", { name: "Descartar borrador" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Object.keys(sessionStorage).filter((key) =>
+          key.includes("notification"),
+        ),
+      ),
+    )
+    .toEqual([]);
+  await expect(relato).not.toHaveValue("Relato que debe descartarse");
+  await expect(relato).toHaveValue(/Hecho ficticio/);
+  await page.reload();
+  await expect(relato).not.toHaveValue("Relato que debe descartarse");
+});
+
+test("carta: descartar borrador restaura el snapshot inicial y limpia la selección", async ({
+  page,
+}) => {
+  await mount(
+    page,
+    `
+    import React from 'react'; import { createRoot } from 'react-dom/client';
+    import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+    import Generator from './src/features/anotaciones/AnotacionesDocumentGenerator';
+    const student={id:'student-a',full_name:'Estudiante ficticio',course_id:'course-a',apoderado_nombre:'Apoderado base'};
+    const annotations=[{id:'ann-a',text:'Anotación ficticia',type:'Negativa',date:'2026-04-15T12:00:00Z'}];
+    const snapshot={docType:'derivacion',letterContent:{motivo:'Motivo snapshot',descripcion:'Descripción snapshot',medida:'Medida snapshot',acuerdos:'Acuerdos snapshot',cierre:'Cierre snapshot',observaciones:'Observaciones snapshot'},apoderadoName:'Apoderado snapshot',inspectorName:'Inspector snapshot',coordinatorName:'Coordinadora snapshot',emittedBy:'Emisor snapshot'};
+    function App(){ return <QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><Generator student={student} annotations={annotations} privacyMode={false} teachers={{}} initialContentSnapshot={snapshot} onMarkProcessed={()=>{}} isProcessing={false} /></QueryClientProvider>; }
+    createRoot(document.getElementById('root')).render(<App/>);
+  `,
+  );
+  const apoderado = page.getByLabel("Nombre del apoderado", { exact: true });
+  const coordinador = page.getByLabel("Nombre del coordinador", {
+    exact: true,
+  });
+  const motivo = page.getByLabel("Motivo de la medida", { exact: true });
+  await expect(apoderado).toHaveValue("Apoderado snapshot");
+  await expect(coordinador).toHaveValue("Coordinadora snapshot");
+  await expect(motivo).toHaveValue("Motivo snapshot");
+  await apoderado.fill("Apoderado editado");
+  await coordinador.fill("Coordinador editado");
+  await motivo.fill("Motivo editado");
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Object.keys(sessionStorage).some((key) => key.includes("letter")),
+      ),
+    )
+    .toBe(true);
+  await page.getByRole("button", { name: "Descartar borrador" }).click();
+  await expect(apoderado).toHaveValue("Apoderado snapshot");
+  await expect(coordinador).toHaveValue("Coordinadora snapshot");
+  await expect(motivo).toHaveValue("Motivo snapshot");
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Object.keys(sessionStorage).filter((key) => key.includes("letter")),
+      ),
+    )
+    .toEqual([]);
+});
+
+test("administración: conserva invitación e importación al recargar y cada descarte limpia solo su borrador", async ({
+  page,
+}) => {
+  await mount(
+    page,
+    `
+    import React from 'react'; import { createRoot } from 'react-dom/client';
+    import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+    import AdminView from './src/features/admin/AdminView';
+    function App(){ return <QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><AdminView /></QueryClientProvider>; }
+    createRoot(document.getElementById('root')).render(<App/>);
+  `,
+  );
+  const inviteKey = "draft:v2:user-a:tenant-a:admin-invite:new";
+  const importKey = "draft:v2:user-a:tenant-a:admin-import:new";
+  await page.getByRole("button", { name: "Usuarios y acceso" }).click();
+  const email = page.getByLabel("Correo electrónico de la persona invitada");
+  await email.fill("persona@ficticio.cl");
+  await page.getByLabel("Rol", { exact: true }).selectOption("direccion");
+  await expect
+    .poll(() =>
+      page.evaluate((key) => sessionStorage.getItem(key), inviteKey),
+    )
+    .toContain("persona@ficticio.cl");
+  await page.reload();
+  await page.getByRole("button", { name: "Usuarios y acceso" }).click();
+  await expect(
+    page.getByLabel("Correo electrónico de la persona invitada"),
+  ).toHaveValue("persona@ficticio.cl");
+  await expect(page.getByLabel("Rol", { exact: true })).toHaveValue(
+    "direccion",
+  );
+  await page.getByRole("button", { name: "Descartar borrador" }).click();
+  await expect(
+    page.getByLabel("Correo electrónico de la persona invitada"),
+  ).toHaveValue("");
+  await expect(page.getByLabel("Rol", { exact: true })).toHaveValue(
+    "convivencia",
+  );
+  await expect
+    .poll(() => page.evaluate((key) => sessionStorage.getItem(key), inviteKey))
+    .toBeNull();
+
+  await page.getByRole("button", { name: "Importar base" }).click();
+  await page.getByLabel("Nivel por defecto").selectOption("MEDIA");
+  await page.getByLabel("Archivo Excel").setInputFiles({
+    name: "base.xlsx",
+    mimeType:
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    buffer: Buffer.from("archivo ficticio"),
+  });
+  await expect
+    .poll(() =>
+      page.evaluate((key) => sessionStorage.getItem(key), importKey),
+    )
+    .toContain("MEDIA");
+  await page.reload();
+  await page.getByRole("button", { name: "Importar base" }).click();
+  await expect(page.getByLabel("Nivel por defecto")).toHaveValue("MEDIA");
+  await expect(page.getByLabel("Archivo Excel")).toHaveValue("");
+  await page.getByRole("button", { name: "Descartar borrador" }).click();
+  await expect(page.getByLabel("Nivel por defecto")).toHaveValue("BASICA");
+  await expect
+    .poll(() =>
+      page.evaluate((key) => sessionStorage.getItem(key), importKey),
+    )
+    .toBeNull();
+});
+
+test("plataforma: conserva creación de colegio e importación y cada descarte limpia solo su borrador", async ({
+  page,
+}) => {
+  await mount(
+    page,
+    `
+    import React from 'react'; import { createRoot } from 'react-dom/client';
+    import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+    import PlatformView from './src/features/platform/PlatformView';
+    function App(){ return <QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><PlatformView /></QueryClientProvider>; }
+    createRoot(document.getElementById('root')).render(<App/>);
+  `,
+  );
+  await expect(
+    page.getByRole("cell", { name: "Colegio Ficticio", exact: true }),
+  ).toBeVisible();
+  const createKey = "draft:v2:user-a:tenant-a:platform-create-tenant:new";
+  const importKey = "draft:v2:user-a:tenant-a:platform-import:new";
+  await page.getByLabel("Nombre del colegio").fill("Colegio Nuevo");
+  await page
+    .getByLabel("Correo del administrador")
+    .fill("admin@ficticio.cl");
+  await page.getByLabel("Slug (opcional)").fill("colegio-nuevo");
+  await expect
+    .poll(() =>
+      page.evaluate((key) => sessionStorage.getItem(key), createKey),
+    )
+    .toContain("Colegio Nuevo");
+  await page.reload();
+  await expect(
+    page.getByRole("cell", { name: "Colegio Ficticio", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Nombre del colegio")).toHaveValue(
+    "Colegio Nuevo",
+  );
+  await expect(page.getByLabel("Correo del administrador")).toHaveValue(
+    "admin@ficticio.cl",
+  );
+  await expect(page.getByLabel("Slug (opcional)")).toHaveValue("colegio-nuevo");
+  await page.getByRole("button", { name: "Descartar borrador" }).click();
+  await expect(page.getByLabel("Nombre del colegio")).toHaveValue("");
+  await expect(page.getByLabel("Correo del administrador")).toHaveValue("");
+  await expect(page.getByLabel("Slug (opcional)")).toHaveValue("");
+  await expect
+    .poll(() =>
+      page.evaluate((key) => sessionStorage.getItem(key), createKey),
+    )
+    .toBeNull();
+
+  await page
+    .getByLabel("Colegio para administrar")
+    .selectOption("tenant-x");
+  await page.getByRole("button", { name: "Importar base" }).click();
+  await page.getByLabel("Nivel por defecto").selectOption("MEDIA");
+  await expect
+    .poll(() =>
+      page.evaluate((key) => sessionStorage.getItem(key), importKey),
+    )
+    .toContain("MEDIA");
+  await page.reload();
+  await expect(
+    page.getByRole("cell", { name: "Colegio Ficticio", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Importar base" }).click();
+  await expect(page.getByLabel("Nivel por defecto")).toHaveValue("MEDIA");
+  await expect(page.getByLabel("Archivo Excel")).toHaveValue("");
+  await page.getByRole("button", { name: "Descartar borrador" }).click();
+  await expect(page.getByLabel("Nivel por defecto")).toHaveValue("BASICA");
+  await expect
+    .poll(() =>
+      page.evaluate((key) => sessionStorage.getItem(key), importKey),
+    )
+    .toBeNull();
+});
+
+test("plantillas: conserva el prompt editado, descarta al original y guarda sin dejar borrador", async ({
+  page,
+}) => {
+  await mount(
+    page,
+    `
+    import React from 'react'; import { createRoot } from 'react-dom/client';
+    import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+    import TemplateEditor from './src/features/document-templates/TemplateEditor';
+    function App(){ return <QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><TemplateEditor /></QueryClientProvider>; }
+    createRoot(document.getElementById('root')).render(<App/>);
+  `,
+    {
+      authStore: `
+        import { create } from 'zustand';
+        export const useAuthStore = create(() => ({ user: { id: 'user-a' }, tenantId: 'tenant-a', isAuthenticated: true, profileRole: 'admin' }));
+      `,
+    },
+  );
+  const key = "draft:v2:user-a:tenant-a:document-template:tpl-a";
+  const prompt = page.getByLabel("Contenido del prompt");
+  await expect(prompt).toHaveValue("Prompt original");
+  await prompt.fill("Prompt editado");
+  await expect
+    .poll(() =>
+      page.evaluate((draftKey) => sessionStorage.getItem(draftKey), key),
+    )
+    .toContain("Prompt editado");
+  await page.reload();
+  await expect(page.getByLabel("Contenido del prompt")).toHaveValue(
+    "Prompt editado",
+  );
+  await page.getByRole("button", { name: "Descartar borrador" }).click();
+  await expect(page.getByLabel("Contenido del prompt")).toHaveValue(
+    "Prompt original",
+  );
+  await expect
+    .poll(() => page.evaluate((draftKey) => sessionStorage.getItem(draftKey), key))
+    .toBeNull();
+  await page.getByLabel("Contenido del prompt").fill("Prompt guardado");
+  await page.getByRole("button", { name: "Guardar" }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as unknown as { templateUpdates?: unknown[] })
+            .templateUpdates?.length ?? 0,
+      ),
+    )
+    .toBe(1);
+  await expect
+    .poll(() => page.evaluate((draftKey) => sessionStorage.getItem(draftKey), key))
+    .toBeNull();
+});
+
+test("cierre fundado: conserva responsable, título y motivo al recargar y descarta al valor inicial", async ({
+  page,
+}) => {
+  await mount(
+    page,
+    `
+    import React from 'react'; import { createRoot } from 'react-dom/client';
+    import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+    import { createDraftCausa } from './src/lib/causaFactory';
+    import ForceCloseCausaDialog from './src/features/causas/ForceCloseCausaDialog';
+    const causa = createDraftCausa({counter:1,estudianteNombre:'Estudiante ficticio',estudianteCurso:'8 A',runEstudiante:'',tipoInfraccion:'Leve',comprometeAulaSegura:false,observaciones:'',responsable:'Inspectoría (titular)'});
+    causa.id='case-a';
+    function App(){ return <QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><ForceCloseCausaDialog causa={causa} open onOpenChange={()=>{}} onConfirm={()=>{}} /></QueryClientProvider>; }
+    createRoot(document.getElementById('root')).render(<App/>);
+  `,
+  );
+  const key = "draft:v2:user-a:tenant-a:force-close:case-a";
+  const responsable = page.getByLabel("Responsable del cierre");
+  const titulo = page.getByLabel("Título del cierre");
+  const motivo = page.getByLabel("Motivo y fundamento");
+  await expect(responsable).toHaveValue("Inspectoría");
+  await expect(titulo).toHaveValue("Cierre anticipado fundado");
+  await responsable.fill("Equipo ficticio");
+  await titulo.fill("Cierre de prueba");
+  await motivo.fill("Fundamento pendiente de cierre.");
+  await page.getByLabel("Informe ad-hoc").setInputFiles({
+    name: "informe.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("informe ficticio"),
+  });
+  await expect
+    .poll(() =>
+      page.evaluate((draftKey) => sessionStorage.getItem(draftKey), key),
+    )
+    .toContain("Fundamento pendiente");
+  await page.reload();
+  await expect(page.getByLabel("Responsable del cierre")).toHaveValue(
+    "Equipo ficticio",
+  );
+  await expect(page.getByLabel("Título del cierre")).toHaveValue(
+    "Cierre de prueba",
+  );
+  await expect(page.getByLabel("Motivo y fundamento")).toHaveValue(
+    "Fundamento pendiente de cierre.",
+  );
+  await expect(page.getByLabel("Informe ad-hoc")).toHaveValue("");
+  await page.getByRole("button", { name: "Descartar borrador" }).click();
+  await expect(page.getByLabel("Responsable del cierre")).toHaveValue(
+    "Inspectoría",
+  );
+  await expect(page.getByLabel("Título del cierre")).toHaveValue(
+    "Cierre anticipado fundado",
+  );
+  await expect(page.getByLabel("Motivo y fundamento")).toHaveValue("");
+  await expect
+    .poll(() => page.evaluate((draftKey) => sessionStorage.getItem(draftKey), key))
+    .toBeNull();
+});
+
+test("constancia física: conserva observación y tipo al recargar y descarta el borrador", async ({
+  page,
+}) => {
+  await mount(
+    page,
+    `
+    import React from 'react'; import { createRoot } from 'react-dom/client';
+    import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+    import PhysicalCartaRegistrationCard from './src/features/anotaciones/AnotacionesStudentDetailModal/PhysicalCartaRegistrationCard';
+    function App(){ return <QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><PhysicalCartaRegistrationCard studentId="student-a" cartas={[]} negativeCount={3} onRegistered={()=>{}} /></QueryClientProvider>; }
+    createRoot(document.getElementById('root')).render(<App/>);
+  `,
+  );
+  const key = "draft:v2:user-a:tenant-a:physical-carta:student-a";
+  await page.getByRole("button", { name: "Registrar carta física" }).click();
+  await page
+    .getByLabel("Tipo de carta física")
+    .selectOption("Carta de Compromiso Conductual");
+  await page
+    .getByLabel("Observación de la carta física")
+    .fill("Carta física pendiente de archivo.");
+  await expect
+    .poll(() =>
+      page.evaluate((draftKey) => sessionStorage.getItem(draftKey), key),
+    )
+    .toContain("Carta física pendiente");
+  await page.reload();
+  await expect(
+    page.getByLabel("Observación de la carta física"),
+  ).toHaveValue("Carta física pendiente de archivo.");
+  await expect(page.getByLabel("Tipo de carta física")).toHaveValue(
+    "Carta de Compromiso Conductual",
+  );
+  await page.getByRole("button", { name: "Descartar borrador" }).click();
+  await expect(
+    page.getByLabel("Observación de la carta física"),
+  ).toHaveValue("");
+  await expect(page.getByLabel("Tipo de carta física")).toHaveValue(
+    "Amonestación Escrita",
+  );
+  await expect
+    .poll(() => page.evaluate((draftKey) => sessionStorage.getItem(draftKey), key))
+    .toBeNull();
+});
+
+test("nuevo expediente: conserva relato y fiscalizador al recargar y descarta al valor inicial", async ({
+  page,
+}) => {
+  await mount(
+    page,
+    `
+    import React from 'react'; import { createRoot } from 'react-dom/client';
+    import { useNewCausaForm } from './src/shared/lib/hooks/useNewCausaForm';
+    import NewCausaForm from './src/features/causas/ui/NewCausaForm';
+    function App(){
+      const hook = useNewCausaForm();
+      return <NewCausaForm form={hook.form} courses={[{id:'course-a',name:'8 A',level:'BASICA'}]} students={[]} isLoadingCourses={false} isLoadingStudents={false} onClose={()=>{}} onDiscard={hook.discardCreateFormDraft} onSubmit={(event)=>event.preventDefault()} onCourseChange={hook.setCourse} onStudentSelect={()=>{}} />;
+    }
+    createRoot(document.getElementById('root')).render(<App/>);
+  `,
+  );
+  const key = "draft:v2:user-a:tenant-a:new-causa:new";
+  const relato = page.getByLabel("Relato de los hechos");
+  const fiscalizador = page.getByLabel("Fiscalizador a cargo");
+  await relato.fill("Relato pendiente de expediente.");
+  await fiscalizador.fill("Inspectoría");
+  await expect
+    .poll(() =>
+      page.evaluate((draftKey) => sessionStorage.getItem(draftKey), key),
+    )
+    .toContain("Relato pendiente");
+  await page.reload();
+  await expect(page.getByLabel("Relato de los hechos")).toHaveValue(
+    "Relato pendiente de expediente.",
+  );
+  await expect(page.getByLabel("Fiscalizador a cargo")).toHaveValue(
+    "Inspectoría",
+  );
+  await page.getByRole("button", { name: "Descartar borrador" }).click();
+  await expect(page.getByLabel("Relato de los hechos")).toHaveValue("");
+  await expect(page.getByLabel("Fiscalizador a cargo")).toHaveValue("");
+  await expect
+    .poll(() => page.evaluate((draftKey) => sessionStorage.getItem(draftKey), key))
+    .toBeNull();
+});
+
+test("diálogo de texto: conserva el fundamento al recargar y lo descarta explícitamente", async ({
+  page,
+}) => {
+  await mount(
+    page,
+    `
+    import React from 'react'; import { createRoot } from 'react-dom/client';
+    import TextInputDialog from './src/shared/ui/TextInputDialog';
+    function App(){
+      return <TextInputDialog open draftKey="draft:v2:user-a:tenant-a:text-dialog:test" title="Fundamento" description="Detalle ficticio" label="Fundamento" confirmLabel="Guardar" onCancel={()=>{}} onConfirm={async()=> 'saved'} />;
+    }
+    createRoot(document.getElementById('root')).render(<App/>);
+  `,
+  );
+  const key = "draft:v2:user-a:tenant-a:text-dialog:test";
+  const textarea = page.getByRole("textbox", { name: "Fundamento" });
+  await textarea.fill("Texto de fundamento pendiente.");
+  await expect
+    .poll(() =>
+      page.evaluate((draftKey) => sessionStorage.getItem(draftKey), key),
+    )
+    .toContain("Texto de fundamento pendiente");
+  await page.reload();
+  await expect(
+    page.getByRole("textbox", { name: "Fundamento" }),
+  ).toHaveValue("Texto de fundamento pendiente.");
+  await page.getByRole("button", { name: "Descartar borrador" }).click();
+  await expect(
+    page.getByRole("textbox", { name: "Fundamento" }),
+  ).toHaveValue("");
+  await expect
+    .poll(() => page.evaluate((draftKey) => sessionStorage.getItem(draftKey), key))
+    .toBeNull();
 });

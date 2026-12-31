@@ -225,16 +225,18 @@ export function getCartaWorkflowLabel(
   return carta?.suggested_at ? "Carta sugerida" : "Carta pendiente";
 }
 
-export async function fetchCartaTableStates(): Promise<
-  Record<string, StudentCartaTableState>
-> {
-  // PERF-03: el estado de tabla solo considera el ciclo escolar en curso
-  // (marzo-diciembre), lo que además acota el volumen de cartas leídas.
-  const schoolYear = getCurrentSchoolYear();
+const CARTA_TABLE_PAGE_SIZE = 500;
+
+async function fetchCartaRowsForSchoolYear(
+  schoolYear: number,
+): Promise<CauseRow[]> {
   const rangeStart = `${schoolYear}-03-01T00:00:00.000Z`;
   const rangeEnd = `${schoolYear + 1}-01-01T00:00:00.000Z`;
-  const { data: cartasData, error: cartasError } = await withSupabaseReadRetry(
-    () =>
+  const rows: CauseRow[] = [];
+  let from = 0;
+
+  while (true) {
+    const { data, error } = await withSupabaseReadRetry(() =>
       supabase
         .from("cartas_disciplinarias")
         .select(CARTA_SELECT)
@@ -242,32 +244,66 @@ export async function fetchCartaTableStates(): Promise<
         .lt("emission_date", rangeEnd)
         .order("emission_date", { ascending: false })
         .order("created_at", { ascending: false })
-        .limit(500),
-  );
-
-  if (cartasError) {
-    console.error("Error fetching carta table states:", cartasError);
-    throw cartasError;
+        .order("id", { ascending: false })
+        .range(from, from + CARTA_TABLE_PAGE_SIZE - 1),
+    );
+    if (error) throw error;
+    const page = (data || []) as unknown as CauseRow[];
+    rows.push(...page);
+    if (page.length < CARTA_TABLE_PAGE_SIZE) break;
+    from += CARTA_TABLE_PAGE_SIZE;
   }
 
-  const cartas = ((cartasData || []) as unknown as CauseRow[]).map(
-    mapCauseRowToCarta,
+  return rows;
+}
+
+async function fetchCartaEventsForChunk(
+  chunk: string[],
+): Promise<CartaEvent[]> {
+  const events: CartaEvent[] = [];
+  let from = 0;
+
+  while (true) {
+    const { data, error } = await withSupabaseReadRetry(() =>
+      supabase
+        .from("carta_events")
+        .select(CARTA_EVENT_SELECT)
+        .in("carta_id", chunk)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .range(from, from + POSTGREST_MAX_ROWS - 1),
+    );
+    if (error) throw error;
+    const page = (data || []) as CartaEvent[];
+    events.push(...page);
+    if (page.length < POSTGREST_MAX_ROWS) break;
+    from += POSTGREST_MAX_ROWS;
+  }
+
+  return events;
+}
+
+export async function fetchCartaTableStates(): Promise<
+  Record<string, StudentCartaTableState>
+> {
+  // PERF-03: el estado de tabla solo considera el ciclo escolar en curso
+  // (marzo-diciembre), lo que acota el volumen; la paginación evita el corte
+  // silencioso de PostgREST cuando el colegio supera el tamaño de página.
+  const schoolYear = getCurrentSchoolYear();
+  const cartasData = await fetchCartaRowsForSchoolYear(schoolYear).catch(
+    (cartasError) => {
+      console.error("Error fetching carta table states:", cartasError);
+      throw cartasError;
+    },
   );
+
+  const cartas = cartasData.map(mapCauseRowToCarta);
   if (cartas.length === 0) return {};
 
   const eventPages = await Promise.all(
-    chunkIds(cartas.map((carta) => carta.id)).map(async (chunk) => {
-      const { data, error } = await withSupabaseReadRetry(() =>
-        supabase
-          .from("carta_events")
-          .select(CARTA_EVENT_SELECT)
-          .in("carta_id", chunk)
-          .order("created_at", { ascending: false })
-          .limit(POSTGREST_MAX_ROWS),
-      );
-      if (error) throw error;
-      return (data || []) as CartaEvent[];
-    }),
+    chunkIds(cartas.map((carta) => carta.id)).map((chunk) =>
+      fetchCartaEventsForChunk(chunk),
+    ),
   );
   const events = eventPages.flat();
   const cartasByStudent = new Map<string, CartaDisciplinaria[]>();

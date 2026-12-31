@@ -20,6 +20,7 @@ interface NewCausaModalProps {
   isLoadingCourses: boolean;
   isLoadingStudents: boolean;
   onClose: () => void;
+  onDiscard: () => void;
   onSubmit: React.FormEventHandler<HTMLFormElement>;
   onCourseChange: (courseId: string) => void;
   onStudentSelect: (studentId: string) => void;
@@ -50,6 +51,7 @@ export default function NewCausaModal(props: NewCausaModalProps) {
           isLoadingCourses={props.isLoadingCourses}
           isLoadingStudents={props.isLoadingStudents}
           onClose={onClose}
+          onDiscard={props.onDiscard}
           onSubmit={props.onSubmit}
           onCourseChange={props.onCourseChange}
           onStudentSelect={props.onStudentSelect}

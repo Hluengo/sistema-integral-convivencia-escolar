@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import type { FieldErrors, Resolver, ResolverResult } from "react-hook-form";
 import {
@@ -44,6 +44,7 @@ import Input from "@/shared/ui/Input";
 import Select from "@/shared/ui/Select";
 import RiceConductSelect from "../NewCausaForm/RiceConductSelect";
 import {
+  clearSessionDraft,
   registerSessionDraftSave,
   readSessionDraft,
   writeSessionDraft,
@@ -247,6 +248,7 @@ export default function EditCausaModalForm({
   const {
     control,
     register,
+    reset,
     setValue,
     watch,
     handleSubmit,
@@ -264,8 +266,13 @@ export default function EditCausaModalForm({
   const tipoInfraccionValue = watch("tipoInfraccion");
   const estadoActualValue = watch("estadoActual");
 
+  const suppressDraftWriteRef = useRef(false);
   useEffect(() => {
     const subscription = watch((values) => {
+      if (suppressDraftWriteRef.current) {
+        suppressDraftWriteRef.current = false;
+        return;
+      }
       writeSessionDraft(draftKey, values);
     });
     return () => subscription.unsubscribe();
@@ -281,27 +288,40 @@ export default function EditCausaModalForm({
       runEstudiante: values.runEstudiante,
       tipoInfraccion: values.tipoInfraccion,
       conductaRiceId: values.conductaRiceId || undefined,
-      comprometeAulaSegura: values.comprometeAulaSegura,
+      comprometeAulaSegura:
+        values.comprometeAulaSegura ?? causa.comprometeAulaSegura,
       responsable: values.responsable,
       estadoActual: values.estadoActual,
       observaciones: values.observaciones,
       fechaUltimaActualizacion: nowDateOnly(),
-      esDenunciaConfidencial: values.esDenunciaConfidencial,
-      identidadReservada: values.identidadReservada,
+      esDenunciaConfidencial:
+        values.esDenunciaConfidencial ?? causa.esDenunciaConfidencial,
+      identidadReservada: values.identidadReservada ?? causa.identidadReservada,
       fechaInicioInvestigacion: values.fechaInicioInvestigacion || undefined,
       fechaInicioSuspension: values.fechaInicioSuspension || undefined,
       duracionSuspensionDias: values.duracionSuspensionDias || undefined,
-      monitoreoPedagogico: values.monitoreoPedagogico,
+      monitoreoPedagogico:
+        values.monitoreoPedagogico ?? causa.monitoreoPedagogico,
       requiereNotificacionSuperintendencia:
-        values.requiereNotificacionSuperintendencia,
+        values.requiereNotificacionSuperintendencia ??
+        causa.requiereNotificacionSuperintendencia,
       fechaNotificacionSuperintendencia:
         values.fechaNotificacionSuperintendencia || undefined,
-      estudianteTieneNEE: values.estudianteTieneNEE,
+      estudianteTieneNEE: values.estudianteTieneNEE ?? causa.estudianteTieneNEE,
       tipoNEE: values.tipoNEE || undefined,
     };
     registerSessionDraftSave(draftKey, serializeCausaCore(updated));
     onSave(updated);
   });
+
+  const discardDraft = () => {
+    suppressDraftWriteRef.current = true;
+    clearSessionDraft(draftKey);
+    reset(buildDefaultValues(causa));
+    queueMicrotask(() => {
+      suppressDraftWriteRef.current = false;
+    });
+  };
 
   return (
     <>
@@ -706,6 +726,9 @@ export default function EditCausaModalForm({
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             Eliminar expediente
+          </Button>
+          <Button variant="ghost" onClick={discardDraft}>
+            Descartar borrador
           </Button>
           <Button variant="secondary" onClick={onClose}>
             Cancelar

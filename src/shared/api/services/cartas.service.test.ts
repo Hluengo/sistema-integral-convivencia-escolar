@@ -44,6 +44,9 @@ class MockQueryBuilder<T> {
   limit(_n: number) {
     return this;
   }
+  range(_from: number, _to: number) {
+    return this;
+  }
   single() {
     return this.result;
   }
@@ -415,6 +418,32 @@ describe("fetchCartaTableStates", () => {
     try {
       const { fetchCartaTableStates } = await import("./cartas.service");
       await assert.rejects(fetchCartaTableStates(), /boom/);
+    } finally {
+      install.restore();
+    }
+  });
+
+  it("pagina más de 500 cartas sin cortar el estado de tabla", async () => {
+    const allCartas = Array.from({ length: 501 }, (_, index) =>
+      makeCarta({
+        id: `carta-${index + 1}`,
+        student_id: `s-${index + 1}`,
+      }),
+    );
+    const pages = [allCartas.slice(0, 500), allCartas.slice(500)];
+    let cartaCalls = 0;
+    const install = await installFromMock((table) => {
+      if (table === "cartas_disciplinarias") {
+        return { data: pages[cartaCalls++] ?? [], error: null };
+      }
+      return { data: [], error: null };
+    });
+    try {
+      const { fetchCartaTableStates } = await import("./cartas.service");
+      const states = await fetchCartaTableStates();
+      assert.equal(cartaCalls, 2);
+      assert.equal(Object.keys(states).length, 501);
+      assert.ok(states["s-501"]);
     } finally {
       install.restore();
     }

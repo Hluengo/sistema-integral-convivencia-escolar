@@ -204,8 +204,17 @@ describe("reconcileChecklistFromBitacora", () => {
     const progress = getPhaseProgress(result, "Investigación");
 
     assert.ok(result.some((candidate) => candidate.id === "chk_inv_6"));
-    assert.equal(progress.completed, 2);
-    assert.equal(progress.total, 2);
+    assert.equal(progress.completed, 1);
+    assert.equal(progress.total, 3);
+    // Los alias legacy también completan los nuevos labels canónicos.
+    assert.equal(
+      result.find((candidate) => candidate.id === "chk_inv_1")?.label,
+      "Inicio de Indagación",
+    );
+    assert.equal(
+      result.find((candidate) => candidate.id === "chk_inv_2")?.label,
+      "Recopilación de Evidencias",
+    );
   });
 
   it("reconoce una causa legacy con registros históricos de mediación", () => {
@@ -222,7 +231,37 @@ describe("reconcileChecklistFromBitacora", () => {
     const legacy = causa(result, [mediationEntry]);
 
     assert.equal(isMediationActive(legacy), true);
-    assert.equal(getPhaseProgress(legacy, "Investigación").total, 2);
+    assert.equal(getPhaseProgress(legacy, "Investigación").total, 3);
+  });
+
+  it("acredita chk_imp_6 con la entrada manual de plazo vencido", () => {
+    const result = reconcileChecklistFromBitacora(
+      [],
+      [
+        entry(
+          "b-plazo",
+          "2026-12-01T12:00:00.000Z",
+          "Plazo Vencido sin Reconsideración o Apelación",
+          "Se registra el vencimiento del plazo sin presentación de solicitud.",
+        ),
+      ],
+      2,
+    );
+    const item = result.find((candidate) => candidate.id === "chk_imp_6");
+    const appealResolved = result.find(
+      (candidate) => candidate.id === "chk_imp_4",
+    );
+
+    assert.equal(item?.completado, true);
+    assert.equal(item?.fechaCompletado, "2026-12-01");
+    assert.equal(
+      item?.observaciones,
+      "Se registra el vencimiento del plazo sin presentación de solicitud.",
+    );
+    assert.equal(appealResolved?.completado, true);
+    assert.equal(appealResolved?.fechaCompletado, "2026-12-01");
+    assert.equal(getPhaseProgress(result, "Apelación").total, 3);
+    assert.equal(getPhaseProgress(result, "Apelación").completed, 2);
   });
 
   it("completa el seguimiento del hermano con el hito colectivo compartido", () => {
@@ -283,5 +322,10 @@ describe("reconcileChecklistFromBitacora", () => {
       result.find((candidate) => candidate.id === "chk_seg_4")?.completado,
       true,
     );
+    assert.equal(
+      result.find((candidate) => candidate.id === "chk_seg_3")?.completado,
+      true,
+    );
+    assert.equal(getPhaseProgress(result, "Seguimiento").completed, 1);
   });
 });

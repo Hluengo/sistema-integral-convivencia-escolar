@@ -13,6 +13,44 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
+// server/lib/supabaseAdmin.ts
+import { createClient } from "@supabase/supabase-js";
+function readSupabaseUrl() {
+  return process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL ?? "";
+}
+function readSupabaseServiceKey() {
+  return process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_KEY ?? "";
+}
+function readSupabaseUserKey() {
+  return process.env.VITE_SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "";
+}
+function hasSupabaseAdminConfig() {
+  return Boolean(readSupabaseUrl() && readSupabaseServiceKey());
+}
+function getSupabaseAdminClient(options = {}) {
+  const url = readSupabaseUrl();
+  const serviceKey = readSupabaseServiceKey();
+  const userScopedKey = options.allowUserScopedFallback ? readSupabaseUserKey() : "";
+  const key = serviceKey || userScopedKey;
+  if (!url || !key) {
+    throw new Error("Supabase administrativo no configurado.");
+  }
+  const headers = !serviceKey && options.authToken ? { Authorization: `Bearer ${options.authToken}` } : void 0;
+  return createClient(url, key, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+      detectSessionInUrl: false
+    },
+    global: headers ? { headers } : void 0
+  });
+}
+var init_supabaseAdmin = __esm({
+  "server/lib/supabaseAdmin.ts"() {
+    "use strict";
+  }
+});
+
 // src/shared/lib/dateUtils.ts
 var CHILE_TIME_ZONE, toDateOnly, nowDateOnly;
 var init_dateUtils = __esm({
@@ -132,7 +170,6 @@ var init_regulationBasis = __esm({
 
 // server/lib/disciplinaryPdfAnalysis.ts
 import { createHash } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
 function ensurePdfJsNodePolyfills() {
   const globals = globalThis;
   globals.DOMMatrix ??= NodeDomMatrixPolyfill;
@@ -140,17 +177,12 @@ function ensurePdfJsNodePolyfills() {
   globals.Path2D ??= NodePath2DPolyfill;
 }
 function getSupabaseAdmin(authToken) {
-  const supabaseUrl = process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL ?? "";
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_KEY ?? "";
-  const userScopedKey = process.env.VITE_SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "";
-  const supabaseKey = serviceKey || userScopedKey;
-  if (!supabaseUrl || !supabaseKey) {
+  if (!readSupabaseUrl() || !(readSupabaseServiceKey() || readSupabaseUserKey())) {
     throw new Error("Supabase no configurado");
   }
-  const headers = !serviceKey && authToken ? { Authorization: `Bearer ${authToken}` } : void 0;
-  return createClient(supabaseUrl, supabaseKey, {
-    auth: { persistSession: false },
-    global: headers ? { headers } : void 0
+  return getSupabaseAdminClient({
+    authToken,
+    allowUserScopedFallback: true
   });
 }
 function normalizeText(value) {
@@ -977,6 +1009,7 @@ var PARSER_VERSION, PDF_BUCKET, MAX_PDF_BYTES, MAX_PDF_PAGES, MAX_CONFIRMED_ANNO
 var init_disciplinaryPdfAnalysis = __esm({
   "server/lib/disciplinaryPdfAnalysis.ts"() {
     "use strict";
+    init_supabaseAdmin();
     init_dateUtils();
     init_disciplinaryStage();
     init_regulationBasis();
@@ -1603,26 +1636,29 @@ var init_newCausaForm = __esm({
 });
 
 // src/shared/lib/domain/investigationChecklist.ts
-var INVESTIGATION_BASE_ITEM_IDS, MEDIATION_FLOW_ITEM_IDS, MEDIATION_OUTCOME_ITEM_IDS, INVESTIGATION_REINFORCED_ITEM_IDS, INVESTIGATION_INTERVIEW_ITEM_IDS, INVESTIGATION_ITEM_IDS, MEDIATION_STATES;
+var MEDIATION_FLOW_ITEM_IDS, MEDIATION_OUTCOME_ITEM_IDS, INVESTIGATION_REINFORCED_ITEM_IDS, INVESTIGATION_MANDATORY_ITEM_IDS, INVESTIGATION_ITEM_IDS, MEDIATION_STATES;
 var init_investigationChecklist = __esm({
   "src/shared/lib/domain/investigationChecklist.ts"() {
     "use strict";
     init_types();
-    INVESTIGATION_BASE_ITEM_IDS = ["chk_inv_1", "chk_inv_2"];
     MEDIATION_FLOW_ITEM_IDS = ["chk_inv_3", "chk_inv_4"];
     MEDIATION_OUTCOME_ITEM_IDS = ["chk_inv_5", "chk_inv_6"];
     INVESTIGATION_REINFORCED_ITEM_IDS = [
+      "chk_inv_1",
       "chk_inv_7",
-      "chk_inv_8",
+      "chk_inv_8"
+    ];
+    INVESTIGATION_MANDATORY_ITEM_IDS = [
+      "chk_res_4",
+      "chk_inv_2",
+      "chk_res_2",
       "chk_inv_9"
     ];
-    INVESTIGATION_INTERVIEW_ITEM_IDS = ["chk_res_4"];
     INVESTIGATION_ITEM_IDS = [
-      ...INVESTIGATION_BASE_ITEM_IDS,
-      ...INVESTIGATION_INTERVIEW_ITEM_IDS,
+      ...INVESTIGATION_MANDATORY_ITEM_IDS,
+      ...INVESTIGATION_REINFORCED_ITEM_IDS,
       ...MEDIATION_FLOW_ITEM_IDS,
-      ...MEDIATION_OUTCOME_ITEM_IDS,
-      ...INVESTIGATION_REINFORCED_ITEM_IDS
+      ...MEDIATION_OUTCOME_ITEM_IDS
     ];
     MEDIATION_STATES = /* @__PURE__ */ new Set([
       "Derivado a Mediaci\xF3n" /* DERIVADO_A_MEDIACION */,
@@ -2285,10 +2321,7 @@ var init_teachersImport = __esm({
 });
 
 // server/api/index.ts
-import compression from "compression";
-import helmet from "helmet";
-import cors from "cors";
-import express2 from "express";
+import express3 from "express";
 import path2 from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -2323,13 +2356,31 @@ function ensureRuntimeConfig() {
       `Faltan variables de entorno obligatorias: ${missing.join(", ")}. Aborting startup.`
     );
   }
-  if (!process.env.UPSTASH_REDIS_REST_URL?.trim() || !process.env.UPSTASH_REDIS_REST_TOKEN?.trim()) {
+  const redisUrl = process.env.UPSTASH_REDIS_REST_URL?.trim() || process.env.KV_REST_API_URL?.trim();
+  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim() || process.env.KV_REST_API_TOKEN?.trim();
+  if (!redisUrl || !redisToken) {
     console.warn(
       "[rate-limit] Upstash no configurado: el rate limit no se comparte entre instancias en producci\xF3n."
     );
   }
+  if (process.env.E2E_USE_JWT_CLAIMS === "true") {
+    throw new Error(
+      "E2E_USE_JWT_CLAIMS no puede estar activo en producci\xF3n: desactiva el bypass de perfiles antes de desplegar."
+    );
+  }
+  if (process.env.VITE_APP_MEMBERSHIPS_ENABLED !== "true" || process.env.VITE_APP_MEMBERSHIPS_ENFORCED !== "true") {
+    throw new Error(
+      "En producci\xF3n se exige VITE_APP_MEMBERSHIPS_ENABLED=true y VITE_APP_MEMBERSHIPS_ENFORCED=true para evitar el fallback por rol de perfil."
+    );
+  }
   ensureJwtConfig();
 }
+
+// server/app.ts
+import compression from "compression";
+import cors from "cors";
+import express2 from "express";
+import helmet from "helmet";
 
 // server/middleware/jsonBody.ts
 import express from "express";
@@ -2739,7 +2790,7 @@ async function injectTenantContext(req, token, profileFetcher = defaultProfileFe
   if (!user?.sub) return false;
   const supabaseUrl = process.env.VITE_SUPABASE_URL;
   const anonKey = process.env.VITE_SUPABASE_ANON_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  if (!supabaseUrl || !anonKey || !URL.canParse(supabaseUrl) || process.env.E2E_USE_JWT_CLAIMS === "true") {
+  if (!supabaseUrl || !anonKey || !URL.canParse(supabaseUrl) || process.env.E2E_USE_JWT_CLAIMS === "true" && process.env.NODE_ENV !== "production") {
     const claims = user.app_metadata;
     const tenantId = typeof claims?.tenant_id === "string" ? claims.tenant_id : void 0;
     const profileRole = typeof claims?.role === "string" ? claims.role : typeof user.role === "string" ? user.role : void 0;
@@ -3213,16 +3264,18 @@ function prune() {
 }
 var redisClient = null;
 function getRedisClient() {
-  if (redisClient) return redisClient;
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  const url = process.env.UPSTASH_REDIS_REST_URL?.trim() || process.env.KV_REST_API_URL?.trim();
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN?.trim() || process.env.KV_REST_API_TOKEN?.trim();
   if (!url || !token) {
     if (process.env.NODE_ENV === "production") {
       console.warn(
-        "[rate-limit] UPSTASH_REDIS_REST_URL no configurado. Rate limit en memoria (in\xFAtil en serverless)."
+        "[rate-limit] Upstash/KV REST no configurado. Rate limit en memoria (in\xFAtil en serverless)."
       );
     }
     return null;
+  }
+  if (redisClient?.url === url && redisClient.token === token) {
+    return redisClient.client;
   }
   const redisFetch = async (path3) => {
     const controller = new AbortController();
@@ -3238,7 +3291,7 @@ function getRedisClient() {
       clearTimeout(timeout);
     }
   };
-  redisClient = {
+  const client = {
     async incr(key) {
       const res = await redisFetch(`/incr/${encodeURIComponent(key)}`);
       const data = await res.json();
@@ -3250,7 +3303,8 @@ function getRedisClient() {
       await redisFetch(`/pexpire/${encodeURIComponent(key)}/${ms}`);
     }
   };
-  return redisClient;
+  redisClient = { url, token, client };
+  return client;
 }
 async function checkRateLimitAsync(ip, namespace = "global") {
   const redis = getRedisClient();
@@ -3570,25 +3624,8 @@ ${legalSources}`;
 );
 var advisor_default = router;
 
-// server/api/routes/debug.ts
-import { Router as Router2 } from "express";
-var router2 = Router2();
-router2.get(
-  "/auth-debug",
-  requireAuth,
-  requireMembership(CONVIVENCIA_MEMBERSHIP),
-  async (_req, res) => {
-    if (process.env.NODE_ENV === "production") {
-      res.status(404).json({ error: "No encontrado." });
-      return;
-    }
-    res.json({ authenticated: true });
-  }
-);
-var debug_default = router2;
-
 // server/api/routes/templates.ts
-import { Router as Router3 } from "express";
+import { Router as Router2 } from "express";
 
 // server/middleware/requireTenant.ts
 function requireTenant(req, res, next) {
@@ -3634,8 +3671,8 @@ function requireRole(allowedRoles) {
 }
 
 // server/api/routes/templates.ts
-var router3 = Router3();
-router3.use(
+var router2 = Router2();
+router2.use(
   "/document-templates",
   requireAuth,
   requireMembership(CONVIVENCIA_MEMBERSHIP)
@@ -3660,7 +3697,7 @@ function authHeaders(req) {
 function isTemplateId(value) {
   return /^tpl_[a-z0-9_]{3,100}$/i.test(value);
 }
-router3.get("/document-templates", requireTenant, async (req, res) => {
+router2.get("/document-templates", requireTenant, async (req, res) => {
   try {
     const authReq = req;
     const data = await httpsGet(
@@ -3673,7 +3710,7 @@ router3.get("/document-templates", requireTenant, async (req, res) => {
     res.status(500).json({ error: "Error al obtener plantillas." });
   }
 });
-router3.get(
+router2.get(
   "/document-templates/admin",
   requireTenant,
   requireRole(["superadmin", "admin", "direccion"]),
@@ -3691,7 +3728,7 @@ router3.get(
     }
   }
 );
-router3.put(
+router2.put(
   "/document-templates",
   requireTenant,
   requireRole(["superadmin", "admin", "direccion"]),
@@ -3750,10 +3787,10 @@ router3.put(
     }
   }
 );
-var templates_default = router3;
+var templates_default = router2;
 
 // server/api/routes/processDisciplinaryPdf.ts
-import { Router as Router4 } from "express";
+import { Router as Router3 } from "express";
 
 // server/middleware/errorHandler.ts
 function clientErrorBody(message, status) {
@@ -3789,7 +3826,7 @@ var errorHandler = (err, _req, res, _next) => {
 
 // server/api/routes/processDisciplinaryPdf.ts
 init_disciplinaryPdfAnalysis();
-var router4 = Router4();
+var router3 = Router3();
 var PDF_PROCESS_ROLES = [
   "superadmin",
   "admin",
@@ -3800,7 +3837,7 @@ var PDF_PROCESS_ROLES = [
   "inspector",
   "staff"
 ];
-router4.use("/process-disciplinary-pdf", requireAuth, rateLimit);
+router3.use("/process-disciplinary-pdf", requireAuth, rateLimit);
 function getBearerToken(req) {
   const authHeader = req.headers.authorization;
   return authHeader?.startsWith("Bearer ") ? authHeader.slice(7) : void 0;
@@ -3823,7 +3860,7 @@ function getProcessErrorResponse(error) {
     return { status: 409, message };
   return { status: 500, message };
 }
-router4.post(
+router3.post(
   "/process-disciplinary-pdf",
   requireTenant,
   requireMembership({
@@ -3861,7 +3898,7 @@ router4.post(
     }
   }
 );
-router4.post(
+router3.post(
   "/process-disciplinary-pdf/confirm",
   requireTenant,
   requireMembership({
@@ -3917,10 +3954,28 @@ router4.post(
     }
   }
 );
-var processDisciplinaryPdf_default = router4;
+var processDisciplinaryPdf_default = router3;
+
+// server/api/routes/debug.ts
+import { Router as Router4 } from "express";
+var router4 = Router4();
+router4.get(
+  "/auth-debug",
+  requireAuth,
+  requireMembership(CONVIVENCIA_MEMBERSHIP),
+  async (_req, res) => {
+    if (process.env.NODE_ENV === "production") {
+      res.status(404).json({ error: "No encontrado." });
+      return;
+    }
+    res.json({ authenticated: true });
+  }
+);
+var debug_default = router4;
 
 // server/api/routes/usage.ts
 import { Router as Router5 } from "express";
+init_supabaseAdmin();
 var router5 = Router5();
 var DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
 function validDateOnly(value) {
@@ -3945,16 +4000,11 @@ router5.get(
         res.status(400).json({ error: "Establecimiento no determinado." });
         return;
       }
-      const { createClient: createClient6 } = await import("@supabase/supabase-js");
-      const supabaseUrl = process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL ?? "";
-      const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_KEY ?? "";
-      if (!supabaseUrl || !serviceRoleKey) {
+      if (!hasSupabaseAdminConfig()) {
         res.status(503).json({ error: "Servicio de estad\xEDsticas no configurado." });
         return;
       }
-      const supabase = createClient6(supabaseUrl, serviceRoleKey, {
-        auth: { persistSession: false, autoRefreshToken: false }
-      });
+      const supabase = getSupabaseAdminClient();
       const params = { p_tenant_id: tenantId };
       if (since) params.since = since;
       if (until) params.until = until;
@@ -3989,8 +4039,8 @@ router5.get(
 var usage_default = router5;
 
 // server/api/routes/notificaciones.ts
+init_supabaseAdmin();
 import { Router as Router6 } from "express";
-import { createClient as createClient2 } from "@supabase/supabase-js";
 
 // server/api/services/composio.ts
 import { Composio } from "@composio/core";
@@ -4068,18 +4118,6 @@ function isSafeDocumentoHtml(value) {
     inspected.replace(HTML_SPACE_CONTROLS, "")
   );
 }
-function getAdminClient() {
-  const url = process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new Error("Supabase administrativo no configurado.");
-  return createClient2(url, key, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-      detectSessionInUrl: false
-    }
-  });
-}
 router6.post(
   "/notificaciones/documento",
   requireAuth,
@@ -4116,7 +4154,7 @@ router6.post(
         });
         return;
       }
-      const client = getAdminClient();
+      const client = getSupabaseAdminClient();
       const { data: causa, error: causaError } = await client.from("causas").select("id").eq("id", causaId).eq("tenant_id", tenantId).maybeSingle();
       if (causaError || !causa) {
         res.status(404).json({ error: "Causa no encontrada en este establecimiento." });
@@ -4158,11 +4196,9 @@ router6.post(
 var notificaciones_default = router6;
 
 // server/api/routes/admin.ts
+init_supabaseAdmin();
 import { Router as Router7 } from "express";
 import multer from "multer";
-import {
-  createClient as createClient3
-} from "@supabase/supabase-js";
 init_bulkDisciplinaryPdf();
 
 // server/lib/bulkCartaWorkflow.ts
@@ -4404,18 +4440,6 @@ async function fetchExistingBulkRecords(client, tenantId, studentIds) {
 function invitationErrorStatus(message) {
   return /rate limit|too many requests|email rate/i.test(message) ? 429 : 500;
 }
-function getAdminClient2() {
-  const url = process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new Error("Supabase administrativo no configurado.");
-  return createClient3(url, key, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-      detectSessionInUrl: false
-    }
-  });
-}
 function getRequest(req) {
   return req;
 }
@@ -4468,7 +4492,7 @@ router7.use(
 router7.get("/admin/members", async (req, res) => {
   try {
     const request2 = getRequest(req);
-    const client = getAdminClient2();
+    const client = getSupabaseAdminClient();
     await assertFreshAdmin(client, request2);
     const [
       profilesResult,
@@ -4541,7 +4565,7 @@ router7.get("/admin/members", async (req, res) => {
 router7.patch("/admin/members/:userId", async (req, res) => {
   try {
     const request2 = getRequest(req);
-    const client = getAdminClient2();
+    const client = getSupabaseAdminClient();
     await assertFreshAdmin(client, request2);
     const userId = req.params.userId;
     const role = req.body?.role;
@@ -4607,7 +4631,7 @@ router7.patch("/admin/members/:userId", async (req, res) => {
 router7.post("/admin/invitations", rateLimit, async (req, res) => {
   try {
     const request2 = getRequest(req);
-    const client = getAdminClient2();
+    const client = getSupabaseAdminClient();
     await assertFreshAdmin(client, request2);
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const role = req.body?.role;
@@ -4675,7 +4699,7 @@ router7.post(
   async (req, res) => {
     try {
       const request2 = getRequest(req);
-      const client = getAdminClient2();
+      const client = getSupabaseAdminClient();
       await assertFreshAdmin(client, request2);
       if (!req.params.invitationId || !isValidUuid(req.params.invitationId)) {
         res.status(400).json({ error: "Identificador de invitaci\xF3n inv\xE1lido." });
@@ -4715,7 +4739,7 @@ router7.post(
 router7.post("/admin/invitations/:invitationId/cancel", async (req, res) => {
   try {
     const request2 = getRequest(req);
-    const client = getAdminClient2();
+    const client = getSupabaseAdminClient();
     await assertFreshAdmin(client, request2);
     if (!req.params.invitationId || !isValidUuid(req.params.invitationId)) {
       res.status(400).json({ error: "Identificador de invitaci\xF3n inv\xE1lido." });
@@ -4756,7 +4780,7 @@ router7.post(
   async (req, res) => {
     try {
       const request2 = getRequest(req);
-      const client = getAdminClient2();
+      const client = getSupabaseAdminClient();
       await assertFreshAdmin(client, request2);
       if (!request2.tenantId)
         throw new Error("No fue posible determinar el establecimiento.");
@@ -4794,7 +4818,7 @@ router7.post(
   async (req, res) => {
     try {
       const request2 = getRequest(req);
-      const client = getAdminClient2();
+      const client = getSupabaseAdminClient();
       await assertFreshAdmin(client, request2);
       const file = req.file;
       if (!file) {
@@ -4842,7 +4866,7 @@ router7.post(
   async (req, res) => {
     try {
       const request2 = getRequest(req);
-      const client = getAdminClient2();
+      const client = getSupabaseAdminClient();
       await assertFreshAdmin(client, request2);
       if (!isPdfUpload(req.file)) {
         res.status(400).json({ error: "Adjunte un archivo PDF v\xE1lido." });
@@ -5001,7 +5025,7 @@ router7.post(
     let bulkClaim = null;
     try {
       const request2 = getRequest(req);
-      const client = getAdminClient2();
+      const client = getSupabaseAdminClient();
       await assertFreshAdmin(client, request2);
       const courseId = req.body?.course_id;
       const fileHash = req.body?.file_hash;
@@ -5175,18 +5199,18 @@ router7.post(
     } catch (error) {
       if (bulkClaim) {
         try {
-          await getAdminClient2().from("inspectorate_records").delete().eq("tenant_id", bulkClaim.tenantId).eq(
+          await getSupabaseAdminClient().from("inspectorate_records").delete().eq("tenant_id", bulkClaim.tenantId).eq(
             "pdf_file_path",
             `bulk-pdf/${bulkClaim.tenantId}/${bulkClaim.courseId}/${bulkClaim.fileHash}`
           );
-          const adminClient = getAdminClient2();
+          const adminClient = getSupabaseAdminClient();
           const { data: orphanedCartas } = await adminClient.from("cartas_disciplinarias").select("id").eq("tenant_id", bulkClaim.tenantId).like("observations", `%${bulkClaim.fileHash}%`);
           const cartaIds = (orphanedCartas ?? []).map((row) => row.id);
           if (cartaIds.length > 0) {
             await adminClient.from("carta_events").delete().in("carta_id", cartaIds);
             await adminClient.from("cartas_disciplinarias").delete().eq("tenant_id", bulkClaim.tenantId).in("id", cartaIds);
           }
-          await getAdminClient2().rpc("release_bulk_pdf_import", {
+          await getSupabaseAdminClient().rpc("release_bulk_pdf_import", {
             p_tenant_id: bulkClaim.tenantId,
             p_course_id: bulkClaim.courseId,
             p_file_hash: bulkClaim.fileHash
@@ -5206,10 +5230,10 @@ router7.post(
 var admin_default = router7;
 
 // server/api/routes/platform.ts
+init_supabaseAdmin();
 import { Router as Router8 } from "express";
 import multer2 from "multer";
 import { randomUUID as randomUUID2 } from "node:crypto";
-import { createClient as createClient4 } from "@supabase/supabase-js";
 
 // server/middleware/requireSuperAdmin.ts
 function requireSuperAdmin(req, res, next) {
@@ -5241,18 +5265,6 @@ var APPLICATION_CODE2 = "convivencia";
 var EMAIL_RE4 = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function getRequest2(req) {
   return req;
-}
-function getAdminClient3() {
-  const url = process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new Error("Supabase administrativo no configurado.");
-  return createClient4(url, key, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-      detectSessionInUrl: false
-    }
-  });
 }
 function slugify(name) {
   return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
@@ -5311,7 +5323,7 @@ router8.use("/platform", requireAuth, requireSuperAdmin);
 router8.get("/platform/tenants", async (req, res) => {
   try {
     const request2 = getRequest2(req);
-    const client = getAdminClient3();
+    const client = getSupabaseAdminClient();
     await assertFreshSuperAdmin(client, request2);
     const { data, error } = await client.from("tenants").select("id,name,slug,created_at").order("created_at", { ascending: false });
     if (error) throw error;
@@ -5347,7 +5359,7 @@ router8.get("/platform/tenants", async (req, res) => {
 router8.get("/platform/tenants/:id/summary", async (req, res) => {
   try {
     const request2 = getRequest2(req);
-    const client = getAdminClient3();
+    const client = getSupabaseAdminClient();
     await assertFreshSuperAdmin(client, request2);
     const tenantId = req.params.id;
     const tenant = await client.from("tenants").select("id").eq("id", tenantId).maybeSingle();
@@ -5389,7 +5401,7 @@ router8.post("/platform/tenants", rateLimit, async (req, res) => {
   let createdAuthUserId = null;
   try {
     const request2 = getRequest2(req);
-    client = getAdminClient3();
+    client = getSupabaseAdminClient();
     await assertFreshSuperAdmin(client, request2);
     const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
     const adminEmail = typeof req.body?.adminEmail === "string" ? req.body.adminEmail.trim().toLowerCase() : "";
@@ -5477,7 +5489,7 @@ router8.post("/platform/tenants", rateLimit, async (req, res) => {
 router8.post("/platform/tenants/:id/invite", rateLimit, async (req, res) => {
   try {
     const request2 = getRequest2(req);
-    const client = getAdminClient3();
+    const client = getSupabaseAdminClient();
     await assertFreshSuperAdmin(client, request2);
     const tenantId = req.params.id;
     const { data, error } = await client.from("profiles").select("user_id,email").eq("tenant_id", tenantId).eq("role", "admin").maybeSingle();
@@ -5513,7 +5525,7 @@ router8.post(
   async (req, res) => {
     try {
       const request2 = getRequest2(req);
-      const client = getAdminClient3();
+      const client = getSupabaseAdminClient();
       await assertFreshSuperAdmin(client, request2);
       const tenantId = req.params.id;
       if (!req.file?.buffer) {
@@ -5534,10 +5546,10 @@ router8.post(
 var platform_default = router8;
 
 // server/api/routes/institution.ts
+init_supabaseAdmin();
 import { Router as Router9 } from "express";
 import { randomUUID as randomUUID3 } from "node:crypto";
 import multer3 from "multer";
-import { createClient as createClient5 } from "@supabase/supabase-js";
 var router9 = Router9();
 var upload2 = multer3({
   storage: multer3.memoryStorage(),
@@ -5573,18 +5585,6 @@ var RULE_VERSION_COLUMNS = "id,tenant_id,title,version,content,status,effective_
 var INSTITUTION_DOCUMENT_COLUMNS = "id,tenant_id,title,category,original_name,storage_path,mime_type,size_bytes,status,uploaded_at,archived_at,uploaded_by,archived_by";
 function getRequest3(req) {
   return req;
-}
-function getAdminClient4() {
-  const url = process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new Error("Supabase administrativo no configurado.");
-  return createClient5(url, key, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-      detectSessionInUrl: false
-    }
-  });
 }
 function cleanText(value, max = 500) {
   if (value === null || value === void 0) return null;
@@ -5854,7 +5854,7 @@ router9.get(
   async (req, res) => {
     try {
       const request2 = getRequest3(req);
-      const client = getAdminClient4();
+      const client = getSupabaseAdminClient();
       const tenantId = await getTenantFromRequest(client, request2);
       res.json(await loadDocumentSettings(client, tenantId));
     } catch (error) {
@@ -5883,7 +5883,7 @@ router9.get(
   async (req, res) => {
     try {
       const request2 = getRequest3(req);
-      const client = getAdminClient4();
+      const client = getSupabaseAdminClient();
       const tenantId = request2.tenantId;
       if (!tenantId) throw new Error("No fue posible determinar el colegio.");
       const [settings, courses, templates, members, rules] = await Promise.all([
@@ -5912,7 +5912,7 @@ router9.get(
 router9.get("/admin/institution", async (req, res) => {
   try {
     const request2 = getRequest3(req);
-    const client = getAdminClient4();
+    const client = getSupabaseAdminClient();
     const tenantId = await getTenantFromRequest(client, request2);
     res.json(await loadSettings(client, tenantId));
   } catch (error) {
@@ -5922,7 +5922,7 @@ router9.get("/admin/institution", async (req, res) => {
 router9.patch("/admin/institution", async (req, res) => {
   try {
     const request2 = getRequest3(req);
-    const client = getAdminClient4();
+    const client = getSupabaseAdminClient();
     const tenantId = await getTenantFromRequest(client, request2);
     res.json(
       await updateSettings(client, tenantId, request2.user?.sub, req.body ?? {})
@@ -5937,7 +5937,7 @@ router9.post(
   async (req, res) => {
     try {
       const request2 = getRequest3(req);
-      const client = getAdminClient4();
+      const client = getSupabaseAdminClient();
       const tenantId = await getTenantFromRequest(client, request2);
       if (!req.file) throw new Error("Seleccione un archivo de logo.");
       res.json(await uploadLogo(client, tenantId, request2.user?.sub, req.file));
@@ -5949,7 +5949,7 @@ router9.post(
 router9.get("/admin/rules", async (req, res) => {
   try {
     const request2 = getRequest3(req);
-    const client = getAdminClient4();
+    const client = getSupabaseAdminClient();
     const tenantId = await getTenantFromRequest(client, request2);
     res.json({ rules: await listRules(client, tenantId) });
   } catch (error) {
@@ -5959,7 +5959,7 @@ router9.get("/admin/rules", async (req, res) => {
 router9.post("/admin/rules", async (req, res) => {
   try {
     const request2 = getRequest3(req);
-    const client = getAdminClient4();
+    const client = getSupabaseAdminClient();
     const tenantId = await getTenantFromRequest(client, request2);
     res.status(201).json(
       await createRule(client, tenantId, request2.user?.sub, req.body ?? {})
@@ -5971,7 +5971,7 @@ router9.post("/admin/rules", async (req, res) => {
 router9.patch("/admin/rules/:id", async (req, res) => {
   try {
     const request2 = getRequest3(req);
-    const client = getAdminClient4();
+    const client = getSupabaseAdminClient();
     const tenantId = await getTenantFromRequest(client, request2);
     const updates = {
       title: cleanText(req.body?.title, 200),
@@ -5997,7 +5997,7 @@ router9.patch("/admin/rules/:id", async (req, res) => {
 router9.post("/admin/rules/:id/publish", async (req, res) => {
   try {
     const request2 = getRequest3(req);
-    const client = getAdminClient4();
+    const client = getSupabaseAdminClient();
     const tenantId = await getTenantFromRequest(client, request2);
     res.json(
       await publishRule(client, tenantId, req.params.id, request2.user?.sub)
@@ -6014,7 +6014,7 @@ router9.use(
 router9.use("/platform/tenants/:tenantId/rules", requireAuth, requireSuperAdmin);
 router9.get("/platform/tenants/:tenantId/institution", async (req, res) => {
   try {
-    const client = getAdminClient4();
+    const client = getSupabaseAdminClient();
     const tenantId = req.params.tenantId;
     await assertTargetTenant(client, tenantId);
     res.json(await loadSettings(client, tenantId));
@@ -6025,7 +6025,7 @@ router9.get("/platform/tenants/:tenantId/institution", async (req, res) => {
 router9.patch("/platform/tenants/:tenantId/institution", async (req, res) => {
   try {
     const request2 = getRequest3(req);
-    const client = getAdminClient4();
+    const client = getSupabaseAdminClient();
     const tenantId = req.params.tenantId;
     await assertTargetTenant(client, tenantId);
     res.json(
@@ -6041,7 +6041,7 @@ router9.post(
   async (req, res) => {
     try {
       const request2 = getRequest3(req);
-      const client = getAdminClient4();
+      const client = getSupabaseAdminClient();
       const tenantId = req.params.tenantId;
       await assertTargetTenant(client, tenantId);
       if (!req.file) throw new Error("Seleccione un archivo de logo.");
@@ -6053,7 +6053,7 @@ router9.post(
 );
 router9.get("/platform/tenants/:tenantId/rules", async (req, res) => {
   try {
-    const client = getAdminClient4();
+    const client = getSupabaseAdminClient();
     const tenantId = req.params.tenantId;
     await assertTargetTenant(client, tenantId);
     res.json({ rules: await listRules(client, tenantId) });
@@ -6064,7 +6064,7 @@ router9.get("/platform/tenants/:tenantId/rules", async (req, res) => {
 router9.post("/platform/tenants/:tenantId/rules", async (req, res) => {
   try {
     const request2 = getRequest3(req);
-    const client = getAdminClient4();
+    const client = getSupabaseAdminClient();
     const tenantId = req.params.tenantId;
     await assertTargetTenant(client, tenantId);
     res.status(201).json(
@@ -6079,7 +6079,7 @@ router9.post(
   async (req, res) => {
     try {
       const request2 = getRequest3(req);
-      const client = getAdminClient4();
+      const client = getSupabaseAdminClient();
       const tenantId = req.params.tenantId;
       await assertTargetTenant(client, tenantId);
       res.json(
@@ -6097,7 +6097,7 @@ router9.use(
 );
 router9.get("/platform/tenants/:tenantId/documents", async (req, res) => {
   try {
-    const client = getAdminClient4();
+    const client = getSupabaseAdminClient();
     const tenantId = req.params.tenantId;
     await assertTargetTenant(client, tenantId);
     res.json({ documents: await listDocuments(client, tenantId) });
@@ -6111,7 +6111,7 @@ router9.post(
   async (req, res) => {
     try {
       const request2 = getRequest3(req);
-      const client = getAdminClient4();
+      const client = getSupabaseAdminClient();
       const tenantId = req.params.tenantId;
       await assertTargetTenant(client, tenantId);
       if (!req.file) {
@@ -6137,7 +6137,7 @@ router9.post(
   async (req, res) => {
     try {
       const request2 = getRequest3(req);
-      const client = getAdminClient4();
+      const client = getSupabaseAdminClient();
       const tenantId = req.params.tenantId;
       await assertTargetTenant(client, tenantId);
       const { data, error } = await client.from("institution_documents").update({
@@ -6167,59 +6167,81 @@ router9.post(
 );
 var institution_default = router9;
 
+// server/app.ts
+function createApp(options = {}) {
+  const isDevelopment = options.isDevelopment ?? false;
+  const allowedOrigins = (process.env.ALLOWED_ORIGINS || "").split(",").map((origin) => origin.trim()).filter(Boolean);
+  const app2 = express2();
+  app2.set("trust proxy", 1);
+  app2.use(compression());
+  app2.use(
+    helmet({
+      crossOriginEmbedderPolicy: false,
+      ...isDevelopment ? { xFrameOptions: false } : {},
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", ...isDevelopment ? ["'unsafe-inline'"] : []],
+          styleSrc: [
+            "'self'",
+            "'unsafe-inline'",
+            "https://fonts.googleapis.com"
+          ],
+          fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
+          imgSrc: ["'self'", "data:", "blob:", "https://*.supabase.co"],
+          connectSrc: [
+            "'self'",
+            ...isDevelopment ? ["ws://localhost:3002", "ws://localhost:3000"] : [],
+            "https://*.supabase.co",
+            "wss://*.supabase.co",
+            "https://*.posthog.com",
+            "https://*.ingest.us.sentry.io"
+          ],
+          workerSrc: ["'self'", "blob:"],
+          ...isDevelopment ? {
+            frameAncestors: [
+              "'self'",
+              "https://aistudio.google.com",
+              "https://*.google.com",
+              "https://*.googleusercontent.com",
+              "https://*.usercontent.goog"
+            ]
+          } : {}
+        }
+      }
+    })
+  );
+  app2.use(
+    cors({
+      origin: allowedOrigins.length > 0 ? allowedOrigins : false,
+      credentials: allowedOrigins.length > 0,
+      methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+      allowedHeaders: ["Content-Type", "Authorization"]
+    })
+  );
+  configureJsonBody(app2);
+  app2.get("/api/health", (_req, res) => {
+    res.json({ ok: true });
+  });
+  app2.use("/api", advisor_default);
+  app2.use("/api", processDisciplinaryPdf_default);
+  app2.use("/api", debug_default);
+  app2.use("/api", templates_default);
+  app2.use("/api", usage_default);
+  app2.use("/api", notificaciones_default);
+  app2.use("/api", admin_default);
+  app2.use("/api", platform_default);
+  app2.use("/api", institution_default);
+  return app2;
+}
+
 // server/api/index.ts
 var __filename = fileURLToPath(import.meta.url);
 var __dirname = path2.dirname(__filename);
-var allowedOrigins = (process.env.ALLOWED_ORIGINS || "").split(",").map((o) => o.trim()).filter(Boolean);
 ensureRuntimeConfig();
-var app = express2();
-app.set("trust proxy", 1);
-app.use(compression());
-app.use(
-  helmet({
-    crossOriginEmbedderPolicy: false,
-    contentSecurityPolicy: {
-      directives: {
-        defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
-        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-        fontSrc: ["'self'", "https://fonts.gstatic.com", "data:"],
-        imgSrc: ["'self'", "data:", "blob:", "https://*.supabase.co"],
-        connectSrc: [
-          "'self'",
-          "https://*.supabase.co",
-          "wss://*.supabase.co",
-          "https://*.posthog.com",
-          "https://*.ingest.us.sentry.io"
-        ],
-        workerSrc: ["'self'", "blob:"]
-      }
-    }
-  })
-);
-app.use(
-  cors({
-    origin: allowedOrigins.length > 0 ? allowedOrigins : false,
-    credentials: allowedOrigins.length > 0,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"]
-  })
-);
-configureJsonBody(app);
-app.get("/api/health", (_req, res) => {
-  res.json({ ok: true });
-});
-app.use("/api", advisor_default);
-app.use("/api", processDisciplinaryPdf_default);
-app.use("/api", debug_default);
-app.use("/api", templates_default);
-app.use("/api", usage_default);
-app.use("/api", notificaciones_default);
-app.use("/api", admin_default);
-app.use("/api", platform_default);
-app.use("/api", institution_default);
+var app = createApp({ isDevelopment: false });
 var distPath = path2.join(__dirname, "..", "dist");
-app.use(express2.static(distPath));
+app.use(express3.static(distPath));
 app.get("*", (_req, res) => {
   res.sendFile(path2.join(distPath, "index.html"));
 });

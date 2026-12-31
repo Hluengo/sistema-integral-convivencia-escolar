@@ -1,10 +1,14 @@
 /** @license SPDX-License-Identifier: Apache-2.0 */
 
-import { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { z } from "zod";
 import type { Annotation } from "@/shared/lib/types";
 import { useSessionDraftKey } from "@/shared/lib/hooks/useSessionDraftKey";
-import { readSessionDraft, writeSessionDraft } from "@/shared/lib/sessionDraft";
+import {
+  clearSessionDraft,
+  readSessionDraft,
+  writeSessionDraft,
+} from "@/shared/lib/sessionDraft";
 
 const selectionSchema = z.object({ ids: z.array(z.string()) });
 
@@ -15,6 +19,8 @@ export function useSelectedAnnotations(
 ) {
   const scopedKey = useSessionDraftKey("letter-selection", recordId);
   const draftKey = enabled ? scopedKey : null;
+  const suppressDraftWriteRef = useRef(false);
+  const [resetVersion, setResetVersion] = useState(0);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
     () =>
       new Set(
@@ -30,8 +36,16 @@ export function useSelectedAnnotations(
       ),
   );
   useEffect(() => {
+    if (!enabled) clearSessionDraft(scopedKey);
+  }, [enabled, scopedKey]);
+
+  useEffect(() => {
+    if (suppressDraftWriteRef.current) {
+      suppressDraftWriteRef.current = false;
+      return;
+    }
     writeSessionDraft(draftKey, { ids: [...selectedIds] });
-  }, [draftKey, selectedIds]);
+  }, [draftKey, resetVersion, selectedIds]);
 
   const selectedAnnsObjects = useMemo(
     () => annotations.filter((a) => selectedIds.has(a.id)),
@@ -59,12 +73,26 @@ export function useSelectedAnnotations(
     setSelectedIds(new Set());
   }, []);
 
+  const discardSelection = useCallback(() => {
+    suppressDraftWriteRef.current = true;
+    clearSessionDraft(scopedKey);
+    setSelectedIds(
+      new Set(
+        annotations
+          .filter((annotation) => annotation.type === "Negativa")
+          .map((annotation) => annotation.id),
+      ),
+    );
+    setResetVersion((version) => version + 1);
+  }, [annotations, scopedKey]);
+
   return {
     selectedIds,
     selectedAnnsObjects,
     toggleAnnotation,
     selectAllNegative,
     clearSelection,
+    discardSelection,
     hasSelection: selectedIds.size > 0,
   };
 }

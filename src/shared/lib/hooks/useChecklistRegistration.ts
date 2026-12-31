@@ -11,6 +11,7 @@ import type {
 import { nowDateOnly, nowIso } from "../../../shared/lib/dateUtils";
 import { useSessionDraftKey } from "./useSessionDraftKey";
 import {
+  clearSessionDraft,
   readSessionDraft,
   registerSessionDraftSave,
   writeSessionDraft,
@@ -22,7 +23,12 @@ import {
 } from "../../api/services/storage.service";
 import { CIERRE_COMUNICACION_OBSERVACIONES } from "../data";
 import { EstadoCausa } from "../types";
-import { getAppealDeadline } from "../domain/proceduralTransitions";
+import {
+  getAppealDeadline,
+  getConclusiveReportAdvance,
+} from "../domain/proceduralTransitions";
+import { SEGUIMIENTO_COMBINED_ITEM_IDS } from "../domain/investigationChecklist";
+import { useToastStore } from "../stores/toastStore";
 
 const checklistRegistrationDraftSchema = z
   .object({
@@ -84,6 +90,7 @@ export function useChecklistRegistration({
     registeringItemId ? `${causa.id}:${registeringItemId}` : undefined,
   );
   const loadedDraftKeyRef = useRef<string | null>(null);
+  const suppressDraftWriteRef = useRef(false);
 
   useEffect(() => {
     if (!registrationDraftKey || !registeringItemId) return;
@@ -113,6 +120,10 @@ export function useChecklistRegistration({
 
   useEffect(() => {
     if (loadedDraftKeyRef.current === registrationDraftKey) {
+      if (suppressDraftWriteRef.current) {
+        suppressDraftWriteRef.current = false;
+        return;
+      }
       writeSessionDraft(registrationDraftKey, {
         regName,
         regObservations,
@@ -170,6 +181,23 @@ export function useChecklistRegistration({
     [causa.bitacora, causa.id, causa.incidenteId, getResponsableName],
   );
 
+  const discardRegistrationDraft = useCallback(() => {
+    if (!registrationDraftKey || !registeringItemId) return;
+    suppressDraftWriteRef.current = true;
+    clearSessionDraft(registrationDraftKey);
+    const item = causa.checklistDebidoProceso.find(
+      (i) => i.id === registeringItemId,
+    );
+    if (item) {
+      handleStartRegister(item);
+    }
+  }, [
+    causa.checklistDebidoProceso,
+    handleStartRegister,
+    registeringItemId,
+    registrationDraftKey,
+  ]);
+
   const handleFileChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0] || null;
@@ -202,6 +230,16 @@ export function useChecklistRegistration({
           ? targetItem.label
           : "Paso de Debido Proceso";
         const isRectification = targetItem?.completado === true;
+        const hasNewEvidence = Boolean(regFile || regText.trim());
+        const keepsExistingEvidence = Boolean(
+          isRectification && targetItem?.documentoUrl,
+        );
+        if (!hasNewEvidence && !keepsExistingEvidence) {
+          setRegistrationError(
+            "Para acreditar el hito debe adjuntar un documento de respaldo o pegar su texto. Sin evidencia no es posible registrarlo.",
+          );
+          return;
+        }
         const responsable = regName || "Sin responsable informado";
         const trimmedObservations = regObservations.trim();
 
@@ -250,8 +288,12 @@ export function useChecklistRegistration({
           newLog.documentoAdjunto = documentPath;
         }
 
+        const relatedIds: readonly string[] =
+          itemId === "chk_seg_3" || itemId === "chk_seg_4"
+            ? SEGUIMIENTO_COMBINED_ITEM_IDS
+            : [itemId];
         const updatedChecklist = causa.checklistDebidoProceso.map((item) => {
-          if (item.id !== itemId) {
+          if (!relatedIds.includes(item.id)) {
             return item;
           }
           return {
@@ -267,7 +309,14 @@ export function useChecklistRegistration({
         });
         const isConclusiveResolution =
           itemId === "chk_res_6" && Boolean(evidenceFile);
-        const appealDeadline = isConclusiveResolution
+        // El estado persistido puede estar atrasado respecto de los hitos ya
+        // registrados. Sin esta guarda el update salta fases y la base lo
+        // rechaza con 400, perdiendo también el cambio de estado.
+        const conclusiveAdvance = isConclusiveResolution
+          ? getConclusiveReportAdvance(causa.estadoActual)
+          : "already-advanced";
+        const canAdvanceToAppeal = conclusiveAdvance === "advance";
+        const appealDeadline = canAdvanceToAppeal
           ? getAppealDeadline(`${regActionDate || nowDateOnly()}T12:00:00.000Z`)
           : causa.fechaLimiteApelacion;
 
@@ -290,7 +339,7 @@ export function useChecklistRegistration({
 
         onUpdateCausa({
           ...causa,
-          ...(isConclusiveResolution
+          ...(canAdvanceToAppeal
             ? {
                 estadoActual: EstadoCausa.EN_PLAZO_APELACION,
                 fechaLimiteApelacion: appealDeadline,
@@ -300,6 +349,15 @@ export function useChecklistRegistration({
           bitacora: [newLog, ...causa.bitacora],
           fechaUltimaActualizacion: nowDateOnly(),
         });
+
+        if (conclusiveAdvance === "blocked-behind") {
+          useToastStore
+            .getState()
+            .addToast(
+              "warning",
+              `El Informe Concluyente se registró, pero el expediente no avanzó a Apelación: su estado actual ("${causa.estadoActual}") no permite ese salto. Regularice las fases previas en "Editar caso".`,
+            );
+        }
 
         setRegisteringItemId(null);
         setRegName("");
@@ -356,8 +414,12 @@ export function useChecklistRegistration({
         participantes: [getResponsableName()],
       };
 
+      const relatedIds: readonly string[] =
+        itemId === "chk_seg_3" || itemId === "chk_seg_4"
+          ? SEGUIMIENTO_COMBINED_ITEM_IDS
+          : [itemId];
       const updatedChecklist = causa.checklistDebidoProceso.map((item) => {
-        if (item.id !== itemId) {
+        if (!relatedIds.includes(item.id)) {
           return item;
         }
         return {
@@ -405,5 +467,6 @@ export function useChecklistRegistration({
     handleStartRegister,
     handleSaveRegistration,
     handleResetRegistration,
+    discardRegistrationDraft,
   };
 }

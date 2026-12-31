@@ -23,11 +23,13 @@ import { nowDateOnly, toDateOnly } from "../../../shared/lib/dateUtils";
 import { calcularFechaLimiteInformeConcluyente } from "./deadlineCalculators";
 
 const INVESTIGATION_CLOSE_ITEM_ID = "chk_res_2";
-const INVESTIGATION_CLOSE_LABEL = "Informe Cierre de Indagación Emitido";
+const INVESTIGATION_CLOSE_LABEL =
+  /Informe (?:de )?Cierre de Indagaci[oó]n Emitido/i;
 const INVESTIGATION_START_ITEM_ID = "chk_rec_3";
 const INVESTIGATION_START_LABEL = "Notificación de Inicio de Indagación";
 const CONCLUSIVE_REPORT_ITEM_ID = "chk_res_6";
 const CONCLUSIVE_REPORT_LABEL = "Informe Concluyente Emitido";
+const CONCLUSIVE_RESOLUTION_LABEL = "Resolución Notificada";
 
 const normalizeDateOnly = (value?: string): string | undefined => {
   if (!value) return undefined;
@@ -54,7 +56,7 @@ export function getInvestigationClosureDate(
   if (normalizedChecklistDate) return normalizedChecklistDate;
 
   const bitacoraDate = causa.bitacora
-    .filter((entry) => entry.titulo.includes(INVESTIGATION_CLOSE_LABEL))
+    .filter((entry) => INVESTIGATION_CLOSE_LABEL.test(entry.titulo))
     .map((entry) => normalizeDateOnly(entry.fecha))
     .filter((date): date is string => Boolean(date))
     .sort()[0];
@@ -102,7 +104,11 @@ export function getConclusiveReportDate(
   if (normalizedChecklistDate) return normalizedChecklistDate;
 
   return causa.bitacora
-    .filter((entry) => entry.titulo.includes(CONCLUSIVE_REPORT_LABEL))
+    .filter(
+      (entry) =>
+        entry.titulo.includes(CONCLUSIVE_REPORT_LABEL) ||
+        entry.titulo.includes(CONCLUSIVE_RESOLUTION_LABEL),
+    )
     .map((entry) => normalizeDateOnly(entry.fecha))
     .filter((date): date is string => Boolean(date))
     .sort()[0];

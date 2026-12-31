@@ -34,6 +34,7 @@ export function useNewCausaModalController({
     openCreateForm: openForm,
     closeCreateForm,
     resetCreateForm,
+    discardCreateFormDraft,
     setCourse,
     setStudent,
   } = useNewCausaForm();
@@ -168,6 +169,7 @@ export function useNewCausaModalController({
       isLoadingCourses={isLoadingCourses}
       isLoadingStudents={isLoadingStudents}
       onClose={closeCreateForm}
+      onDiscard={discardCreateFormDraft}
       onSubmit={handleCreateCausa}
       onCourseChange={setCourse}
       onStudentSelect={handleStudentSelect}

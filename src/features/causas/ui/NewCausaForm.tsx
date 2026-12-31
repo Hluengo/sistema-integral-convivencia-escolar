@@ -31,6 +31,7 @@ interface NewCausaFormProps {
   isLoadingCourses: boolean;
   isLoadingStudents: boolean;
   onClose: () => void;
+  onDiscard: () => void;
   onSubmit: React.FormEventHandler<HTMLFormElement>;
   onCourseChange: (courseId: string) => void;
   onStudentSelect: (studentId: string) => void;
@@ -43,6 +44,7 @@ export default function NewCausaForm({
   isLoadingCourses,
   isLoadingStudents,
   onClose,
+  onDiscard,
   onSubmit,
   onCourseChange,
   onStudentSelect,
@@ -366,6 +368,9 @@ export default function NewCausaForm({
 
         <div className="sticky bottom-0 -mx-4 border-neutral-100 border-t bg-white/95 px-4 pt-2 pb-1 backdrop-blur sm:-mx-6 sm:px-6">
           <div className="flex items-center justify-end gap-2 pt-1">
+            <Button type="button" variant="ghost" onClick={onDiscard}>
+              Descartar borrador
+            </Button>
             <Button type="button" variant="ghost" onClick={onClose}>
               Cancelar
             </Button>

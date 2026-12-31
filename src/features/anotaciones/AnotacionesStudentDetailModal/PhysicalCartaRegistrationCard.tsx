@@ -152,6 +152,14 @@ export default function PhysicalCartaRegistrationCard({
     }
   };
 
+  const discardDraft = () => {
+    clearSessionDraft(draftKey);
+    setLetterType(initialType);
+    setEmissionDate(today);
+    setObservations("");
+    setMessage(null);
+  };
+
   return (
     <section className="rounded-xl border border-brand-200 bg-brand-50/50 p-5 shadow-xs">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -289,7 +297,7 @@ export default function PhysicalCartaRegistrationCard({
               className="mt-1 w-full resize-y rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900"
             />
           </label>
-          <div className="md:col-span-2">
+          <div className="md:col-span-2 flex justify-between items-center">
             <Button
               type="submit"
               variant="custom"
@@ -297,6 +305,14 @@ export default function PhysicalCartaRegistrationCard({
               className="rounded-lg bg-brand-700 px-4 py-2 text-sm font-bold text-white hover:bg-brand-800 disabled:opacity-50"
             >
               {isRegistering ? "Guardando..." : "Guardar constancia"}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={discardDraft}
+              disabled={isRegistering}
+            >
+              Descartar borrador
             </Button>
           </div>
         </form>

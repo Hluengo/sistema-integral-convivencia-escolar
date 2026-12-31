@@ -1,7 +1,7 @@
 /** @license SPDX-License-Identifier: Apache-2.0 */
 
 import { create } from "zustand";
-import type { SidebarView } from "../../../widgets/sidebar/Sidebar";
+import type { SidebarView } from "../navigation";
 
 interface UIState {
   currentView: SidebarView;

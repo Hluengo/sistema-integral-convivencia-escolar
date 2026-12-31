@@ -15,6 +15,7 @@ interface DocumentFormProps {
   letterContent: LetterContent;
   onLetterContentChange: (field: keyof LetterContent, value: string) => void;
   onResetLetterContent: () => void;
+  onDiscardDraft?: () => void;
   selectedAnnotationsForDoc: string[];
   onToggleAnnotation: (id: string) => void;
   negativeCount: number;
@@ -76,6 +77,7 @@ export default function DocumentForm({
   letterContent,
   onLetterContentChange,
   onResetLetterContent,
+  onDiscardDraft,
   negativeCount,
 }: DocumentFormProps) {
   const showAdvanced =
@@ -180,6 +182,16 @@ export default function DocumentForm({
           >
             Restaurar texto base
           </Button>
+          {onDiscardDraft && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onDiscardDraft}
+              className="rounded-lg px-3 py-1.5 text-xs font-semibold"
+            >
+              Descartar borrador
+            </Button>
+          )}
         </div>
         <div className="space-y-4">
           {TEXT_FIELDS.map((field) => (

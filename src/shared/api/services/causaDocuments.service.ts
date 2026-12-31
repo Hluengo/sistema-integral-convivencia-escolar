@@ -3,14 +3,14 @@
 import { supabase } from "../lib/supabase";
 import type { Json } from "../lib/database.types";
 import type { BitacoraEntry, Causa, ChecklistItem } from "../../lib/types";
-import type {
-  CausaDocumentSnapshot,
-  CausaDocumentStatus,
-} from "../../../features/causas/notificacionDocgen/types";
+import {
+  type CausaDocumentSnapshot,
+  type CausaDocumentStatus,
+} from "../../lib/causaDocumentTypes";
 import {
   buildBitacoraEntryPayload,
   buildChecklistItemPayload,
-} from "../../../features/causas/notificacionDocgen/builders";
+} from "../../lib/causaDocumentPayloads";
 
 export { buildBitacoraEntryPayload, buildChecklistItemPayload };
 

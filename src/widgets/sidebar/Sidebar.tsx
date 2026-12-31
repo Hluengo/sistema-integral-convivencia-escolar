@@ -25,15 +25,8 @@ import { SidebarUserMenu, SidebarAulaSeguraAlert } from "./SidebarUserMenu";
 import { fetchInstitutionDocumentSettings } from "../../shared/api/services/institution.service";
 import { useAuthStore } from "../../shared/lib/stores/authStore";
 
-export type SidebarView =
-  | "dashboard"
-  | "causas"
-  | "alumnos"
-  | "informes"
-  | "reportes"
-  | "anotaciones"
-  | "admin"
-  | "platform";
+export type { SidebarView } from "../../shared/lib/navigation";
+import type { SidebarView } from "../../shared/lib/navigation";
 
 interface SidebarProps {
   currentView: SidebarView;
@@ -105,11 +98,11 @@ function SidebarBrand({ showText }: { showText: boolean }) {
         <img
           src={logoUrl}
           alt={`Logo de ${tenantName}`}
-          className="size-9 shrink-0 rounded-xl bg-white object-contain shadow-sm ring-1 ring-neutral-200"
+          className="size-10 shrink-0 rounded-full border border-neutral-200 bg-white p-0.5 object-contain shadow-sm"
           onError={() => setLogoError(true)}
         />
       ) : (
-        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-white shadow-sm">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white shadow-sm">
           <ShieldCheck className="size-5" aria-hidden="true" />
         </div>
       )}

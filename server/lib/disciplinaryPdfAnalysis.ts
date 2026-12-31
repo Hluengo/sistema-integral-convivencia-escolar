@@ -1,8 +1,13 @@
 /** @license SPDX-License-Identifier: Apache-2.0 */
 
 import { createHash } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  getSupabaseAdminClient,
+  readSupabaseUrl,
+  readSupabaseServiceKey,
+  readSupabaseUserKey,
+} from "./supabaseAdmin.js";
 import { nowDateOnly } from "../../src/shared/lib/dateUtils";
 import {
   mapDocTypeToLetterType,
@@ -305,29 +310,15 @@ interface PdfJsWorkerModule {
 }
 
 function getSupabaseAdmin(authToken?: string): SupabaseClient {
-  const supabaseUrl =
-    process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL ?? "";
-  const serviceKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ??
-    process.env.SUPABASE_SERVICE_KEY ??
-    "";
-  const userScopedKey =
-    process.env.VITE_SUPABASE_ANON_KEY ??
-    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ??
-    "";
-  const supabaseKey = serviceKey || userScopedKey;
-
-  if (!supabaseUrl || !supabaseKey) {
+  if (
+    !readSupabaseUrl() ||
+    !(readSupabaseServiceKey() || readSupabaseUserKey())
+  ) {
     throw new Error("Supabase no configurado");
   }
-
-  const headers =
-    !serviceKey && authToken
-      ? { Authorization: `Bearer ${authToken}` }
-      : undefined;
-  return createClient(supabaseUrl, supabaseKey, {
-    auth: { persistSession: false },
-    global: headers ? { headers } : undefined,
+  return getSupabaseAdminClient({
+    authToken,
+    allowUserScopedFallback: true,
   });
 }
 

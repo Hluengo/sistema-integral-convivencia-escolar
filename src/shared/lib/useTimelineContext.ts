@@ -36,6 +36,7 @@ interface TimelineContextValue {
   handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   handleSaveRegistration: (itemId: string) => Promise<void>;
   handleResetRegistration: (itemId: string) => void;
+  discardRegistrationDraft: () => void;
 
   documents: { name: string; url: string; scope: "causa" | "incidente" }[];
   isUploadingDocument: boolean;

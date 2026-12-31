@@ -30,7 +30,7 @@ describe("Resumen operativo de causa", () => {
       causa({
         checklistDebidoProceso: [
           {
-            id: "chk_inv_1",
+            id: "chk_res_4",
             label: "Primer hito",
             descripcion: "Completado",
             completado: true,
@@ -75,8 +75,8 @@ describe("Resumen operativo de causa", () => {
   });
 
   it("no sugiere derivar a mediación como obligación cuando la investigación base está completa", () => {
-    const checklist = getBaseChecklist(2).map((item) =>
-      item.id === "chk_inv_1" || item.id === "chk_inv_2"
+    const checklist = getBaseChecklist().map((item) =>
+      item.id === "chk_res_4" || item.id === "chk_inv_2"
         ? { ...item, completado: true, fechaCompletado: "2026-08-10" }
         : item,
     );
@@ -86,9 +86,9 @@ describe("Resumen operativo de causa", () => {
 
     assert.equal(summary.currentPhase, "Investigación");
     assert.equal(summary.currentPhaseProgress.completed, 2);
-    assert.equal(summary.currentPhaseProgress.total, 2);
+    assert.equal(summary.currentPhaseProgress.total, 3);
     assert.notEqual(summary.nextChecklistItem?.id, "chk_inv_3");
-    assert.equal(summary.nextChecklistItem?.id, "chk_res_4");
+    assert.equal(summary.nextChecklistItem?.id, "chk_res_2");
     assert.equal(summary.nextChecklistPhase, "Investigación");
   });
 
@@ -97,7 +97,7 @@ describe("Resumen operativo de causa", () => {
       causa({
         checklistDebidoProceso: [
           {
-            id: "chk_inv_1",
+            id: "chk_inv_2",
             label: "Hito documentado",
             descripcion: "Completado",
             completado: true,
@@ -166,7 +166,7 @@ describe("Resumen operativo de causa", () => {
           item.id.startsWith("chk_rec_") ||
           item.id === "chk_inv_1" ||
           item.id === "chk_inv_2" ||
-          item.id === "chk_res_2"
+          item.id === "chk_res_6"
             ? { ...item, completado: true }
             : item,
         ),
@@ -194,7 +194,7 @@ describe("Resumen operativo de causa", () => {
 
   it("pasa a Seguimiento cuando los hitos visibles de Apelación están completos", () => {
     const checklist = getBaseChecklist(2).map((item) =>
-      ["chk_imp_2", "chk_imp_4", "chk_imp_7"].includes(item.id)
+      ["chk_imp_2", "chk_imp_4", "chk_imp_5"].includes(item.id)
         ? { ...item, completado: true }
         : item,
     );
@@ -210,14 +210,15 @@ describe("Resumen operativo de causa", () => {
     assert.equal(summary.nextChecklistPhase, "Seguimiento");
   });
 
-  it("pasa a Apelación cuando los hitos visibles de Resolución están completos", () => {
+  it("pasa a Apelación cuando los 2 hitos visibles de Resolución están completos", () => {
     const checklist = getBaseChecklist(2).map((item) =>
-      ["chk_res_2", "chk_res_6"].includes(item.id)
+      ["chk_res_6", "chk_res_5"].includes(item.id)
         ? { ...item, completado: true }
         : item,
     );
     const summary = getCausaOperationalSummary(
       causa({
+        proceduralModelVersion: 2,
         estadoActual: EstadoCausa.DENUNCIA_RECEPCIONADA,
         checklistDebidoProceso: checklist,
       }),
@@ -228,9 +229,9 @@ describe("Resumen operativo de causa", () => {
     assert.equal(summary.nextChecklistPhase, "Apelación");
   });
 
-  it("pasa a Seguimiento cuando vence el plazo sin recurso", () => {
+  it("pasa a Seguimiento cuando vence el plazo sin recurso y se envía la resolución", () => {
     const checklist = getBaseChecklist(2).map((item) =>
-      ["chk_imp_6", "chk_imp_7"].includes(item.id)
+      ["chk_imp_6", "chk_imp_5"].includes(item.id)
         ? { ...item, completado: true }
         : item,
     );

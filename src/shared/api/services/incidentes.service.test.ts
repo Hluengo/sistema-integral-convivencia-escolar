@@ -87,6 +87,24 @@ describe("fecha del incidente", () => {
       assert.deepEqual(result.causaIds, ["DC-2026-001", "DC-2026-002"]);
     }
   });
+  it("envía exactamente los 38 IDs del contrato atómico sin el hito extra chk_seg_5", async () => {
+    await createIncidenteWithCausas(input, tenantId);
+    const payload = writes.at(-1)?.p_initial_checklist as Array<{
+      id: string;
+      completado: boolean;
+    }>;
+
+    assert.equal(payload.length, 38);
+    assert.equal(new Set(payload.map((item) => item.id)).size, 38);
+    assert.equal(
+      payload.some((item) => item.id === "chk_seg_5"),
+      false,
+    );
+    assert.equal(
+      payload.every((item) => item.completado === false),
+      true,
+    );
+  });
   it("rechaza estudiantes duplicados, falta inexistente y gravedad incoherente antes de escribir", async () => {
     for (const changed of [
       { studentIds: [input.studentIds[0], input.studentIds[0]] },

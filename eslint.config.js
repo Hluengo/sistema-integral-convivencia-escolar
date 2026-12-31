@@ -80,6 +80,7 @@ export default tseslint.config(
       "test-results/**",
       ".git/**",
       "api/index.js",
+      "docs/references/**",
       "supabase/.temp/**",
       "Free-Models-IA/**",
       ".agents/**",

@@ -11,6 +11,7 @@ import type {
 import {
   canCloseCase,
   getAppealDeadline,
+  getConclusiveReportAdvance,
   canCloseInvestigation,
   canNotifyDecision,
   getNextRequiredAction,
@@ -20,6 +21,36 @@ test("calcula el plazo de apelación a 48 horas", () => {
   assert.equal(
     getAppealDeadline("2026-11-20T12:00:00.000Z"),
     "2026-11-22T12:00:00.000Z",
+  );
+});
+
+test("solo avanza el Informe Concluyente a Apelación desde Resolución", () => {
+  // Estados atrasados: el salto a fase 4 sería rechazado por la base (400).
+  assert.equal(
+    getConclusiveReportAdvance(EstadoCausa.DENUNCIA_RECEPCIONADA),
+    "blocked-behind",
+  );
+  assert.equal(
+    getConclusiveReportAdvance(EstadoCausa.EN_PROCESO_INDAGACION),
+    "blocked-behind",
+  );
+  // Fase de Resolución: el salto 3 → 4 es válido.
+  assert.equal(
+    getConclusiveReportAdvance(EstadoCausa.RESOLUCION_ELABORACION),
+    "advance",
+  );
+  assert.equal(
+    getConclusiveReportAdvance(EstadoCausa.RESOLUCION_FINAL_NOTIFICADA),
+    "advance",
+  );
+  // Nunca retrocede ni reabre expedientes ya en Apelación o Seguimiento.
+  assert.equal(
+    getConclusiveReportAdvance(EstadoCausa.EN_PLAZO_APELACION),
+    "already-advanced",
+  );
+  assert.equal(
+    getConclusiveReportAdvance(EstadoCausa.CAUSA_CERRADA),
+    "already-advanced",
   );
 });
 
@@ -87,7 +118,7 @@ test("canCloseInvestigation exige garantías de investigación", () => {
 
 test("canCloseInvestigation permite cerrar con hechos concluidos y evidencia", () => {
   const cause = causa();
-  complete(cause, ["chk_rec_3", "chk_inv_8"]);
+  complete(cause, ["chk_rec_3", "chk_res_2"]);
 
   const result = canCloseInvestigation(cause, {
     hechos: [hecho()],
@@ -138,12 +169,19 @@ test("canCloseCase considera reconsideraciones persistidas pendientes", () => {
   assert.match(result.blockers.join(" "), /pendiente de resolución/i);
 });
 
-test("canNotifyDecision exige análisis y decisión fundada", () => {
+test("canNotifyDecision exige informe concluyente y su envío, sin hitos ocultos", () => {
   const cause = causa();
   complete(cause, ["chk_res_4"]);
 
   const result = canNotifyDecision(cause);
 
   assert.equal(result.allowed, false);
-  assert.match(result.blockers.join(" "), /decisión fundada/i);
+  assert.match(result.blockers.join(" "), /informe concluyente/i);
+  assert.match(result.blockers.join(" "), /correo del informe concluyente/i);
+  assert.equal(
+    result.blockers.some((blocker) =>
+      /hechos y participación|RICE|decisión fundada/i.test(blocker),
+    ),
+    false,
+  );
 });

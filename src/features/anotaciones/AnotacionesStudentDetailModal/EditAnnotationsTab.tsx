@@ -3,10 +3,20 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useMemo, useState, type SetStateAction } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type SetStateAction,
+} from "react";
 import { z } from "zod";
 import { useSessionDraftKey } from "@/shared/lib/hooks/useSessionDraftKey";
-import { readSessionDraft, writeSessionDraft } from "@/shared/lib/sessionDraft";
+import {
+  clearSessionDraft,
+  readSessionDraft,
+  writeSessionDraft,
+} from "@/shared/lib/sessionDraft";
 import { Check, Pencil, X } from "lucide-react";
 import type { Annotation } from "@/shared/lib/types";
 import { updateAnnotation } from "@/shared/api/services/annotations.service";
@@ -94,9 +104,22 @@ export default function EditAnnotationsTab({
         : current;
     });
   };
+  const suppressDraftWriteRef = useRef(false);
   useEffect(() => {
+    if (suppressDraftWriteRef.current) {
+      suppressDraftWriteRef.current = false;
+      return;
+    }
     writeSessionDraft(draftKey, draft);
   }, [draft, draftKey]);
+  const discardDraft = () => {
+    suppressDraftWriteRef.current = true;
+    clearSessionDraft(draftKey);
+    setDraft({ editingId: null, edits: {} });
+    setError(null);
+    setSuccessMessage(null);
+  };
+  const hasDraft = editingId !== null || Object.keys(draft.edits).length > 0;
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -208,6 +231,16 @@ export default function EditAnnotationsTab({
           Corrige el texto, tipo, fecha o responsable. Esta acción no elimina
           registros ni modifica archivos asociados.
         </p>
+        {hasDraft && (
+          <Button
+            variant="secondary"
+            onClick={discardDraft}
+            disabled={isSaving}
+            className="mt-3 rounded-lg px-3 py-2"
+          >
+            Descartar borrador
+          </Button>
+        )}
       </div>
 
       <div aria-live="polite">

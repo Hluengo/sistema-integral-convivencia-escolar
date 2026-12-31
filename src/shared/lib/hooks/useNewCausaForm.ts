@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import type { FieldErrors, Resolver } from "react-hook-form";
 import {
@@ -77,8 +77,13 @@ export function useNewCausaForm() {
     mode: "onChange",
     resolver: newCausaFormResolver,
   });
+  const suppressDraftWriteRef = useRef(false);
   useEffect(() => {
     const subscription = form.watch((values) => {
+      if (suppressDraftWriteRef.current) {
+        suppressDraftWriteRef.current = false;
+        return;
+      }
       writeSessionDraft(draftKey, values);
     });
     return () => subscription.unsubscribe();
@@ -93,11 +98,23 @@ export function useNewCausaForm() {
     setShowCreateForm(false);
   }, []);
 
-  const resetCreateForm = useCallback(() => {
+  const resetFormDraft = useCallback(() => {
+    suppressDraftWriteRef.current = true;
     reset(NEW_CAUSA_FORM_DEFAULTS);
     clearSessionDraft(draftKey);
-    setShowCreateForm(false);
+    queueMicrotask(() => {
+      suppressDraftWriteRef.current = false;
+    });
   }, [draftKey, reset]);
+
+  const resetCreateForm = useCallback(() => {
+    resetFormDraft();
+    setShowCreateForm(false);
+  }, [resetFormDraft]);
+
+  const discardCreateFormDraft = useCallback(() => {
+    resetFormDraft();
+  }, [resetFormDraft]);
 
   const setCourse = useCallback(
     (courseId: string) => {
@@ -133,6 +150,7 @@ export function useNewCausaForm() {
     openCreateForm,
     closeCreateForm,
     resetCreateForm,
+    discardCreateFormDraft,
     setCourse,
     setStudent,
   };

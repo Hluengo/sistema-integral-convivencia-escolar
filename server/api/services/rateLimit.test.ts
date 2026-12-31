@@ -91,6 +91,43 @@ describe("checkRateLimitAsync con Redis", () => {
       delete process.env.UPSTASH_REDIS_REST_TOKEN;
     }
   });
+
+  it("usa KV_REST_API_URL/TOKEN cuando el Marketplace de Vercel los inyecta", async () => {
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    process.env.KV_REST_API_URL = "https://kv.example.com";
+    process.env.KV_REST_API_TOKEN = "kv-token-de-prueba";
+    const originalFetch = globalThis.fetch;
+    const calls: Array<{ url: string; authorization: string | null }> = [];
+    let counter = 0;
+    globalThis.fetch = (async (
+      input: RequestInfo | URL,
+      init?: RequestInit,
+    ) => {
+      const headers = new Headers(init?.headers);
+      calls.push({
+        url: String(input),
+        authorization: headers.get("Authorization"),
+      });
+      if (String(input).includes("/incr/")) counter += 1;
+      return {
+        ok: true,
+        json: async () => ({ result: counter }),
+      };
+    }) as typeof fetch;
+
+    try {
+      assert.equal(await checkRateLimitAsync("ip-kv-ttl"), true);
+      assert.equal(calls.length, 2);
+      assert.match(calls[0]?.url ?? "", /^https:\/\/kv\.example\.com\/incr\//);
+      assert.match(calls[1]?.url ?? "", /^https:\/\/kv\.example\.com\/pexpire\//);
+      assert.equal(calls[0]?.authorization, "Bearer kv-token-de-prueba");
+    } finally {
+      globalThis.fetch = originalFetch;
+      delete process.env.KV_REST_API_URL;
+      delete process.env.KV_REST_API_TOKEN;
+    }
+  });
 });
 
 describe("configuración de runtime", () => {
@@ -104,6 +141,10 @@ describe("configuración de runtime", () => {
         "SUPABASE_JWT_SECRET",
         "UPSTASH_REDIS_REST_URL",
         "UPSTASH_REDIS_REST_TOKEN",
+        "KV_REST_API_URL",
+        "KV_REST_API_TOKEN",
+        "VITE_APP_MEMBERSHIPS_ENABLED",
+        "VITE_APP_MEMBERSHIPS_ENFORCED",
       ].map((key) => [key, process.env[key]]),
     );
 
@@ -113,8 +154,12 @@ describe("configuración de runtime", () => {
       process.env.VITE_SUPABASE_PUBLISHABLE_KEY = "publishable-test";
       process.env.SUPABASE_SERVICE_ROLE_KEY = "service-role-test";
       process.env.SUPABASE_JWT_SECRET = "jwt-test";
+      process.env.VITE_APP_MEMBERSHIPS_ENABLED = "true";
+      process.env.VITE_APP_MEMBERSHIPS_ENFORCED = "true";
       delete process.env.UPSTASH_REDIS_REST_URL;
       delete process.env.UPSTASH_REDIS_REST_TOKEN;
+      delete process.env.KV_REST_API_URL;
+      delete process.env.KV_REST_API_TOKEN;
 
       const { ensureRuntimeConfig } = await import("../../config/runtime.js");
       assert.doesNotThrow(() => ensureRuntimeConfig());

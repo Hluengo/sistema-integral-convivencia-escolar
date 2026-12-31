@@ -38,12 +38,28 @@ export function ensureRuntimeConfig(): void {
   }
   // Upstash es opcional: sin él el rate limit queda en memoria por instancia,
   // pero la app sigue operativa. Antes abortaba el arranque y tumbaba toda la API.
-  if (
-    !process.env.UPSTASH_REDIS_REST_URL?.trim() ||
-    !process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
-  ) {
+  const redisUrl =
+    process.env.UPSTASH_REDIS_REST_URL?.trim() ||
+    process.env.KV_REST_API_URL?.trim();
+  const redisToken =
+    process.env.UPSTASH_REDIS_REST_TOKEN?.trim() ||
+    process.env.KV_REST_API_TOKEN?.trim();
+  if (!redisUrl || !redisToken) {
     console.warn(
       "[rate-limit] Upstash no configurado: el rate limit no se comparte entre instancias en producción.",
+    );
+  }
+  if (process.env.E2E_USE_JWT_CLAIMS === "true") {
+    throw new Error(
+      "E2E_USE_JWT_CLAIMS no puede estar activo en producción: desactiva el bypass de perfiles antes de desplegar.",
+    );
+  }
+  if (
+    process.env.VITE_APP_MEMBERSHIPS_ENABLED !== "true" ||
+    process.env.VITE_APP_MEMBERSHIPS_ENFORCED !== "true"
+  ) {
+    throw new Error(
+      "En producción se exige VITE_APP_MEMBERSHIPS_ENABLED=true y VITE_APP_MEMBERSHIPS_ENFORCED=true para evitar el fallback por rol de perfil.",
     );
   }
   ensureJwtConfig();

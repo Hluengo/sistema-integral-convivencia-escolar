@@ -42,7 +42,12 @@ const defaults = JSON.stringify({
   plazoInvestigacionDias: draft.plazoInvestigacionDias,
   fechaLimiteInvestigacion: draft.fechaLimiteInvestigacion,
 });
-const initialData = `create temporary table fixture_initial (defaults jsonb, checklist jsonb); insert into fixture_initial values ('${defaults.replaceAll("'", "''")}','${JSON.stringify(draft.checklistDebidoProceso).replaceAll("'", "''")}'); grant select on fixture_initial to authenticated;`;
+// La RPC atómica exige los 38 IDs históricos; chk_seg_5 es un hito operativo
+// extra de la app que incidentes.service.ts también excluye del alta inicial.
+const initialChecklist = draft.checklistDebidoProceso.filter(
+  (item) => item.id !== "chk_seg_5",
+);
+const initialData = `create temporary table fixture_initial (defaults jsonb, checklist jsonb); insert into fixture_initial values ('${defaults.replaceAll("'", "''")}','${JSON.stringify(initialChecklist).replaceAll("'", "''")}'); grant select on fixture_initial to authenticated;`;
 
 function runSql(sql: string) {
   const result = spawnSync("docker", args, {
@@ -56,11 +61,16 @@ function runSql(sql: string) {
 
 for (const name of [
   "profile_privileges.sql",
+  "anon_least_privilege.sql",
+  "advisory_rls_performance.sql",
+  "storage_bucket_limits.sql",
   "causa_role_matrix.sql",
   "incident_atomicity.sql",
 ]) {
   const sql =
-    name === "profile_privileges.sql"
+    name === "profile_privileges.sql" ||
+    name === "anon_least_privilege.sql" ||
+    name === "advisory_rls_performance.sql"
       ? read(name)
       : `begin;\n${fixture}\n${initialData}\n${read(name)}\nrollback;`;
   runSql(sql);
@@ -118,7 +128,7 @@ function concurrentRequest(
     child.stdin.end(`begin; set local role authenticated;
       select set_config('request.jwt.claim.role','authenticated',true);
       select set_config('request.jwt.claim.sub','40000000-0000-4000-8000-000000000001',true);
-      select public.create_incidente_with_causas(${literal(key)},${literal(request)}::jsonb,${literal(defaults)}::jsonb,${literal(JSON.stringify(draft.checklistDebidoProceso))}::jsonb);
+      select public.create_incidente_with_causas(${literal(key)},${literal(request)}::jsonb,${literal(defaults)}::jsonb,${literal(JSON.stringify(initialChecklist))}::jsonb);
       select pg_sleep(0.2); commit;`);
   });
 }

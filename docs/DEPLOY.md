@@ -26,14 +26,14 @@ Agregar en Vercel Dashboard > Project Settings > Environment Variables:
 | `VITE_SUPABASE_PUBLISHABLE_KEY`          | Publishable key pública                                              |
 | `SUPABASE_JWT_SECRET`                    | JWT secret de Supabase                                               |
 | `SUPABASE_SERVICE_ROLE_KEY`              | Service role key                                                     |
-| `UPSTASH_REDIS_REST_URL`                 | (recomendado) Redis REST URL para rate limit distribuido             |
-| `UPSTASH_REDIS_REST_TOKEN`               | (recomendado) Redis REST token; sin ambos el límite es por instancia |
+| `KV_REST_API_URL` / `KV_REST_API_TOKEN`  | Inyectadas por Upstash for Redis (Marketplace de Vercel); preferidas para rate limit distribuido |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Alternativa nativa soportada por el servidor; sin ningún par el límite es por instancia |
 | `ALLOWED_ORIGINS`                        | Orígenes CORS permitidos, separados por coma                         |
 | `GEMINI_API_KEY`                         | Gemini API key pospago para informes, auditorías y documentos        |
 | `OPENROUTER_API_KEY`                     | OpenRouter API key para asesoría legal breve                         |
 | `LEGAL_DRAFT_MODEL`                      | Modelo Gemini para borradores legales (opcional)                     |
-| `VITE_APP_MEMBERSHIPS_ENABLED`           | Activa la verificación de membresías                                 |
-| `VITE_APP_MEMBERSHIPS_ENFORCED`          | Rechaza acceso sin membresía activa; habilitar después del backfill  |
+| `VITE_APP_MEMBERSHIPS_ENABLED`           | **Obligatorio en producción**: `true` (el arranque falla si no está) |
+| `VITE_APP_MEMBERSHIPS_ENFORCED`          | **Obligatorio en producción**: `true`, rechaza acceso sin membresía activa |
 | `VITE_SENTRY_DSN`                        | (opcional) Error tracking                                            |
 | `VITE_POSTHOG_KEY` / `VITE_POSTHOG_HOST` | (opcional) Analytics                                                 |
 
@@ -43,8 +43,9 @@ Agregar en Vercel Dashboard > Project Settings > Environment Variables:
 2. `npm run test:coverage` - todas las pruebas, cobertura mínima de 80%
 3. `npm run build`
 4. Aplicar migraciones SQL antes de desplegar el frontend/serverless
-5. Si se activa `VITE_APP_MEMBERSHIPS_ENFORCED`, verificar primero el backfill de membresías
+5. En producción son obligatorias `VITE_APP_MEMBERSHIPS_ENABLED=true` y `VITE_APP_MEMBERSHIPS_ENFORCED=true`; el servidor no arranca sin ambas (verificar primero el backfill de membresías)
 6. Verificar RLS policies activas
+7. Verificar que el recurso Upstash for Redis (Marketplace de Vercel, plan Free) siga conectado al proyecto: inyecta `KV_REST_API_URL` y `KV_REST_API_TOKEN` en Production, Preview y Development; el servidor también acepta `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`. Sin credenciales solo hay advertencia y límite en memoria por instancia
 
 ## Supabase Migrations
 

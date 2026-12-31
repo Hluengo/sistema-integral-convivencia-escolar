@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, FileUp, LockKeyhole } from "lucide-react";
@@ -31,6 +31,7 @@ import { fetchReconsideraciones } from "../../shared/api/services/reconsideracio
 import { fetchSeguimiento } from "../../shared/api/services/seguimiento.service";
 import { auditarExpediente } from "../../shared/lib/auditoria";
 import {
+  clearSessionDraft,
   registerSessionDraftSave,
   readSessionDraft,
   writeSessionDraft,
@@ -56,15 +57,12 @@ export default function ForceCloseCausaDialog({
   onConfirm,
 }: ForceCloseCausaDialogProps) {
   const draftKey = useSessionDraftKey("force-close", causa.id);
-  const draft = readSessionDraft(
-    draftKey,
-    {
-      responsable: causa.responsable.split(" (")[0].trim(),
-      titulo: "Cierre anticipado fundado",
-      motivo: "",
-    },
-    forceCloseDraftSchema,
-  );
+  const defaultDraft = {
+    responsable: causa.responsable.split(" (")[0].trim(),
+    titulo: "Cierre anticipado fundado",
+    motivo: "",
+  };
+  const draft = readSessionDraft(draftKey, defaultDraft, forceCloseDraftSchema);
   const [responsable, setResponsable] = useState(draft.responsable);
   const [titulo, setTitulo] = useState(draft.titulo);
   const [motivo, setMotivo] = useState(draft.motivo);
@@ -72,10 +70,28 @@ export default function ForceCloseCausaDialog({
   const [error, setError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [ackRisk, setAckRisk] = useState(false);
+  const suppressDraftWriteRef = useRef(false);
+  const [draftResetVersion, setDraftResetVersion] = useState(0);
 
   useEffect(() => {
+    if (suppressDraftWriteRef.current) {
+      suppressDraftWriteRef.current = false;
+      return;
+    }
     writeSessionDraft(draftKey, { responsable, titulo, motivo });
-  }, [draftKey, motivo, responsable, titulo]);
+  }, [draftKey, draftResetVersion, motivo, responsable, titulo]);
+
+  const discardDraft = () => {
+    suppressDraftWriteRef.current = true;
+    clearSessionDraft(draftKey);
+    setResponsable(defaultDraft.responsable);
+    setTitulo(defaultDraft.titulo);
+    setMotivo(defaultDraft.motivo);
+    setInforme(null);
+    setError("");
+    setAckRisk(false);
+    setDraftResetVersion((version) => version + 1);
+  };
 
   useEffect(() => {
     if (!open) setAckRisk(false);
@@ -317,6 +333,14 @@ export default function ForceCloseCausaDialog({
               disabled={isSaving}
             >
               Cancelar
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={discardDraft}
+              disabled={isSaving}
+            >
+              Descartar borrador
             </Button>
             <Button
               type="submit"

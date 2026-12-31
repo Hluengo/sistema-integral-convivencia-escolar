@@ -1,9 +1,13 @@
 /** @license SPDX-License-Identifier: Apache-2.0 */
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { z } from "zod";
 import { useSessionDraftKey } from "@/shared/lib/hooks/useSessionDraftKey";
-import { readSessionDraft, writeSessionDraft } from "@/shared/lib/sessionDraft";
+import {
+  clearSessionDraft,
+  readSessionDraft,
+  writeSessionDraft,
+} from "@/shared/lib/sessionDraft";
 import {
   DEFAULT_LETTER_CONTENT,
   type DocType,
@@ -47,9 +51,22 @@ const documentDraftSchema = z
   })
   .partial();
 
+export interface DocumentDraftResetValues {
+  docType?: DocType;
+  apoderadoName?: string;
+  inspectorName?: string;
+  coordinatorName?: string;
+  emittedBy?: string;
+  compromisoStatus?: string;
+  customCommitments?: string[];
+  letterContent?: LetterContent;
+}
+
 export function useDocumentState(recordId: string, enabled = true) {
   const scopedKey = useSessionDraftKey("letter", recordId);
   const draftKey = enabled ? scopedKey : null;
+  const suppressDraftWriteRef = useRef(false);
+  const [draftResetVersion, setDraftResetVersion] = useState(0);
   const [draft] = useState(() =>
     readSessionDraft(draftKey, DOCUMENT_DEFAULTS, documentDraftSchema),
   );
@@ -74,7 +91,17 @@ export function useDocumentState(recordId: string, enabled = true) {
   const [authorizedDuplicate, setAuthorizedDuplicate] = useState(false);
   const [bypassProgressLock, setBypassProgressLock] = useState(false);
 
+  // Limpieza terminal: cuando la carta ya no admite edición (procesada,
+  // anulada o archivada), el borrador de trabajo deja de ser válido.
   useEffect(() => {
+    if (!enabled) clearSessionDraft(scopedKey);
+  }, [enabled, scopedKey]);
+
+  useEffect(() => {
+    if (suppressDraftWriteRef.current) {
+      suppressDraftWriteRef.current = false;
+      return;
+    }
     writeSessionDraft(draftKey, {
       docType,
       apoderadoName,
@@ -88,6 +115,7 @@ export function useDocumentState(recordId: string, enabled = true) {
     });
   }, [
     draftKey,
+    draftResetVersion,
     docType,
     apoderadoName,
     inspectorName,
@@ -98,6 +126,36 @@ export function useDocumentState(recordId: string, enabled = true) {
     letterContent,
     letterContentTouched,
   ]);
+
+  const discardDraft = useCallback(
+    (values: DocumentDraftResetValues = {}) => {
+      const nextDocType = values.docType ?? DOCUMENT_DEFAULTS.docType;
+      suppressDraftWriteRef.current = true;
+      clearSessionDraft(scopedKey);
+      setDocType(nextDocType);
+      setApoderadoName(values.apoderadoName ?? DOCUMENT_DEFAULTS.apoderadoName);
+      setInspectorName(values.inspectorName ?? DOCUMENT_DEFAULTS.inspectorName);
+      setCoordinatorName(
+        values.coordinatorName ?? DOCUMENT_DEFAULTS.coordinatorName,
+      );
+      setEmittedBy(values.emittedBy ?? DOCUMENT_DEFAULTS.emittedBy);
+      setCompromisoStatus(
+        values.compromisoStatus ?? DOCUMENT_DEFAULTS.compromisoStatus,
+      );
+      setCustomCommitments(
+        values.customCommitments ?? DOCUMENT_DEFAULTS.customCommitments,
+      );
+      setLetterContentState(
+        values.letterContent ?? DEFAULT_LETTER_CONTENT[nextDocType],
+      );
+      setLetterContentTouched(false);
+      setAuthorizedBypass(false);
+      setAuthorizedDuplicate(false);
+      setBypassProgressLock(false);
+      setDraftResetVersion((version) => version + 1);
+    },
+    [scopedKey],
+  );
 
   const setLetterContent = useCallback((next: LetterContent) => {
     setLetterContentState(next);
@@ -157,6 +215,7 @@ export function useDocumentState(recordId: string, enabled = true) {
     customCommitments,
     letterContent,
     setLetterContent,
+    discardDraft,
     updateLetterContent,
     loadDefaultLetterContent,
     resetLetterContent,

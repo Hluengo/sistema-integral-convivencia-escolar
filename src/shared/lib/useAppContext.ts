@@ -15,7 +15,7 @@ import {
   canDeleteCausaForRoles,
   resolveCausaUserRole,
 } from "./causaPermissions";
-import type { SidebarView } from "../../widgets/sidebar/Sidebar";
+import type { SidebarView } from "./navigation";
 
 export interface AppContextValue {
   user: User | null;

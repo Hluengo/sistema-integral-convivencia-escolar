@@ -92,6 +92,7 @@ export default function RutaYoloView({
     isCreatingManualLog,
     manualLogError,
     resetManualLogError,
+    discardRegistrationDraft,
   } = useTimelineContext();
 
   const phaseItems = useMemo(
@@ -385,6 +386,7 @@ export default function RutaYoloView({
                     setRegActionDate={setRegActionDate}
                     handleFileChange={handleFileChange}
                     onCancel={() => setRegisteringItemId(null)}
+                    onDiscard={discardRegistrationDraft}
                     onSubmit={() =>
                       void handleSaveRegistration(selectedItem.id)
                     }

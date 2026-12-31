@@ -25,24 +25,35 @@ function prune() {
   }
 }
 
-let redisClient: {
+type RedisClient = {
   incr: (key: string) => Promise<number>;
   pexpire: (key: string, ms: number) => Promise<void>;
-} | null = null;
+};
 
-function getRedisClient() {
-  if (redisClient) return redisClient;
+let redisClient: { url: string; token: string; client: RedisClient } | null =
+  null;
 
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+function getRedisClient(): RedisClient | null {
+  // Vercel Marketplace (Upstash for Redis) inyecta KV_REST_API_*; también se
+  // aceptan los nombres nativos UPSTASH_REDIS_REST_*.
+  const url =
+    process.env.UPSTASH_REDIS_REST_URL?.trim() ||
+    process.env.KV_REST_API_URL?.trim();
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN?.trim() ||
+    process.env.KV_REST_API_TOKEN?.trim();
 
   if (!url || !token) {
     if (process.env.NODE_ENV === "production") {
       console.warn(
-        "[rate-limit] UPSTASH_REDIS_REST_URL no configurado. Rate limit en memoria (inútil en serverless).",
+        "[rate-limit] Upstash/KV REST no configurado. Rate limit en memoria (inútil en serverless).",
       );
     }
     return null;
+  }
+
+  if (redisClient?.url === url && redisClient.token === token) {
+    return redisClient.client;
   }
 
   const redisFetch = async (path: string) => {
@@ -60,7 +71,7 @@ function getRedisClient() {
     }
   };
 
-  redisClient = {
+  const client: RedisClient = {
     async incr(key: string) {
       const res = await redisFetch(`/incr/${encodeURIComponent(key)}`);
       const data = (await res.json()) as { result?: number };
@@ -73,7 +84,8 @@ function getRedisClient() {
     },
   };
 
-  return redisClient;
+  redisClient = { url, token, client };
+  return client;
 }
 
 export async function checkRateLimitAsync(

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Causa, ChecklistItem, BitacoraEntry } from "../../lib/types";
-import type { CausaDocumentSnapshot } from "../../../features/causas/notificacionDocgen/types";
+import type { CausaDocumentSnapshot } from "../../lib/causaDocumentTypes";
 import type { CausaDocumentRow } from "./causaDocuments.service";
 
 process.env.VITE_SUPABASE_URL ??= "https://example.supabase.co";

@@ -118,6 +118,15 @@ export default function TemplateEditor() {
     setSaveError(null);
   };
 
+  const handleDiscardDraft = () => {
+    if (!selectedId) return;
+    const selectedTemplate = templates.find((tpl) => tpl.id === selectedId);
+    clearSessionDraft(draftKey);
+    setEditPrompt(selectedTemplate?.system_prompt ?? "");
+    setSaveSuccess(null);
+    setSaveError(null);
+  };
+
   const handleSave = async () => {
     if (!selectedId || saving) {
       return;
@@ -323,6 +332,16 @@ export default function TemplateEditor() {
                       <AlertCircle className="h-3 w-3" /> {saveError}
                     </span>
                   )}
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    type="button"
+                    onClick={handleDiscardDraft}
+                    disabled={saving !== null}
+                    className="rounded-lg px-3 py-1.5 text-xs"
+                  >
+                    Descartar borrador
+                  </Button>
                   <Button
                     size="sm"
                     onClick={handleSave}

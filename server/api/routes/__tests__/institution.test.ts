@@ -24,7 +24,7 @@ describe("configuración institucional", () => {
     assert.deepEqual(parseLevels("media"), []);
   });
 
-  it("mantiene el registro de la ruta institucional en ambos entry points", () => {
+  it("mantiene el registro de la ruta institucional en la app compartida", () => {
     const devEntry = readFileSync(
       resolve(projectRoot, "server/index.ts"),
       "utf8",
@@ -33,19 +33,17 @@ describe("configuración institucional", () => {
       resolve(projectRoot, "server/api/index.ts"),
       "utf8",
     );
+    const sharedApp = readFileSync(
+      resolve(projectRoot, "server/app.ts"),
+      "utf8",
+    );
+    assert.match(devEntry, /createApp\(/);
+    assert.match(serverlessEntry, /createApp\(/);
     assert.match(
-      devEntry,
+      sharedApp,
       /import institutionRoutes from ['"]\.\/api\/routes\/institution['"]/,
     );
-    assert.match(devEntry, /app\.use\(['"]\/api['"], institutionRoutes\)/);
-    assert.match(
-      serverlessEntry,
-      /import institutionRoutes from ['"]\.\/routes\/institution\.js['"]/,
-    );
-    assert.match(
-      serverlessEntry,
-      /app\.use\(['"]\/api['"], institutionRoutes\)/,
-    );
+    assert.match(sharedApp, /app\.use\(['"]\/api['"], institutionRoutes\)/);
   });
 
   it("usa columnas explícitas en las consultas institucionales", () => {

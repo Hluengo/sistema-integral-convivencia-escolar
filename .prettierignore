@@ -4,3 +4,4 @@ coverage/
 package-lock.json
 api/index.js
 docs/*.html
+docs/references/**

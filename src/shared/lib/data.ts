@@ -7,6 +7,7 @@ import {
   type Causa,
   EstadoCausa,
   type ChecklistItem,
+  type FaseProcedimental,
   type Statistics,
 } from "./types";
 import { toDateOnly } from "../../shared/lib/dateUtils";
@@ -199,16 +200,17 @@ export const getBaseChecklist = (
   // 2. Estado de Investigación (chk_inv_1 a chk_inv_6)
   {
     id: "chk_inv_1",
-    label: "En Proceso de Indagación",
+    label: "Inicio de Indagación",
     descripcion:
-      "Investigación activa mediante interviews, revisión documental y recopilación de evidencias.",
+      "Se inicia formalmente la indagación: designación del responsable, entrevista inicial y primeras diligencias.",
     completado: false,
     requeridoPor: "Circular 482",
   },
   {
     id: "chk_inv_2",
-    label: "Recopilación de Evidencias en Curso",
-    descripcion: "Estado intermedio para investigaciones complejas o extensas.",
+    label: "Recopilación de Evidencias",
+    descripcion:
+      "Se recopilan, vinculan y resguardan los antecedentes y evidencias reunidos durante la indagación.",
     completado: false,
     requeridoPor: "Reglamento Interno",
   },
@@ -265,9 +267,9 @@ export const getBaseChecklist = (
         },
         {
           id: "chk_inv_9",
-          label: "Cierre Formal de la Indagación",
+          label: "Envío a correo de Informe de Cierre de Indagación",
           descripcion:
-            "Se cierra formalmente la etapa de indagación con sus antecedentes registrados.",
+            "Se envía por correo el informe de cierre de indagación y se deja constancia del envío.",
           completado: false,
           requeridoPor: "Circular 482" as const,
         },
@@ -286,9 +288,9 @@ export const getBaseChecklist = (
   },
   {
     id: "chk_res_2",
-    label: "Informe Cierre de Indagación Emitido",
+    label: "Informe de Cierre de Indagación Emitido",
     descripcion:
-      "El informe técnico fue entregado a Equipo de Convivencia Escolar para Revisión.",
+      "Se emite el informe de cierre de la indagación con los antecedentes reunidos.",
     completado: false,
     requeridoPor: "Circular 482",
   },
@@ -310,9 +312,9 @@ export const getBaseChecklist = (
   },
   {
     id: "chk_res_5",
-    label: "Informe Concluyente en Elaboración",
+    label: "Envío a correo de Informe Concluyente",
     descripcion:
-      "Equipo de Convivencia Escolar se encuentra determinando medida Formativa y disciplinaria.",
+      "Se envía por correo el informe concluyente a las personas intervinientes y se deja constancia del envío.",
     completado: false,
     requeridoPor: "Ambas",
   },
@@ -320,7 +322,7 @@ export const getBaseChecklist = (
     id: "chk_res_6",
     label: "Informe Concluyente Emitido",
     descripcion:
-      "Se entrega formalmente resolución Formativa y disciplinaria al apoderado.",
+      "El Equipo de Convivencia Escolar emite el informe concluyente con la determinación de la medida formativa y disciplinaria.",
     completado: false,
     requeridoPor: "Ambas",
   },
@@ -365,9 +367,9 @@ export const getBaseChecklist = (
   },
   {
     id: "chk_imp_2",
-    label: "Apelación Recepcionada",
+    label: "Apelación Recepcionada o Plazo Vencido",
     descripcion:
-      "Se recibe formalmente recurso de reconsideración o apelación.",
+      "Se recibe formalmente recurso de reconsideración o apelación, o se registra el plazo vencido sin presentación de recurso.",
     completado: false,
     requeridoPor: "Ley 21809",
   },
@@ -389,9 +391,9 @@ export const getBaseChecklist = (
   },
   {
     id: "chk_imp_5",
-    label: "Resolución Ejecutoriada",
+    label: "Envío de Resolución Ejecutoriada",
     descripcion:
-      "Finaliza completamente el debido proceso administrativo interno.",
+      "Se envía la resolución ejecutoriada a las partes y se deja constancia del término del procedimiento.",
     completado: false,
     requeridoPor: "Ley 21809",
   },
@@ -428,9 +430,9 @@ export const getBaseChecklist = (
   },
   {
     id: "chk_seg_1",
-    label: "Seguimiento realizado",
+    label: "Medida o Ingreso a PIP",
     descripcion:
-      "Se registra la realización del seguimiento o acompañamiento correspondiente.",
+      "Se inicia la ejecución de la medida formativa o disciplinaria, o el ingreso del estudiante al Plan de Intervención Personalizado (PIP).",
     completado: false,
     requeridoPor: "Circular 482",
   },
@@ -444,8 +446,9 @@ export const getBaseChecklist = (
   },
   {
     id: "chk_seg_3",
-    label: "Seguimiento Finalizado",
-    descripcion: "Se concluye etapa de acompañamiento institucional.",
+    label: "Seguimiento Finalizado y Cierre",
+    descripcion:
+      "Se finaliza el seguimiento del acompañamiento institucional y se cierra el expediente.",
     completado: false,
     requeridoPor: "Reglamento Interno",
   },
@@ -458,6 +461,9 @@ export const getBaseChecklist = (
   },
 
   // 6. Cumplimiento Legal Obligatorio (Ley 21809)
+  // Hitos legales del contrato v2 de `create_incidente_with_causas`: se
+  // conservan para no romper el alta atómica de expedientes, pero no son
+  // hitos operativos visibles ni suman al avance de la ruta.
   {
     id: "chk_legal_1",
     label: "Canal Confidencial Activado",
@@ -580,6 +586,14 @@ export const getStats = (causas: Causa[]): Statistics => {
   return stats;
 };
 
+export const PROCEDURAL_PHASES: readonly FaseProcedimental[] = [
+  "Recepción",
+  "Investigación",
+  "Resolución",
+  "Apelación",
+  "Seguimiento",
+];
+
 export function getPhaseProgress(
   causaOrChecklist: Causa | Causa["checklistDebidoProceso"],
   phaseName: string,
@@ -603,4 +617,16 @@ export function getPhaseProgress(
   const total = items.length;
   const completed = items.filter((item) => item.completado).length;
   return { total, completed };
+}
+
+/**
+ * Hitos operativos pendientes de las fases activas. Excluye los hitos
+ * históricos/absorbidos y los legales del contrato de alta que no forman
+ * parte de la ruta visible.
+ */
+export function getPendingProceduralMilestones(causa: Causa): number {
+  return PROCEDURAL_PHASES.reduce((pending, phase) => {
+    const progress = getPhaseProgress(causa, phase);
+    return pending + Math.max(0, progress.total - progress.completed);
+  }, 0);
 }

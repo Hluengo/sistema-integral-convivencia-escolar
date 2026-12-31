@@ -29,6 +29,7 @@ interface RegistrationFormProps {
   setRegActionDate: React.Dispatch<React.SetStateAction<string>>;
   handleFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onCancel: () => void;
+  onDiscard?: () => void;
   onSubmit: () => void;
   isSaving: boolean;
   errorMessage: string | null;
@@ -49,6 +50,7 @@ export default function RegistrationForm({
   setRegActionDate,
   handleFileChange,
   onCancel,
+  onDiscard,
   onSubmit,
   isSaving,
   errorMessage,
@@ -128,7 +130,7 @@ export default function RegistrationForm({
             id={`reg-file-label-${item.id}`}
             className="block font-semibold text-neutral-600 text-xs"
           >
-            Documento de respaldo:
+            Documento de respaldo (obligatorio):
           </span>
           <div className="relative mt-1 flex items-center justify-center rounded-lg border-2 border-neutral-300 border-dashed bg-neutral-50/50 px-2 py-1.5 transition-colors hover:bg-neutral-50">
             <label
@@ -152,7 +154,7 @@ export default function RegistrationForm({
           </div>
           <label>
             <span className="block font-semibold text-neutral-600 text-xs">
-              O pegar texto como respaldo
+              O pegar texto como respaldo obligatorio
             </span>
             <textarea
               aria-label="Texto del documento de respaldo"
@@ -239,10 +241,20 @@ export default function RegistrationForm({
       <div className="flex flex-wrap items-center justify-between gap-3 border-neutral-100 border-t pt-3">
         <span className="text-11px text-neutral-500">
           {isManualClosureNotice
-            ? "Solo se registrará la confirmación; el sistema no enviará el correo."
-            : "El registro se incorporará a la bitácora del expediente."}
+            ? "Se registrará la confirmación con su respaldo; el sistema no enviará el correo."
+            : "Adjunta un archivo o pega el texto de la actuación; es requisito para acreditar el hito en la bitácora."}
         </span>
         <div className="flex justify-end gap-2">
+          {onDiscard && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onDiscard}
+              disabled={isSaving}
+            >
+              Descartar borrador
+            </Button>
+          )}
           <Button
             variant="ghost"
             size="sm"

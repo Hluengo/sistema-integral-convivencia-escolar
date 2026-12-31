@@ -2,11 +2,8 @@
 
 import { Router, type Request } from "express";
 import multer from "multer";
-import {
-  createClient,
-  type SupabaseClient,
-  type User,
-} from "@supabase/supabase-js";
+import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { getSupabaseAdminClient as getAdminClient } from "../../lib/supabaseAdmin.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { isValidUuid } from "../../middleware/auth.js";
 import { requireRole } from "../../middleware/requireRole.js";
@@ -163,20 +160,6 @@ interface AuditRow {
   previous_values: Record<string, unknown> | null;
   new_values: Record<string, unknown> | null;
   occurred_at: string;
-}
-
-function getAdminClient(): SupabaseClient {
-  const url = process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL;
-  const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new Error("Supabase administrativo no configurado.");
-  return createClient(url, key, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-      detectSessionInUrl: false,
-    },
-  });
 }
 
 function getRequest(req: Request): AuthenticatedRequest {

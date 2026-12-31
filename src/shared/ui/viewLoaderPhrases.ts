@@ -1,6 +1,6 @@
 /** @license SPDX-License-Identifier: Apache-2.0 */
 
-import type { SidebarView } from "../../widgets/sidebar/Sidebar";
+import type { SidebarView } from "../lib/navigation";
 
 export type ViewLoaderView = SidebarView | "boot";
 

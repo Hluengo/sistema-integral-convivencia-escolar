@@ -9,6 +9,10 @@ import {
   requireMembership,
   CONVIVENCIA_MEMBERSHIP,
 } from "../../middleware/requireMembership.js";
+import {
+  getSupabaseAdminClient,
+  hasSupabaseAdminConfig,
+} from "../../lib/supabaseAdmin.js";
 
 type AuthRequest = AuthenticatedRequest;
 
@@ -43,14 +47,7 @@ router.get(
         return;
       }
 
-      const { createClient } = await import("@supabase/supabase-js");
-      const supabaseUrl =
-        process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL ?? "";
-      const serviceRoleKey =
-        process.env.SUPABASE_SERVICE_ROLE_KEY ??
-        process.env.SUPABASE_SERVICE_KEY ??
-        "";
-      if (!supabaseUrl || !serviceRoleKey) {
+      if (!hasSupabaseAdminConfig()) {
         res
           .status(503)
           .json({ error: "Servicio de estadísticas no configurado." });
@@ -60,9 +57,7 @@ router.get(
       // La autorización ya fue resuelta por requireAuth + membership + tenant + role.
       // Las RPC de estadísticas están deliberadamente restringidas a service_role
       // y reciben el colegio para no mezclar métricas entre establecimientos.
-      const supabase = createClient(supabaseUrl, serviceRoleKey, {
-        auth: { persistSession: false, autoRefreshToken: false },
-      });
+      const supabase = getSupabaseAdminClient();
 
       const params: Record<string, string> = { p_tenant_id: tenantId };
       if (since) params.since = since;

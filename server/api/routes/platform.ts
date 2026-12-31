@@ -3,7 +3,8 @@
 import { Router, type Request } from "express";
 import multer from "multer";
 import { randomUUID } from "node:crypto";
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { getSupabaseAdminClient as getAdminClient } from "../../lib/supabaseAdmin.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { requireSuperAdmin } from "../../middleware/requireSuperAdmin.js";
 import { rateLimit } from "../../middleware/rateLimit.js";
@@ -46,20 +47,6 @@ interface TenantSummary {
 
 function getRequest(req: Request): AuthenticatedRequest {
   return req as AuthenticatedRequest;
-}
-
-function getAdminClient(): SupabaseClient {
-  const url = process.env.VITE_SUPABASE_URL ?? process.env.SUPABASE_URL;
-  const key =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new Error("Supabase administrativo no configurado.");
-  return createClient(url, key, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-      detectSessionInUrl: false,
-    },
-  });
 }
 
 function slugify(name: string): string {

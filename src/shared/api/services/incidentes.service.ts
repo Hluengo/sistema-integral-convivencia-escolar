@@ -92,13 +92,18 @@ export async function createIncidenteWithCausas(
       plazoInvestigacionDias: draft.plazoInvestigacionDias,
       fechaLimiteInvestigacion: draft.fechaLimiteInvestigacion,
     },
-    p_initial_checklist: draft.checklistDebidoProceso.map((item) => ({
-      id: item.id,
-      label: item.label,
-      descripcion: item.descripcion,
-      completado: false,
-      requeridoPor: item.requeridoPor,
-    })),
+    // La RPC atómica exige exactamente los 38 IDs históricos del contrato:
+    // chk_seg_5 es un hito operativo extra de la app y se reconcilia después,
+    // por lo que no debe viajar en el alta inicial.
+    p_initial_checklist: draft.checklistDebidoProceso
+      .filter((item) => item.id !== "chk_seg_5")
+      .map((item) => ({
+        id: item.id,
+        label: item.label,
+        descripcion: item.descripcion,
+        completado: false,
+        requeridoPor: item.requeridoPor,
+      })),
   });
   if (error) {
     if (error.code === "PGRST202" || error.code === "42883")

@@ -1,11 +1,11 @@
 /** @license SPDX-License-Identifier: Apache-2.0 */
 
-import { getPhaseProgress } from "../../shared/lib/data";
 import type {
   Causa,
   ChecklistItem,
   FaseProcedimental,
 } from "../../shared/lib/types";
+import { getPhaseProgress } from "../../shared/lib/data";
 import {
   getApplicableChecklistItems,
   getNextInvestigationChecklistItem,
@@ -20,36 +20,17 @@ const CAUSA_PHASES: FaseProcedimental[] = [
   "Seguimiento",
 ];
 
-function isAppealComplete(causa: Causa): boolean {
-  const appealProgress = getPhaseProgress(causa, "Apelación");
-  if (
-    appealProgress.total > 0 &&
-    appealProgress.completed === appealProgress.total
-  ) {
-    return true;
-  }
-
-  // Sin recurso presentado: el vencimiento y la notificación dejan lista
-  // la causa para iniciar medidas y seguimiento.
-  return (
-    causa.checklistDebidoProceso.some(
-      (item) => item.id === "chk_imp_6" && item.completado,
-    ) &&
-    causa.checklistDebidoProceso.some(
-      (item) => item.id === "chk_imp_7" && item.completado,
-    )
-  );
-}
-
 function isPhaseCompleteForAdvance(
   causa: Causa,
   phase: FaseProcedimental,
 ): boolean {
-  if (phase === "Apelación") return isAppealComplete(causa);
   if (phase === "Seguimiento") return false;
-
-  const items = getApplicableChecklistItems(causa, phase);
-  return items.length > 0 && items.every((item) => item.completado);
+  // El avance usa el mismo progreso visible por fase: incluye los hitos
+  // reforzados v2 de Investigación, excluye el subflujo alterno de Mediación y
+  // respeta las vías mutuamente excluyentes de Apelación (recurso o plazo
+  // vencido).
+  const progress = getPhaseProgress(causa, phase);
+  return progress.total > 0 && progress.completed === progress.total;
 }
 
 interface PhaseProgress {
@@ -113,16 +94,17 @@ export function getCausaOperationalPhase(causa: Causa): FaseProcedimental {
     return progress.completed > 0 ? index : latest;
   }, -1);
   let phaseIndex = Math.max(persistedIndex, latestActivityIndex);
-  // ponytail: informe de cierre subido (chk_res_2 con evidencia) ya es Resolución aunque el estado aún diga Recepción
-  const closeItem = causa.checklistDebidoProceso.find(
-    (item) => item.id === "chk_res_2",
+  // ponytail: informe concluyente emitido (chk_res_6 con evidencia) ya es
+  // Resolución aunque el estado aún diga Recepción
+  const conclusiveReportItem = causa.checklistDebidoProceso.find(
+    (item) => item.id === "chk_res_6",
   );
   const hasClosureEvidence = Boolean(
-    closeItem &&
-    (closeItem.completado ||
-      closeItem.fechaCompletado ||
-      closeItem.documentoNombre ||
-      closeItem.documentoUrl),
+    conclusiveReportItem &&
+    (conclusiveReportItem.completado ||
+      conclusiveReportItem.fechaCompletado ||
+      conclusiveReportItem.documentoNombre ||
+      conclusiveReportItem.documentoUrl),
   );
   if (hasClosureEvidence && phaseIndex < CAUSA_PHASES.indexOf("Resolución")) {
     phaseIndex = CAUSA_PHASES.indexOf("Resolución");

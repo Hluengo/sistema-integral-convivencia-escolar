@@ -1,6 +1,6 @@
 /** @license SPDX-License-Identifier: Apache-2.0 */
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { AlertTriangle, Users } from "lucide-react";
 import type { TipoInfraccion } from "../../../shared/lib/types";
@@ -85,6 +85,10 @@ export default function NewIncidenteModal({
       incidentDraftSchema,
     ),
   );
+  const [requestId, setRequestId] = useState(draft.requestId);
+  const initialCourseIdRef = useRef(initialCourseId);
+  const suppressDraftWriteRef = useRef(false);
+  const [draftResetVersion, setDraftResetVersion] = useState(0);
   const [selectedCourseId, setSelectedCourseId] = useState(
     draft.courseId || initialCourseId,
   );
@@ -108,6 +112,10 @@ export default function NewIncidenteModal({
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
+    if (suppressDraftWriteRef.current) {
+      suppressDraftWriteRef.current = false;
+      return;
+    }
     writeSessionDraft(draftKey, {
       courseId: selectedCourseId,
       studentIds,
@@ -118,12 +126,13 @@ export default function NewIncidenteModal({
       conductaRiceId,
       tipoInfraccion,
       aulaSegura,
-      requestId: draft.requestId,
+      requestId,
     });
   }, [
     aulaSegura,
     draftKey,
-    draft.requestId,
+    draftResetVersion,
+    requestId,
     selectedCourseId,
     conductaRiceId,
     descripcion,
@@ -133,6 +142,23 @@ export default function NewIncidenteModal({
     studentIds,
     tipoInfraccion,
   ]);
+
+  const discardDraft = () => {
+    suppressDraftWriteRef.current = true;
+    clearSessionDraft(draftKey);
+    setSelectedCourseId(initialCourseIdRef.current);
+    setStudentIds([]);
+    setFechaHora(toDateTimeLocalValue(new Date().toISOString()));
+    setLugar("");
+    setDescripcion("");
+    setResponsable(INCIDENT_DEFAULTS.responsable);
+    setConductaRiceId("");
+    setTipoInfraccion(INCIDENT_DEFAULTS.tipoInfraccion);
+    setAulaSegura(INCIDENT_DEFAULTS.aulaSegura);
+    setError(null);
+    setRequestId(crypto.randomUUID());
+    setDraftResetVersion((version) => version + 1);
+  };
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -169,7 +195,7 @@ export default function NewIncidenteModal({
       }
       const conducta = getConductaReglamentada(conductaRiceId);
       await onSubmit({
-        requestId: draft.requestId,
+        requestId,
         courseId: selectedCourseId,
         fechaHora: toIsoDateTime(fechaHora),
         lugar,
@@ -195,7 +221,7 @@ export default function NewIncidenteModal({
           conductaRiceId,
           tipoInfraccion,
           aulaSegura,
-          requestId: draft.requestId,
+          requestId,
         }),
       );
     } catch (submitError) {
@@ -387,6 +413,14 @@ export default function NewIncidenteModal({
               )}
 
               <div className="flex justify-end gap-2 border-neutral-100 border-t pt-3">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={discardDraft}
+                  disabled={isSaving}
+                >
+                  Descartar borrador
+                </Button>
                 <Button
                   type="button"
                   variant="ghost"

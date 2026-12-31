@@ -32,7 +32,11 @@ import {
   buildAnnotationDecisionInsights,
   summarizeAnnotations,
 } from "./annotationReportInsights";
-import { getStats } from "../../shared/lib/data";
+import {
+  getPendingProceduralMilestones,
+  getStats,
+} from "../../shared/lib/data";
+import IntegralReportPanel from "./integral/IntegralReportPanel";
 import {
   buildReportFileName,
   buildReportSheet,
@@ -96,9 +100,9 @@ function buildSeverityLegend(points: TrendChartPoint[]): ChartSeriesItem[] {
 
 export default function ReportsCenter({ causas }: { causas: Causa[] }) {
   const [filters, setFilters] = useState<ReportFilters>(EMPTY_FILTERS);
-  const [reportScope, setReportScope] = useState<"expedientes" | "anotaciones">(
-    "expedientes",
-  );
+  const [reportScope, setReportScope] = useState<
+    "expedientes" | "anotaciones" | "integral"
+  >("expedientes");
   const queryClient = useQueryClient();
   const tenantId = useAuthStore((state) => state.tenantId);
   const history = useQuery({
@@ -181,9 +185,7 @@ export default function ReportsCenter({ causas }: { causas: Causa[] }) {
     };
   }, [usage.data]);
   const dueProcessPending = filtered.reduce(
-    (total, causa) =>
-      total +
-      causa.checklistDebidoProceso.filter((item) => !item.completado).length,
+    (total, causa) => total + getPendingProceduralMilestones(causa),
     0,
   );
   const courses = useMemo(
@@ -260,12 +262,15 @@ export default function ReportsCenter({ causas }: { causas: Causa[] }) {
         {[
           ["expedientes", "Expedientes"],
           ["anotaciones", "Anotaciones"],
+          ["integral", "Informe integral"],
         ].map(([value, label]) => (
           <button
             key={value}
             type="button"
             onClick={() =>
-              setReportScope(value as "expedientes" | "anotaciones")
+              setReportScope(
+                value as "expedientes" | "anotaciones" | "integral",
+              )
             }
             aria-pressed={reportScope === value}
             className={`rounded-lg px-4 py-2 font-semibold text-sm transition ${
@@ -278,6 +283,32 @@ export default function ReportsCenter({ causas }: { causas: Causa[] }) {
           </button>
         ))}
       </div>
+
+      {reportScope === "integral" ? (
+        <section
+          className="card p-5 sm:p-6"
+          aria-labelledby="reports-integral-title"
+        >
+          <div className="mb-5">
+            <p className="font-semibold text-secondary-700 text-xs uppercase tracking-[0.14em]">
+              Informe Integral de Convivencia Escolar
+            </p>
+            <h3
+              id="reports-integral-title"
+              className="mt-1 font-bold text-neutral-900"
+            >
+              Documento institucional del período
+            </h3>
+            <p className="mt-1 max-w-3xl text-neutral-500 text-sm">
+              Consolida anotaciones, expedientes y avances del debido proceso
+              con filtros por estudiante, curso y rango de fechas. Se exporta en
+              Word (.docx), PDF (vía impresión del navegador) y HTML, e incluye
+              observaciones de cierre y firmas.
+            </p>
+          </div>
+          <IntegralReportPanel />
+        </section>
+      ) : null}
 
       {reportScope === "expedientes" ? (
         <>

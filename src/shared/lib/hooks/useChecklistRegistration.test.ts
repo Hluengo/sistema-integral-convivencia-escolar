@@ -20,7 +20,22 @@ const communicationItem = (): ChecklistItem => ({
   requeridoPor: "Circular 482",
 });
 
-function buildCausa(id: string, bitacora: BitacoraEntry[]): Causa {
+const registrationItem = (
+  overrides: Partial<ChecklistItem> = {},
+): ChecklistItem => ({
+  id: "chk_inv_1",
+  label: "Inicio de Indagación",
+  descripcion: "Inicio formal de la indagación.",
+  completado: false,
+  requeridoPor: "Circular 482",
+  ...overrides,
+});
+
+function buildCausa(
+  id: string,
+  bitacora: BitacoraEntry[],
+  checklistDebidoProceso: ChecklistItem[] = [],
+): Causa {
   return {
     id,
     estudianteNombre: "Estudiante de prueba",
@@ -35,7 +50,7 @@ function buildCausa(id: string, bitacora: BitacoraEntry[]): Causa {
     fechaUltimaActualizacion: "2026-05-01",
     observaciones: "",
     bitacora,
-    checklistDebidoProceso: [],
+    checklistDebidoProceso,
   };
 }
 
@@ -65,5 +80,122 @@ describe("useChecklistRegistration", () => {
 
     assert.match(result.current.regObservations, /DC-2026-002/);
     assert.doesNotMatch(result.current.regObservations, /DC-2026-001/);
+  });
+
+  it("exige documento o texto de respaldo para acreditar un hito", async () => {
+    const item = registrationItem();
+    const currentCausa = buildCausa("DC-2026-010", [], [item]);
+    let updatedCausa: Causa | null = null;
+
+    const { result } = renderHook(() =>
+      useChecklistRegistration({
+        causa: currentCausa,
+        onUpdateCausa: (updated) => {
+          updatedCausa = updated;
+        },
+        currentRole: "convivencia_escolar",
+        privacyMode: false,
+      }),
+    );
+
+    act(() => result.current.handleStartRegister(item));
+    await act(async () => {
+      await result.current.handleSaveRegistration(item.id);
+    });
+
+    assert.match(
+      result.current.registrationError ?? "",
+      /documento de respaldo|pegar su texto/i,
+    );
+    assert.equal(updatedCausa, null);
+  });
+
+  it("permite rectificar un hito ya documentado sin subir nuevo respaldo", async () => {
+    const item = registrationItem({
+      completado: true,
+      fechaCompletado: "2026-05-02",
+      registradoPor: "Responsable original",
+      documentoNombre: "acta.pdf",
+      documentoUrl: "tenant/causa/acta.pdf",
+    });
+    const currentCausa = buildCausa("DC-2026-011", [], [item]);
+    let updatedCausa: Causa | null = null;
+
+    const { result } = renderHook(() =>
+      useChecklistRegistration({
+        causa: currentCausa,
+        onUpdateCausa: (updated) => {
+          updatedCausa = updated;
+        },
+        currentRole: "convivencia_escolar",
+        privacyMode: false,
+      }),
+    );
+
+    act(() => result.current.handleStartRegister(item));
+    await act(async () => {
+      await result.current.handleSaveRegistration(item.id);
+    });
+
+    assert.ok(updatedCausa);
+    assert.match(
+      (updatedCausa as Causa).bitacora[0]?.titulo ?? "",
+      /^Rectificación de Hito: Inicio de Indagación$/,
+    );
+    const savedItem = (updatedCausa as Causa).checklistDebidoProceso[0];
+    assert.equal(savedItem?.completado, true);
+    assert.equal(savedItem?.documentoUrl, "tenant/causa/acta.pdf");
+  });
+
+  it("registra el seguimiento finalizado y el cierre como un solo hito", async () => {
+    const finalItem: ChecklistItem = {
+      id: "chk_seg_3",
+      label: "Seguimiento Finalizado y Cierre",
+      descripcion: "",
+      completado: true,
+      fechaCompletado: "2026-05-02",
+      registradoPor: "Responsable original",
+      documentoNombre: "acta.pdf",
+      documentoUrl: "tenant/causa/acta.pdf",
+      requeridoPor: "Reglamento Interno",
+    };
+    const closureItem: ChecklistItem = {
+      id: "chk_seg_4",
+      label: "Cierre",
+      descripcion: "",
+      completado: false,
+      requeridoPor: "Reglamento Interno",
+    };
+    const currentCausa = buildCausa(
+      "DC-2026-015",
+      [],
+      [finalItem, closureItem],
+    );
+    let updatedCausa: Causa | null = null;
+
+    const { result } = renderHook(() =>
+      useChecklistRegistration({
+        causa: currentCausa,
+        onUpdateCausa: (updated) => {
+          updatedCausa = updated;
+        },
+        currentRole: "convivencia_escolar",
+        privacyMode: false,
+      }),
+    );
+
+    act(() => result.current.handleStartRegister(finalItem));
+    act(() => result.current.setRegActionDate("2026-05-02"));
+    await act(async () => {
+      await result.current.handleSaveRegistration(finalItem.id);
+    });
+
+    assert.ok(updatedCausa);
+    const closure = (updatedCausa as Causa).checklistDebidoProceso.find(
+      (item) => item.id === "chk_seg_4",
+    );
+    assert.equal(closure?.completado, true);
+    assert.equal(closure?.fechaCompletado, "2026-05-02");
+    assert.equal(closure?.documentoUrl, "tenant/causa/acta.pdf");
   });
 });

@@ -103,6 +103,7 @@ export default function AdminView() {
   const [teacherResult, setTeacherResult] = useState<string | null>(null);
   const [importLevel, setImportLevel] = useState<"BASICA" | "MEDIA">("BASICA");
   const [importResult, setImportResult] = useState<string | null>(null);
+  const [importFormVersion, setImportFormVersion] = useState(0);
   const queryClient = useQueryClient();
   const tenantId = useAuthStore((state) => state.tenantId);
   const inviteDraftKey = useSessionDraftKey("admin-invite");
@@ -366,7 +367,7 @@ export default function AdminView() {
               </div>
             </div>
             <form
-              className="mt-5 grid gap-3 sm:grid-cols-[1fr_220px_auto]"
+              className="mt-5 grid gap-3 sm:grid-cols-[1fr_220px_auto_auto]"
               onSubmit={(event) => {
                 event.preventDefault();
                 inviteMutation.mutate();
@@ -411,6 +412,20 @@ export default function AdminView() {
                   </option>
                 ))}
               </Select>
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={isBusy}
+                onClick={() => {
+                  clearSessionDraft(inviteDraftKey);
+                  setEmail("");
+                  setRole("convivencia");
+                  setOperationError(null);
+                }}
+                className="rounded-xl px-4 py-2.5 text-sm"
+              >
+                Descartar borrador
+              </Button>
               <Button
                 type="submit"
                 disabled={isBusy}
@@ -605,7 +620,7 @@ export default function AdminView() {
               </div>
             </div>
             <form
-              className="mt-5 grid gap-3 sm:grid-cols-[180px_1fr_auto]"
+              className="mt-5 grid gap-3 sm:grid-cols-[180px_1fr_auto_auto]"
               onSubmit={(event) => {
                 event.preventDefault();
                 importMutation.mutate();
@@ -626,6 +641,7 @@ export default function AdminView() {
                 <option value="MEDIA">Media</option>
               </Select>
               <Input
+                key={importFormVersion}
                 aria-label="Archivo Excel"
                 type="file"
                 accept=".xlsx"
@@ -634,6 +650,21 @@ export default function AdminView() {
                 }
                 className="text-sm text-neutral-700 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-brand-700 file:text-xs hover:file:bg-brand-100"
               />
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={isBusy}
+                onClick={() => {
+                  clearSessionDraft(importDraftKey);
+                  setImportLevel("BASICA");
+                  setImportFile(null);
+                  setImportResult(null);
+                  setImportFormVersion((version) => version + 1);
+                }}
+                className="rounded-xl px-4 py-2.5 text-sm sm:self-end"
+              >
+                Descartar borrador
+              </Button>
               <Button
                 type="submit"
                 disabled={isBusy || !importFile}

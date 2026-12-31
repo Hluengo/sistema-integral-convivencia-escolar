@@ -5,13 +5,14 @@ import { describe, it } from "node:test";
 import { getBaseChecklist } from "../data";
 import { EstadoCausa, type Causa } from "../types";
 import {
+  getApplicableChecklistItems,
   getApplicableInvestigationItemIds,
   getInvestigationChecklistModel,
   isMediationActive,
 } from "./investigationChecklist";
 
-const completedChecklist = (completedIds: string[]) =>
-  getBaseChecklist().map((item) =>
+const completedChecklist = (completedIds: string[], version: 1 | 2 = 1) =>
+  getBaseChecklist(version).map((item) =>
     completedIds.includes(item.id)
       ? {
           ...item,
@@ -41,20 +42,44 @@ const causa = (overrides: Partial<Causa> = {}): Causa => ({
 });
 
 describe("investigationChecklist domain", () => {
-  it("calcula investigación sin mediación como 2/2 cuando ambos hitos base están completos", () => {
+  it("cuenta los 3 hitos visibles del flujo ordinario v1 en el orden de la ruta", () => {
     const model = getInvestigationChecklistModel(
       causa({
-        checklistDebidoProceso: completedChecklist(["chk_inv_1", "chk_inv_2"]),
+        checklistDebidoProceso: completedChecklist([
+          "chk_inv_1",
+          "chk_inv_2",
+          "chk_res_4",
+        ]),
       }),
     );
 
     assert.equal(model.mediationActive, false);
-    assert.equal(model.progress.total, 2);
+    assert.equal(model.progress.total, 3);
+    // chk_inv_1 es un hito histórico oculto y no suma al avance visible.
     assert.equal(model.progress.completed, 2);
     assert.deepEqual(
       model.applicableItems.map((item) => item.id),
-      ["chk_inv_1", "chk_res_4", "chk_inv_2"],
+      ["chk_res_4", "chk_inv_2", "chk_res_2"],
     );
+    assert.equal(model.nextItem?.id, "chk_res_2");
+  });
+
+  it("muestra solo los 4 hitos visibles v2 de Investigación y omite los reforzados", () => {
+    const checklist = completedChecklist(
+      ["chk_inv_1", "chk_inv_7", "chk_inv_8", "chk_res_4"],
+      2,
+    );
+    const model = getInvestigationChecklistModel(
+      causa({ proceduralModelVersion: 2, checklistDebidoProceso: checklist }),
+    );
+
+    assert.equal(model.progress.total, 4);
+    assert.equal(model.progress.completed, 1);
+    assert.deepEqual(
+      model.applicableItems.map((item) => item.id),
+      ["chk_res_4", "chk_inv_2", "chk_res_2", "chk_inv_9"],
+    );
+    assert.equal(model.nextItem?.id, "chk_inv_2");
   });
 
   it("activa mediación cuando chk_inv_3 tiene evidencia persistida", () => {
@@ -63,9 +88,9 @@ describe("investigationChecklist domain", () => {
     );
 
     assert.equal(model.mediationActive, true);
-    assert.equal(model.progress.total, 2);
+    assert.equal(model.progress.total, 3);
     assert.equal(model.progress.completed, 0);
-    assert.equal(model.nextItem?.id, "chk_inv_1");
+    assert.equal(model.nextItem?.id, "chk_res_4");
     assert.equal(
       isMediationActive(
         causa({ checklistDebidoProceso: completedChecklist(["chk_inv_3"]) }),
@@ -78,16 +103,16 @@ describe("investigationChecklist domain", () => {
     const model = getInvestigationChecklistModel(
       causa({
         checklistDebidoProceso: completedChecklist([
-          "chk_inv_1",
           "chk_inv_2",
           "chk_inv_3",
+          "chk_res_4",
         ]),
       }),
     );
 
     assert.equal(model.mediationActive, true);
-    assert.deepEqual(model.progress, { total: 2, completed: 2 });
-    assert.equal(model.nextItem, null);
+    assert.deepEqual(model.progress, { total: 3, completed: 2 });
+    assert.equal(model.nextItem?.id, "chk_res_2");
   });
 
   it("trata chk_inv_5 como salida con acuerdo y deja chk_inv_6 fuera de lo aplicable", () => {
@@ -128,6 +153,26 @@ describe("investigationChecklist domain", () => {
 
     assert.equal(isMediationActive(legacy), true);
     assert.equal(getInvestigationChecklistModel(legacy).mediationActive, true);
+  });
+
+  it("marca Recepción y Resuelta al vencer el plazo sin recurso y deja pendiente el envío", () => {
+    const checklist = completedChecklist(["chk_imp_6", "chk_imp_7"], 2);
+    const items = getApplicableChecklistItems(
+      causa({
+        proceduralModelVersion: 2,
+        checklistDebidoProceso: checklist,
+      }),
+      "Apelación",
+    );
+
+    assert.deepEqual(
+      items.map((item) => item.id),
+      ["chk_imp_2", "chk_imp_4", "chk_imp_5"],
+    );
+    assert.deepEqual(
+      items.map((item) => item.completado),
+      [true, true, false],
+    );
   });
 
   it("reconoce bitácora histórica de mediación como evidencia persistida", () => {

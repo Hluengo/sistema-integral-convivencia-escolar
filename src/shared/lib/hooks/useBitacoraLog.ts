@@ -7,6 +7,7 @@ import {
   resolveDocumentOwnerId,
   uploadDocument,
 } from "../../api/services/storage.service";
+import { reconcileChecklistFromBitacora } from "../domain/checklistReconciliation";
 
 interface UseBitacoraLogArgs {
   causa: Causa;
@@ -117,12 +118,20 @@ export function useBitacoraLog({ causa, onUpdateCausa }: UseBitacoraLogArgs) {
           throw new Error("Ingrese el título y la descripción de la entrada.");
         newEntry.compartidoGrupal = scope === "incidente";
 
+        const nextBitacora = [
+          newEntry,
+          ...causa.bitacora.filter((entry) => entry.id !== newEntry.id),
+        ];
         onUpdateCausa({
           ...causa,
-          bitacora: [
-            newEntry,
-            ...causa.bitacora.filter((entry) => entry.id !== newEntry.id),
-          ],
+          bitacora: nextBitacora,
+          // Reconciliación inmediata para que un "Registro de Hito"/plazo
+          // vencido creado como entrada manual se refleje sin recargar.
+          checklistDebidoProceso: reconcileChecklistFromBitacora(
+            causa.checklistDebidoProceso,
+            nextBitacora,
+            causa.proceduralModelVersion ?? 1,
+          ),
           fechaUltimaActualizacion: nowDateOnly(),
         });
         return JSON.stringify(newEntry);

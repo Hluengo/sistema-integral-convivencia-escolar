@@ -88,6 +88,7 @@ export default function PlatformView() {
   const [importFile, setImportFile] = useState<File | null>(null);
   const [importLevel, setImportLevel] = useState<"BASICA" | "MEDIA">("BASICA");
   const [importResult, setImportResult] = useState<string | null>(null);
+  const [importFormVersion, setImportFormVersion] = useState(0);
   const queryClient = useQueryClient();
   const createDraftKey = useSessionDraftKey("platform-create-tenant");
   const importDraftKey = useSessionDraftKey("platform-import");
@@ -400,13 +401,30 @@ export default function PlatformView() {
                 }}
                 placeholder="colegio-san-jose (opcional)"
               />
-              <Button
-                type="submit"
-                disabled={isBusy}
-                className="rounded-xl px-4 py-2.5 text-sm sm:self-end"
-              >
-                Crear colegio
-              </Button>
+              <div className="flex gap-2 sm:self-end">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={isBusy}
+                  onClick={() => {
+                    clearSessionDraft(createDraftKey);
+                    setName("");
+                    setAdminEmail("");
+                    setSlug("");
+                    setOperationError(null);
+                  }}
+                  className="rounded-xl px-4 py-2.5 text-sm"
+                >
+                  Descartar borrador
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isBusy}
+                  className="rounded-xl px-4 py-2.5 text-sm"
+                >
+                  Crear colegio
+                </Button>
+              </div>
             </form>
           </section>
 
@@ -517,7 +535,7 @@ export default function PlatformView() {
               </div>
             </div>
             <form
-              className="mt-5 grid gap-3 sm:grid-cols-[1fr_180px_auto]"
+              className="mt-5 grid gap-3 sm:grid-cols-[1fr_180px_auto_auto]"
               onSubmit={(event) => {
                 event.preventDefault();
                 importMutation.mutate();
@@ -543,6 +561,7 @@ export default function PlatformView() {
                 <option value="MEDIA">Media</option>
               </Select>
               <Input
+                key={importFormVersion}
                 aria-label="Archivo Excel"
                 type="file"
                 accept=".xlsx"
@@ -551,13 +570,30 @@ export default function PlatformView() {
                 }
                 className="text-sm text-neutral-700 file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-2 file:text-brand-700 file:text-xs hover:file:bg-brand-100"
               />
-              <Button
-                type="submit"
-                disabled={isBusy || !importFile || !selectedTenantId}
-                className="rounded-xl px-4 py-2.5 text-sm sm:col-span-3 sm:self-end"
-              >
-                <Upload className="size-4" aria-hidden="true" /> Subir base
-              </Button>
+              <div className="flex flex-wrap gap-2 sm:col-span-3 sm:justify-end">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={isBusy}
+                  onClick={() => {
+                    clearSessionDraft(importDraftKey);
+                    setImportLevel("BASICA");
+                    setImportFile(null);
+                    setImportResult(null);
+                    setImportFormVersion((version) => version + 1);
+                  }}
+                  className="rounded-xl px-4 py-2.5 text-sm"
+                >
+                  Descartar borrador
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isBusy || !importFile || !selectedTenantId}
+                  className="rounded-xl px-4 py-2.5 text-sm"
+                >
+                  <Upload className="size-4" aria-hidden="true" /> Subir base
+                </Button>
+              </div>
             </form>
             {importResult ? (
               <p
