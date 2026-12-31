@@ -8,7 +8,26 @@ import { afterEach, describe, it } from "node:test";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { EstadoCausa, type BitacoraEntry, type Causa } from "../types";
 import type { ChecklistItem } from "../types";
-import { useChecklistRegistration } from "./useChecklistRegistration";
+
+// En CI estas variables apuntan al Supabase real. Si el cliente se importa
+// configurado, su auto-refresh mantiene vivo el proceso de test en jsdom
+// (el intervalo no se puede "unref" y el job de cobertura queda colgado).
+const SUPABASE_ENV_KEYS = [
+  "VITE_SUPABASE_URL",
+  "VITE_SUPABASE_ANON_KEY",
+  "VITE_SUPABASE_PUBLISHABLE_KEY",
+] as const;
+const previousSupabaseEnv = new Map<string, string | undefined>();
+for (const key of SUPABASE_ENV_KEYS) {
+  previousSupabaseEnv.set(key, process.env[key]);
+  delete process.env[key];
+}
+const { useChecklistRegistration } = await import("./useChecklistRegistration");
+for (const key of SUPABASE_ENV_KEYS) {
+  const previous = previousSupabaseEnv.get(key);
+  if (previous === undefined) delete process.env[key];
+  else process.env[key] = previous;
+}
 
 afterEach(cleanup);
 
