@@ -1544,7 +1544,7 @@ test("constancia física: conserva observación y tipo al recargar y descarta el
     .toBeNull();
 });
 
-test("nuevo expediente: conserva relato y fiscalizador al recargar y descarta al valor inicial", async ({
+test("nuevo expediente: conserva relato y responsable al recargar y descarta al valor inicial", async ({
   page,
 }) => {
   await mount(
@@ -1562,9 +1562,9 @@ test("nuevo expediente: conserva relato y fiscalizador al recargar y descarta al
   );
   const key = "draft:v2:user-a:tenant-a:new-causa:new";
   const relato = page.getByLabel("Relato de los hechos");
-  const fiscalizador = page.getByLabel("Fiscalizador a cargo");
+  const responsable = page.getByLabel("Responsable de la investigación");
   await relato.fill("Relato pendiente de expediente.");
-  await fiscalizador.fill("Inspectoría");
+  await responsable.fill("Inspectoría");
   await expect
     .poll(() =>
       page.evaluate((draftKey) => sessionStorage.getItem(draftKey), key),
@@ -1574,12 +1574,14 @@ test("nuevo expediente: conserva relato y fiscalizador al recargar y descarta al
   await expect(page.getByLabel("Relato de los hechos")).toHaveValue(
     "Relato pendiente de expediente.",
   );
-  await expect(page.getByLabel("Fiscalizador a cargo")).toHaveValue(
-    "Inspectoría",
-  );
+  await expect(
+    page.getByLabel("Responsable de la investigación"),
+  ).toHaveValue("Inspectoría");
   await page.getByRole("button", { name: "Descartar borrador" }).click();
   await expect(page.getByLabel("Relato de los hechos")).toHaveValue("");
-  await expect(page.getByLabel("Fiscalizador a cargo")).toHaveValue("");
+  await expect(
+    page.getByLabel("Responsable de la investigación"),
+  ).toHaveValue("");
   await expect
     .poll(() => page.evaluate((draftKey) => sessionStorage.getItem(draftKey), key))
     .toBeNull();

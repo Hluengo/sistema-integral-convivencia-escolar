@@ -79,7 +79,10 @@ export const newCausaFormSchema = z.object({
     .string()
     .trim()
     .min(10, "Describa los hechos con al menos 10 caracteres."),
-  newResponsable: z.string().trim().min(3, "Ingrese el fiscalizador a cargo."),
+  newResponsable: z
+    .string()
+    .trim()
+    .min(3, "Ingrese el responsable de la investigación."),
 });
 
 export type NewCausaFormValues = z.infer<typeof newCausaFormSchema>;
