@@ -1,6 +1,7 @@
 /** @license SPDX-License-Identifier: Apache-2.0 */
 
 import { Router } from "express";
+import { isRequestValidationError } from "../../lib/validators.js";
 import { getSupabaseAdminClient as getAdminClient } from "../../lib/supabaseAdmin.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { requireTenant } from "../../middleware/requireTenant.js";
@@ -164,6 +165,10 @@ router.post(
 
       res.json({ success: true, result: sendResult });
     } catch (error) {
+      if (isRequestValidationError(error)) {
+        res.status(400).json({ error: error.message });
+        return;
+      }
       console.error("Error en envío de documento:", error);
       res
         .status(500)

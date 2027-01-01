@@ -87,6 +87,26 @@ async function send(html: unknown) {
 }
 
 describe("documento HTML entregado al proveedor simulado", () => {
+  it("rechaza identificadores ausentes o vacíos con 400 sin enviar correo", async () => {
+    for (const identifiers of [{}, { causaId: "  " }, { id: "" }]) {
+      const previousDeliveries = deliveries.length;
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...identifiers,
+          to: "prueba@example.com",
+          subject: "Prueba sin envío real",
+          html: "<p>Documento de prueba</p>",
+        }),
+      });
+      assert.equal(response.status, 400);
+      assert.deepEqual(await response.json(), {
+        error: "Campo requerido faltante: id",
+      });
+      assert.equal(deliveries.length, previousDeliveries);
+    }
+  });
   it("conserva íntegro un documento de 22.026 caracteres", async () => {
     const html = `<p>${"x".repeat(21_999)}</p><footer>fin</footer>`;
     assert.equal(html.length, 22_026);
