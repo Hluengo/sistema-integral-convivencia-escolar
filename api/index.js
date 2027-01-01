@@ -4039,8 +4039,8 @@ router5.get(
 var usage_default = router5;
 
 // server/api/routes/notificaciones.ts
-init_supabaseAdmin();
 import { Router as Router6 } from "express";
+init_supabaseAdmin();
 
 // server/api/services/composio.ts
 import { Composio } from "@composio/core";
@@ -4188,6 +4188,10 @@ router6.post(
       }
       res.json({ success: true, result: sendResult });
     } catch (error) {
+      if (isRequestValidationError(error)) {
+        res.status(400).json({ error: error.message });
+        return;
+      }
       console.error("Error en env\xEDo de documento:", error);
       res.status(500).json({ error: "Error interno al procesar el documento." });
     }
