@@ -31,7 +31,7 @@ export default function TimelineTabs({
     : "Sin hitos";
 
   const badge = (
-    text: string,
+    text: React.ReactNode,
     tone: "brand" | "grave" | "neutral" | "info" = "brand",
   ) => (
     <span
@@ -60,7 +60,14 @@ export default function TimelineTabs({
       id: "ruta",
       label: "Ruta",
       Icon: Route,
-      indicator: badge(`${summary.currentPhase} · ${progressLabel}`),
+      indicator: badge(
+        <>
+          <span className="hidden sm:inline">
+            {summary.currentPhase} ·{" "}
+          </span>
+          {progressLabel}
+        </>,
+      ),
     },
     {
       id: "bitacora",

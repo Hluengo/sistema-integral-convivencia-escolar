@@ -85,9 +85,9 @@ export default memo(function Header({
       {privacyMode && (
         <p
           role="status"
-          className="h-6 bg-brand-800 text-center text-xs font-semibold leading-6 text-white"
+          className="min-h-6 bg-brand-800 px-2 py-1 text-center text-xs font-semibold leading-4 text-white"
         >
-          Modo privacidad activo
+          Modo privacidad activo · solo visualización; no reemplaza permisos de acceso
         </p>
       )}
     </header>

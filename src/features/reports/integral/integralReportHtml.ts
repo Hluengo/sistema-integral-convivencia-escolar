@@ -344,10 +344,9 @@ function renderClosing(model: IntegralReportModel): string {
       <h3 id="closing-title">4. Observaciones y cierre</h3>
       <div class="observations">${escapeHtml(model.observations || "Sin observaciones adicionales registradas.")}</div>
       <p class="report-id" style="margin-top: 10px">
-        El presente informe se elabora conforme a la Ley 21.809, la Circular 482 de la
-        Superintendencia de Educación y el Reglamento Interno de Convivencia Escolar del
-        establecimiento. Su contenido es reservado y se utiliza exclusivamente para la
-        gestión interna del debido proceso.
+        Este informe reúne antecedentes para la gestión interna del establecimiento. La aplicación
+        de la Ley 21.809, la Circular 852 y el Reglamento Interno debe evaluarse según la
+        materia y el procedimiento correspondiente. Su contenido es reservado.
       </p>
       <div class="signatures">
         <div class="signature">

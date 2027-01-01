@@ -11,6 +11,16 @@
 
 El frontend tiene bases sólidas: estructura FSD correcta, lazy loading con skeletons en todas las vistas, Zustand separado por dominio, React Query sin `useEffect` para fetching, cero `any`, accesibilidad respetable (skip link, focus-visible, reduced-motion, forced-colors) y modo privacidad implementado.
 
+### Alcance del modo de privacidad en pantalla
+
+El modo de privacidad es una ayuda de visualización para reducir la exposición
+casual en pantalla: sustituye identidades por formas protegidas y oculta relatos,
+participantes y vistas previas de documentos en las vistas de expedientes
+revisadas. No elimina datos del DOM del proceso de la aplicación, no controla
+capturas externas ni exportaciones y **no reemplaza autorización, aislamiento
+por establecimiento, políticas RLS ni controles de acceso**. La seguridad de
+los datos depende de esos controles independientes.
+
 Sin embargo, se detectaron **9 brechas** que afectan privacidad, rendimiento, mantenibilidad y experiencia de navegación:
 
 1. **Session Replay de Sentry activo** — ✅ cerrado 2026-08-04; Sentry ya no configura Replay y usa `@sentry/browser`.

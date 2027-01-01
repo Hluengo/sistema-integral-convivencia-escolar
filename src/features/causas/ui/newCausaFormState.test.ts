@@ -2,7 +2,7 @@
 
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { getStudentState } from "./newCausaFormState";
+import { getStudentState, isBasicSchoolCourse } from "./newCausaFormState";
 
 describe("getStudentState", () => {
   it("pide curso primero cuando no hay curso", () => {
@@ -20,5 +20,14 @@ describe("getStudentState", () => {
 
   it("permite ingreso manual cuando el curso no tiene estudiantes", () => {
     assert.equal(getStudentState("c1", false, 0), "no-students");
+  });
+});
+
+describe("clasificación del nivel escolar", () => {
+  it("mantiene séptimo y octavo básico en Enseñanza Básica aunque el nivel importado sea incorrecto", () => {
+    assert.equal(isBasicSchoolCourse("MEDIA", "7° Básico A"), true);
+    assert.equal(isBasicSchoolCourse("MEDIA", "8º Básico"), true);
+    assert.equal(isBasicSchoolCourse("MEDIA", "1° Medio A"), false);
+    assert.equal(isBasicSchoolCourse("BASICA", "6° Básico"), true);
   });
 });

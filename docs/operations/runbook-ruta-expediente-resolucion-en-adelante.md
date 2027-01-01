@@ -114,3 +114,35 @@ Cierre`.
   causa; una rectificación con documento existente se permite sin re-subir.
 - Ejecutar `npm run typecheck`, `npm run lint:code`, `npm run format:check`,
   `npm run test`, `npm run build` y `npm run check:bundle`.
+
+## Complemento: actuación, resultado y respaldo — 2027-01-01
+
+- El historial unificado permite agregar una actuación separada del checklist,
+  con tipo, fecha, responsable, participantes, resultado, observaciones y un
+  archivo opcional indexado en `expediente_documents`. El actor autenticado se
+  conserva en `recorded_by`; el nombre/cargo de responsable es información
+  declarada al registrar y no sustituye esa auditoría técnica.
+- La ausencia de archivo no impide registrar una actuación real. El historial
+  la identifica como **sin respaldo adjunto**. No debe confundirse un registro
+  textual con un documento adjunto ni la falta de adjunto con prueba de que la
+  actuación no ocurrió.
+- Los resultados distinguen, entre otros, citación sin comparecencia, descargos
+  escritos, hecho no acreditado, plazo vencido sin recurso y recurso presentado
+  y resuelto. Registrar vencimiento no crea una solicitud ni una resolución de
+  recurso.
+- La evaluación de medidas de resguardo se registra como actuación separada.
+  La actividad de recopilar evidencias no deriva ni completa esa evaluación.
+  Si se evaluó y no se adoptó una medida, el formulario pide dejar justificación
+  en observaciones.
+- La revisión automática de cierre muestra antecedentes documentados,
+  pendientes, sin respaldo y que requieren revisión. No es dictamen jurídico ni
+  prueba por sí sola que una garantía se haya cumplido.
+- Las actuaciones nuevas se guardan en las tablas de expediente con RLS por
+  tenant y sin permiso de borrado para eventos. Los antecedentes históricos no
+  reciben eventos sintéticos ni respaldos inventados; permanecen visibles según
+  sus fuentes originales, aunque estén incompletos.
+- La columna `fecha_limite_apelacion` y el cálculo de 48 horas son lógica
+  preexistente del producto. No se extienden aquí a otros procedimientos ni se
+  declaran plazo general legal. Aplicabilidad, dies a quo y cómputo requieren
+  contraste jurídico oficial por procedimiento, incluidas las reglas de Aula
+  Segura cuando proceda.

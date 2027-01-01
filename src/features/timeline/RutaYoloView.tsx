@@ -93,6 +93,7 @@ export default function RutaYoloView({
     manualLogError,
     resetManualLogError,
     discardRegistrationDraft,
+    privacyMode,
   } = useTimelineContext();
 
   const phaseItems = useMemo(
@@ -207,7 +208,7 @@ export default function RutaYoloView({
           Etapas del debido proceso
         </span>
         <span className="rounded bg-brand-50 px-2 py-1 font-semibold text-brand-700">
-          Circular 482 / Ley 20.529
+          Ley y Reglamento Interno aplicables
         </span>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1 overflow-x-auto">
           {summary.phaseProgress.map((phase, index) => {
@@ -432,7 +433,9 @@ export default function RutaYoloView({
                       <div className="sm:col-span-2">
                         <p className="text-neutral-500">Observaciones</p>
                         <p className="mt-1 whitespace-pre-wrap text-neutral-800">
-                          {selectedItem.observaciones || "Sin observaciones."}
+                          {privacyMode
+                            ? "Descripción protegida"
+                            : selectedItem.observaciones || "Sin observaciones."}
                         </p>
                       </div>
                     </div>
@@ -442,7 +445,14 @@ export default function RutaYoloView({
                         Cargando documento seguro…
                       </div>
                     )}
-                    {!isLoadingDocument && selectedItem.documentoUrl && (
+                    {privacyMode && selectedItem.documentoUrl && (
+                      <p className="rounded-lg border border-brand-200 bg-brand-50 p-3 text-sm text-brand-900">
+                        Documento protegido
+                      </p>
+                    )}
+                    {!privacyMode &&
+                      !isLoadingDocument &&
+                      selectedItem.documentoUrl && (
                       <RutaYoloDocumentPreview
                         item={selectedItem}
                         signedUrl={documentPreviewUrl ?? ""}
@@ -469,8 +479,13 @@ export default function RutaYoloView({
                         </div>
                       )}
 
-                    {evidenceEntries.length > 0 && (
+                    {evidenceEntries.length > 0 && !privacyMode && (
                       <RutaYoloEvidenceThread entries={evidenceEntries} />
+                    )}
+                    {evidenceEntries.length > 0 && privacyMode && (
+                      <p className="rounded-lg border border-brand-200 bg-brand-50 p-3 text-sm text-brand-900">
+                        Antecedentes de evidencia protegidos
+                      </p>
                     )}
 
                     {selectedItem.id === "chk_inv_2" &&

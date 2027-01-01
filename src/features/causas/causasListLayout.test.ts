@@ -92,6 +92,51 @@ describe("Listado de causas activas", () => {
     assert.match(table, /Gestionar expediente/);
   });
 
+  it("abre los expedientes cerrados desde el panel con el filtro Cerrados seleccionado", () => {
+    const dashboard = read("../dashboard/DashboardPhaseDistribution.tsx");
+    const mainContent = read("MainContent.tsx");
+    const list = read("MainContent/CausasView.tsx");
+
+    assert.match(dashboard, /onFaseSelect\("Cerrados"\)/);
+    assert.match(mainContent, /FaseProcedimental \| "Todas" \| "Cerrados"/);
+    assert.match(list, /const showClosedCases = selectedFaseFilter === "Cerrados"/);
+  });
+
+  it("protege textos libres en vistas de expedientes cerrados y detalle", () => {
+    const closed = read("ClosedCases.tsx");
+    const summary = read("../timeline/ResumenTab.tsx");
+    const panels = read("../timeline/TimelineTabPanels.tsx");
+    const route = read("../timeline/RutaYoloView.tsx");
+    const history = read("../causas/expediente/ExpedienteHistoryPanel.tsx");
+
+    assert.match(closed, /privacyMode[\s\S]{0,80}"Descripción protegida"[\s\S]{0,80}causa\.observaciones/);
+    assert.match(summary, /privacyMode[\s\S]{0,50}"Descripción protegida"/);
+    assert.match(panels, /privacyMode/);
+    assert.match(route, /privacyMode/);
+    assert.match(history, /privacyMode/);
+  });
+
+  it("protege el correo del apoderado en la bitácora y títulos de comunicaciones", () => {
+    const bitacora = read("../timeline/BitacoraTab.tsx");
+    assert.match(bitacora, /privacyMode \? "correo protegido" : causa\.apoderadoEmail/);
+    assert.match(bitacora, /Enviado a correo protegido/);
+    assert.match(bitacora, /privacyMode \? "Registro protegido" : entry\.titulo/);
+  });
+
+  it("muestra etiquetas legibles de hitos en el historial del expediente", () => {
+    const history = read("expediente/ExpedienteHistoryPanel.tsx");
+    assert.match(history, /getBaseChecklist/);
+    assert.match(history, /MILESTONE_LABELS\.get\(entry\.milestoneId\)/);
+    assert.doesNotMatch(history, /Hito: \{entry\.milestoneId\}/);
+    assert.match(history, /Hecho vinculado/);
+  });
+
+  it("no presenta los hitos registrados como una conclusión sobre debido proceso", () => {
+    const closed = read("ClosedCases.tsx");
+    assert.match(closed, /Hitos registrados/);
+    assert.doesNotMatch(closed, />Debido proceso</);
+  });
+
   it("conserva las vistas visitadas y sus modales al navegar", () => {
     const mainContent = read("../../features/causas/MainContent.tsx");
     assert.match(mainContent, /visitedViews/);
@@ -293,7 +338,8 @@ describe("Listado de causas activas", () => {
     const tabs = read("../timeline/TimelineTabs.tsx");
 
     assert.match(summary, /Centro operativo del expediente/);
-    assert.match(summary, /Avance de fase/);
+    assert.match(summary, /Hitos registrados en esta fase/);
+    assert.match(summary, /no acredita por sí solo/);
     assert.match(summary, /Fase completada · lista para avanzar/);
     assert.match(summary, /Próximo hito ·/);
     assert.match(summary, /\(fase \$\{summary\.nextChecklistPhase\}\)/);

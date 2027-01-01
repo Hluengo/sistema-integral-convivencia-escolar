@@ -465,7 +465,7 @@ describe("fetchCausaDetails", () => {
     );
     assert.ok(recepcion, "chk_rec_1 debe existir en la checklist reconciliada");
     assert.equal(recepcion.completado, true);
-    assert.equal(recepcion.requeridoPor, "Circular 482");
+    assert.equal(recepcion.requeridoPor, "Reglamento Interno");
     assert.equal(causa.bitacora.length, 1);
   });
 
@@ -603,7 +603,9 @@ describe("createCausa", () => {
         return createCausa(causa, "tenant-1");
       },
     );
-    assert.equal(result, `DC-${new Date().getFullYear()}-004`);
+    // When the global RPC is unavailable, the fallback preserves the year
+    // embedded in the preferred case ID instead of using the machine clock.
+    assert.equal(result, "DC-2026-004");
   });
 
   it("retorna false cuando falla la inserción", async () => {

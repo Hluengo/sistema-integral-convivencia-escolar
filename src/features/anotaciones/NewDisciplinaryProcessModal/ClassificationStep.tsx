@@ -28,7 +28,7 @@ const FALLBACK_OPTIONS: ClassificationOption[] = [
     value: "amonestacion",
     label: "Amonestación Escrita",
     desc: "Para estudiantes con 5-9 anotaciones negativas. Medida formativa.",
-    legal: "Art. 24 RICE 2026 - Circular 482",
+    legal: "Revisar RICE aplicable",
   },
   {
     value: "compromiso",
@@ -40,17 +40,17 @@ const FALLBACK_OPTIONS: ClassificationOption[] = [
     value: "derivacion",
     label: "Derivación a Convivencia Escolar",
     desc: "Para estudiantes con 15+ anotaciones. Intervención especializada.",
-    legal: "Art. 26-27 RICE 2026 - Circular 482",
+    legal: "Revisar RICE aplicable",
   },
 ];
 
 const LEGEND: Record<string, { label: string; legal: string }> = {
   none: { label: "Sin carta", legal: "Sin medida requerida" },
-  amonestacion: { label: "Amonestación Escrita", legal: "Circular 482" },
+  amonestacion: { label: "Amonestación Escrita", legal: "Revisar RICE aplicable" },
   compromiso: { label: "Carta de Compromiso Conductual", legal: "Ley 21.809" },
   derivacion: {
     label: "Derivación a Convivencia Escolar",
-    legal: "Circular 482",
+    legal: "Revisar RICE aplicable",
   },
 };
 

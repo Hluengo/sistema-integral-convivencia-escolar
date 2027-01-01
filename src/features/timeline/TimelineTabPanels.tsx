@@ -12,6 +12,7 @@ import ResumenTab from "./ResumenTab";
 import RutaYoloView from "./RutaYoloView";
 import type { TimelineTab } from "./timelineTabs.types";
 import { DetailModalBody } from "../../shared/ui/DetailModal";
+import { useTimelineContext } from "../../shared/lib/useTimelineContext";
 
 interface TimelineTabPanelsProps {
   activeTab: TimelineTab;
@@ -33,6 +34,7 @@ export default function TimelineTabPanels({
   onRegisterHito,
 }: TimelineTabPanelsProps) {
   const [manualFormOpen, setManualFormOpen] = useState(false);
+  const { privacyMode } = useTimelineContext();
   return (
     <DetailModalBody
       activeTabId={activeTab}
@@ -42,6 +44,7 @@ export default function TimelineTabPanels({
         <ResumenTab
           causa={causa}
           breaches={breaches}
+          privacyMode={privacyMode}
           onRegisterHito={onRegisterHito}
         />
       )}

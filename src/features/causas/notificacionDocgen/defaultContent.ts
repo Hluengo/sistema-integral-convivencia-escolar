@@ -24,7 +24,7 @@ export const NOTIFICATION_SECTIONS: Array<{
 
 /**
  * Texto base editable de la notificación, alineado al Paso 1 (Detección) y
- * Paso 2 (Acopio de Información) de la Circular 482 (2018) y al RICE vigente.
+ * procedimiento aplicable y al RICE vigente.
  *
  * Tono humanizado y neutral: la indagación no da por acreditada la falta ni
  * anticipa conclusiones (la calificación es preliminar y revisable). Como los
@@ -34,7 +34,7 @@ export const NOTIFICATION_SECTIONS: Array<{
  */
 export const DEFAULT_NOTIFICATION_CONTENT: NotificationContent = {
   fundamentoProcedimiento:
-    "Informamos el inicio de una indagación de convivencia escolar, correspondiente al expediente indicado, de conformidad con la Circular N.º 482 y el Reglamento Interno de Convivencia Escolar (RICE) vigente.\n\nEl propósito de esta instancia es recopilar y analizar los antecedentes necesarios para esclarecer la situación, escuchar a las personas involucradas y determinar, posteriormente, las medidas que pudieran corresponder, resguardando el debido proceso y los derechos de los estudiantes.",
+    "Informamos el inicio de una indagación de convivencia escolar, correspondiente al expediente indicado, conforme a la normativa y al Reglamento Interno de Convivencia Escolar (RICE) aplicables.\n\nEl propósito de esta instancia es recopilar y analizar los antecedentes necesarios para esclarecer la situación, escuchar a las personas involucradas y determinar, posteriormente, las medidas que pudieran corresponder, resguardando el debido proceso y los derechos de los estudiantes.",
   hallazgoIncidente:
     "Los hechos corresponden a lo reportado y registrado inicialmente en el expediente, incluyendo los antecedentes aportados mediante la denuncia o comunicación recibida y la revisión preliminar de la información disponible.\n\nDurante la indagación, estos antecedentes serán revisados y contrastados con las demás fuentes de información que resulten pertinentes, con el propósito de alcanzar una comprensión adecuada de la situación.",
   evidenciaTestimonios:

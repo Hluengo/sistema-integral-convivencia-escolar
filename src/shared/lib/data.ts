@@ -178,7 +178,7 @@ export const getBaseChecklist = (
     descripcion:
       "Se recibe formalmente el reporte, denuncia o antecedente inicial.",
     completado: false,
-    requeridoPor: "Circular 482",
+    requeridoPor: "Reglamento Interno",
   },
   {
     id: "chk_rec_2",
@@ -194,7 +194,7 @@ export const getBaseChecklist = (
     descripcion:
       "Se informa formalmente al estudiante y al apoderado sobre la apertura del procedimiento disciplinario dentro de plazo reglamentario.",
     completado: false,
-    requeridoPor: "Circular 482",
+    requeridoPor: "Reglamento Interno",
   },
 
   // 2. Estado de Investigación (chk_inv_1 a chk_inv_6)
@@ -204,7 +204,7 @@ export const getBaseChecklist = (
     descripcion:
       "Se inicia formalmente la indagación: designación del responsable, entrevista inicial y primeras diligencias.",
     completado: false,
-    requeridoPor: "Circular 482",
+    requeridoPor: "Reglamento Interno",
   },
   {
     id: "chk_inv_2",
@@ -255,7 +255,7 @@ export const getBaseChecklist = (
           descripcion:
             "Se comunican los antecedentes relevantes a las personas intervinientes.",
           completado: false,
-          requeridoPor: "Circular 482" as const,
+          requeridoPor: "Reglamento Interno" as const,
         },
         {
           id: "chk_inv_8",
@@ -263,7 +263,7 @@ export const getBaseChecklist = (
           descripcion:
             "Se registran los descargos o el vencimiento del plazo para presentarlos.",
           completado: false,
-          requeridoPor: "Circular 482" as const,
+          requeridoPor: "Reglamento Interno" as const,
         },
         {
           id: "chk_inv_9",
@@ -271,7 +271,7 @@ export const getBaseChecklist = (
           descripcion:
             "Se envía por correo el informe de cierre de indagación y se deja constancia del envío.",
           completado: false,
-          requeridoPor: "Circular 482" as const,
+          requeridoPor: "Reglamento Interno" as const,
         },
       ]
     : []),
@@ -284,7 +284,7 @@ export const getBaseChecklist = (
     descripcion:
       "El Encargado de la indagación sistematiza antecedentes y redacta conclusiones.",
     completado: false,
-    requeridoPor: "Circular 482",
+    requeridoPor: "Reglamento Interno",
   },
   {
     id: "chk_res_2",
@@ -292,7 +292,7 @@ export const getBaseChecklist = (
     descripcion:
       "Se emite el informe de cierre de la indagación con los antecedentes reunidos.",
     completado: false,
-    requeridoPor: "Circular 482",
+    requeridoPor: "Reglamento Interno",
   },
   {
     id: "chk_res_3",
@@ -335,7 +335,7 @@ export const getBaseChecklist = (
           descripcion:
             "Se analizan los hechos acreditados y la participación individual.",
           completado: false,
-          requeridoPor: "Circular 482" as const,
+          requeridoPor: "Reglamento Interno" as const,
         },
         {
           id: "chk_res_8",
@@ -434,7 +434,7 @@ export const getBaseChecklist = (
     descripcion:
       "Se inicia la ejecución de la medida formativa o disciplinaria, o el ingreso del estudiante al Plan de Intervención Personalizado (PIP).",
     completado: false,
-    requeridoPor: "Circular 482",
+    requeridoPor: "Reglamento Interno",
   },
   {
     id: "chk_seg_2",
@@ -442,7 +442,7 @@ export const getBaseChecklist = (
     descripcion:
       "Se monitorea cumplimiento, conducta y evolución del estudiante.",
     completado: false,
-    requeridoPor: "Circular 482",
+    requeridoPor: "Reglamento Interno",
   },
   {
     id: "chk_seg_3",

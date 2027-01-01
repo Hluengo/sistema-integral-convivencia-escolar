@@ -21,6 +21,7 @@ import Button from "../../shared/ui/Button";
 import ConfirmDialog from "../../shared/ConfirmDialog";
 import { useAuthStore } from "../../shared/lib/stores/authStore";
 import { canReopenCausaForRoles } from "../../shared/lib/causaPermissions";
+import { formatChileDate } from "../../shared/lib/dateTime";
 
 interface ClosedCasesProps {
   causas: Causa[];
@@ -225,11 +226,12 @@ function ClosedCases({
                       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-11px text-neutral-600">
                         <span className="flex items-center gap-1">
                           <CalendarDays className="h-3 w-3 text-neutral-500" />
-                          Abierto: {causa.fechaApertura}
+                          Abierto: {formatChileDate(causa.fechaApertura)}
                         </span>
                         <span className="flex items-center gap-1">
                           <CheckCircle2 className="h-3 w-3 text-success-500" />
-                          Cerrado: {causa.fechaUltimaActualizacion}
+                          Cerrado:{" "}
+                          {formatChileDate(causa.fechaUltimaActualizacion)}
                         </span>
                         <span className="flex items-center gap-1">
                           <Clock className="h-3 w-3 text-neutral-500" />
@@ -238,7 +240,9 @@ function ClosedCases({
                         <span className="flex items-center gap-1">
                           <UserCheck className="h-3 w-3 text-neutral-500" />
                           {causa.responsable
-                            ? causa.responsable.split(" (")[0]
+                            ? privacyMode
+                              ? "Responsable protegido"
+                              : causa.responsable.split(" (")[0]
                             : "Sin responsable"}
                         </span>
                       </div>
@@ -247,7 +251,7 @@ function ClosedCases({
                       <div className="mt-3 flex items-center gap-3">
                         <div className="max-w-xs flex-1">
                           <div className="mb-1 flex items-center justify-between text-11px text-neutral-500">
-                            <span>Debido proceso</span>
+                            <span>Hitos registrados</span>
                             <span className="font-semibold text-neutral-600">
                               {completedCount}/{totalCount}
                             </span>
@@ -265,7 +269,9 @@ function ClosedCases({
 
                       {/* Context */}
                       <p className="mt-2 line-clamp-1 border-neutral-200 border-l-2 pl-2 text-11px text-neutral-500 italic leading-relaxed">
-                        {causa.observaciones}
+                        {privacyMode
+                          ? "Descripción protegida"
+                          : causa.observaciones}
                       </p>
                     </div>
 
@@ -276,6 +282,7 @@ function ClosedCases({
                         onClick={() => onSelectCausa(causa)}
                         className="rounded-lg px-3 py-1.5 text-xs"
                         title="Ver detalle del caso"
+                        aria-label={`Ver detalle del expediente ${causa.id}`}
                       >
                         <FileText className="h-3 w-3" aria-hidden="true" />
                         <span>Ver</span>

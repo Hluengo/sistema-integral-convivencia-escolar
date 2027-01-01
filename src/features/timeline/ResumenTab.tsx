@@ -23,6 +23,7 @@ import { canSendClosureCommunication } from "../../shared/lib/domain/proceduralT
 interface ResumenTabProps {
   causa: Causa;
   breaches: string[];
+  privacyMode: boolean;
   onRegisterHito?: (phase?: FaseProcedimental) => void;
 }
 
@@ -35,6 +36,7 @@ const toneClasses = {
 export default memo(function ResumenTab({
   causa,
   breaches,
+  privacyMode,
   onRegisterHito,
 }: ResumenTabProps) {
   const summary = getCausaOperationalSummary(causa);
@@ -49,12 +51,15 @@ export default memo(function ResumenTab({
   );
   const deadlineUnit = maxDays === 10 ? "hábiles" : "corridos";
   const unidadPlazo = deadlineUnit;
-  const conductDescription =
-    getConductaReglamentada(causa.conductaRiceId)?.conducta ||
-    extractConductaFromObservation(causa.observaciones);
+  const conductDescription = privacyMode
+    ? "Descripción protegida"
+    : getConductaReglamentada(causa.conductaRiceId)?.conducta ||
+      extractConductaFromObservation(causa.observaciones);
   const nextAction = summary.nextChecklistItem
     ? `Próximo hito · ${summary.nextChecklistItem.label} (fase ${summary.nextChecklistPhase})`
-    : "Sin hito pendiente en la ruta visible";
+    : causa.estadoActual === "Causa Cerrada"
+      ? "Expediente cerrado; revise los hitos que quedaron sin registro"
+      : "Sin hito pendiente en la ruta visible";
   const closureCommunicationPending =
     causa.checklistDebidoProceso.some(
       (item) => item.id === "chk_seg_5" && !item.completado,
@@ -107,16 +112,24 @@ export default memo(function ResumenTab({
                     Próximo Hito Obligatorio
                   </span>
                   <span className="rounded border border-grave-200 bg-grave-50 px-2 py-0.5 text-xs font-semibold text-grave-700">
-                    {summary.nextChecklistItem ? "Pendiente" : "Completado"}
+                    {summary.nextChecklistItem
+                      ? "Pendiente"
+                      : causa.estadoActual === "Causa Cerrada"
+                        ? "Cerrado"
+                        : "Sin pendiente"}
                   </span>
                 </div>
                 <h3 className="mt-1 text-sm font-bold text-neutral-950">
                   {summary.nextChecklistItem?.label ||
-                    "No hay hitos pendientes"}
+                    (causa.estadoActual === "Causa Cerrada"
+                      ? "Expediente cerrado"
+                      : "No hay hitos pendientes")}
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-neutral-600">
-                  {summary.nextChecklistItem?.descripcion ||
-                    "La fase actual no tiene actuaciones pendientes."}
+                  {summary.nextChecklistItem?.descripcion ??
+                    (causa.estadoActual === "Causa Cerrada"
+                      ? `${summary.totalHitos - summary.completedHitos} hitos no están marcados como registrados. El cierre no modifica ni completa estos antecedentes.`
+                      : "La fase actual no tiene actuaciones pendientes.")}
                 </p>
               </div>
             </div>
@@ -124,20 +137,29 @@ export default memo(function ResumenTab({
             <div className="space-y-2 pt-1">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-neutral-600">
-                  {currentProgress.total > 0 &&
+                  {causa.estadoActual === "Causa Cerrada" ? (
+                    <>
+                      Hitos registrados en esta fase:{" "}
+                      <strong className="text-neutral-950">
+                        {currentProgress.completed} de {currentProgress.total}
+                      </strong>
+                    </>
+                  ) : currentProgress.total > 0 &&
                   currentProgress.completed >= currentProgress.total ? (
                     "Fase completada · lista para avanzar"
                   ) : (
                     <>
-                      Avance de fase:{" "}
+                      Hitos registrados en esta fase:{" "}
                       <strong className="text-neutral-950">
                         {currentProgress.completed} de {currentProgress.total}{" "}
-                        completadas
+                        registrados
                       </strong>
                     </>
                   )}
                 </span>
-                <span className="font-bold text-brand-600">{phasePct}%</span>
+                {causa.estadoActual !== "Causa Cerrada" && (
+                  <span className="font-bold text-brand-600">{phasePct}%</span>
+                )}
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-100">
                 <div
@@ -145,6 +167,10 @@ export default memo(function ResumenTab({
                   style={{ width: `${phasePct}%` }}
                 />
               </div>
+              <p className="text-11px text-neutral-500">
+                El conteo describe registros visibles; no acredita por sí solo
+                el cumplimiento de garantías.
+              </p>
             </div>
           </section>
 
@@ -200,12 +226,16 @@ export default memo(function ResumenTab({
                     className="size-3 transition-transform group-open:rotate-90"
                     aria-hidden="true"
                   />{" "}
-                  Relato de los hechos · ver completo
+                  {privacyMode
+                    ? "Relato de los hechos protegido"
+                    : "Relato de los hechos · ver completo"}
                 </span>
                 <span className="text-neutral-500">Expandir detalle</span>
               </summary>
               <p className="mt-3 whitespace-pre-wrap leading-relaxed text-neutral-700">
-                {causa.observaciones || "Sin relato de los hechos registrado."}
+                {privacyMode
+                  ? "Descripción protegida"
+                  : causa.observaciones || "Sin relato de los hechos registrado."}
               </p>
             </details>
           </section>
@@ -235,7 +265,9 @@ export default memo(function ResumenTab({
               <div className="flex items-center justify-between gap-3">
                 <dt className="text-neutral-500">Responsable</dt>
                 <dd className="font-semibold text-neutral-800">
-                  {causa.responsable || "Equipo Convivencia"}
+                  {privacyMode
+                    ? "Responsable protegido"
+                    : causa.responsable || "Equipo Convivencia"}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-3">

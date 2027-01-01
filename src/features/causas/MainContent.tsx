@@ -80,7 +80,8 @@ export default function MainContent({
     (state) => state.setSelectedFaseFilter,
   );
   const handleFaseSelect = useCallback(
-    (fase: FaseProcedimental | "Todas") => setSelectedFaseFilter(fase),
+      (fase: FaseProcedimental | "Todas" | "Cerrados") =>
+        setSelectedFaseFilter(fase),
     [setSelectedFaseFilter],
   );
 

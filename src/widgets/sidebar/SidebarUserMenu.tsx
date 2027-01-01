@@ -108,7 +108,7 @@ export function SidebarAulaSeguraAlert({
         <p className="font-bold text-gravisima-700 text-xs leading-tight">
           {count} alerta{count !== 1 ? "s" : ""} crítica{count !== 1 ? "s" : ""}
         </p>
-        <p className="mt-0.5 font-medium text-11px text-gravisima-600 leading-tight">
+        <p className="mt-0.5 font-medium text-11px text-gravisima-700 leading-tight">
           Ley Aula Segura · Acción urgente
         </p>
       </div>

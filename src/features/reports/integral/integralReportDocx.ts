@@ -358,7 +358,7 @@ function buildDocumentBody(model: IntegralReportModel): string {
   );
   body.push(
     paragraph(
-      "El presente informe se elabora conforme a la Ley 21.809, la Circular 482 de la Superintendencia de Educación y el Reglamento Interno de Convivencia Escolar del establecimiento. Su contenido es reservado y se utiliza exclusivamente para la gestión interna del debido proceso.",
+      "Este informe reúne antecedentes para la gestión interna del establecimiento. La aplicación de la Ley 21.809, la Circular 852 y el Reglamento Interno debe evaluarse según la materia y el procedimiento correspondiente. Su contenido es reservado.",
       { size: 17, color: "4B5563", spaceAfter: 360 },
     ),
   );
