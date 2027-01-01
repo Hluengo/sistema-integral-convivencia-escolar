@@ -80,6 +80,9 @@ FASE 4 – Dashboard e indicadores:
   `src/features/dashboard/dashboardIndicators.test.ts` (coherencia de indicadores).
 FASE 5 – Listados expedientes:
   `src/features/causas/CausasTable.tsx` (columnas Responsable, Última actuación).
+FASE 6 – Expediente individual (encabezado):
+  `src/features/timeline/TimelineHeader.tsx` (etapa actual, responsable,
+  próximo vencimiento junto a código, clasificación y estado).
 FASE 8 – Verificación responsive y accesibilidad:
   `tests/ui-v2.spec.ts`, `tests/ui-v2.config.ts` (9 viewports, axe WCAG,
   navegación por teclado, capturas before/after).
@@ -101,12 +104,21 @@ FASE 8 – Verificación responsive y accesibilidad:
   estado de respaldo por actuación; no se añadió para evitar consultas nuevas.
 - Ordenamiento visible de la tabla activa y preferencias de densidad no se
   implementaron en esta entrega.
+- FASE 6 (pestañas completas, panel lateral, acciones principales del
+  expediente individual) y FASE 7 (anotaciones y estudiantes con diseño
+  compartido) se ejecutaron parcialmente; el encabezado permanente del
+  expediente sí se implementó.
 
 ## Trabajo pendiente
 
-- FASE 6: expediente individual, historial y formulario de actuaciones.
-- FASE 7: anotaciones y estudiantes con el diseño compartido.
-- FASE 9: accesibilidad, privacidad y revisión crítica final.
-- Capturas comparativas protegidas finales y `docs/UI_UX_V2_AUDIT.md` completo.
+- FASE 6: pestañas completas (Resumen, Actuaciones, Evidencias, Debido
+  proceso, Medidas y apoyos, Resolución, Documentos, Auditoría), panel lateral
+  de próximas acciones y plazos, acciones principales (registrar actuación,
+  evidencia, documento, historial, exportar).
+- FASE 7: anotaciones y estudiantes con el sistema de diseño compartido,
+  buscador visible, filtros compactos, drawer de filtros secundarios.
+- FASE 9: revisión crítica final, capturas comparativas protegidas y cierre
+  del `docs/UI_UX_V2_AUDIT.md`.
 
-Estado: fases 1-5 y 8 ejecutadas; sin push, merge ni despliegue.
+Estado: fases 1-5, 6 (encabezado) y 8 ejecutadas; sin push, merge ni
+despliegue.
