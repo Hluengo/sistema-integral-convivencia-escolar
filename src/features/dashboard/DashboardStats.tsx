@@ -35,6 +35,8 @@ import {
   type PublicDashboardKpis,
 } from "../../shared/api/services/public-dashboard.service";
 import { useAuthStore } from "../../shared/lib/stores/authStore";
+import { useAcademicYearStore } from "../../shared/lib/stores/academicYearStore";
+import { getAcademicYear } from "../../shared/lib/academicYear";
 import {
   createEmptyAnnotationStageCounts,
   type AnnotationStageCounts,
@@ -44,7 +46,6 @@ import type { SidebarView } from "../../widgets/sidebar/Sidebar";
 import { fetchOnboardingStatus } from "../../shared/api/services/institution.service";
 import {
   buildDashboardTrendSummary,
-  getDashboardSchoolYear,
   splitAnnotationTotals,
 } from "./dashboardTrends";
 import { getDashboardActions } from "./dashboardActions";
@@ -172,7 +173,10 @@ export default function DashboardStats({
   const profileRole = useAuthStore((state) => state.profileRole);
   const tenantId = useAuthStore((state) => state.tenantId);
   const userId = useAuthStore((state) => state.user?.id ?? null);
-  const dashboardSchoolYear = useMemo(() => getDashboardSchoolYear(), []);
+  const storedSchoolYear = useAcademicYearStore((state) =>
+    tenantId ? state.selectedYearByTenant[tenantId] : undefined,
+  );
+  const dashboardSchoolYear = storedSchoolYear ?? getAcademicYear();
 
   const authenticatedCauseCounts = useMemo(() => {
     const active = causas.filter(isOpenCausa).length;
@@ -193,29 +197,29 @@ export default function DashboardStats({
     enabled: !isAuthenticated,
   });
   const annotationKpisQuery = useQuery({
-    queryKey: ["annotation-stage-kpis", tenantId],
-    queryFn: fetchAnnotationStageCounts,
+    queryKey: ["annotation-stage-kpis", tenantId, dashboardSchoolYear],
+    queryFn: () => fetchAnnotationStageCounts(dashboardSchoolYear),
     enabled: isAuthenticated && Boolean(tenantId),
     staleTime: DASHBOARD_STALE_TIME_MS,
     refetchOnMount: true,
   });
   const courseCartaRankingQuery = useQuery({
-    queryKey: ["course-carta-ranking", tenantId],
-    queryFn: fetchCourseCartaRanking,
+    queryKey: ["course-carta-ranking", tenantId, dashboardSchoolYear],
+    queryFn: () => fetchCourseCartaRanking(dashboardSchoolYear),
     enabled: isAuthenticated && Boolean(tenantId),
     staleTime: DASHBOARD_STALE_TIME_MS,
     refetchOnMount: true,
   });
   const teacherAnnotationRankingQuery = useQuery({
-    queryKey: ["teacher-annotation-ranking", tenantId],
-    queryFn: fetchTeacherAnnotationRanking,
+    queryKey: ["teacher-annotation-ranking", tenantId, dashboardSchoolYear],
+    queryFn: () => fetchTeacherAnnotationRanking(dashboardSchoolYear),
     enabled: isAuthenticated && Boolean(tenantId),
     staleTime: DASHBOARD_STALE_TIME_MS,
     refetchOnMount: true,
   });
   const studentAnnotationRankingQuery = useQuery({
-    queryKey: ["student-annotation-ranking", tenantId],
-    queryFn: fetchStudentAnnotationRanking,
+    queryKey: ["student-annotation-ranking", tenantId, dashboardSchoolYear],
+    queryFn: () => fetchStudentAnnotationRanking(dashboardSchoolYear),
     enabled: isAuthenticated && Boolean(tenantId),
     staleTime: DASHBOARD_STALE_TIME_MS,
     refetchOnMount: true,
@@ -244,8 +248,9 @@ export default function DashboardStats({
         annualAnnotationTrendsQuery.data ?? [],
         undefined,
         6,
+        dashboardSchoolYear,
       ),
-    [causas, annualAnnotationTrendsQuery.data],
+    [causas, annualAnnotationTrendsQuery.data, dashboardSchoolYear],
   );
   const loading = isAuthenticated
     ? !tenantId || annotationKpisQuery.isLoading
@@ -458,6 +463,7 @@ export default function DashboardStats({
       {isAuthenticated ? (
         <DashboardTrendsPanel
           causas={causas}
+          schoolYear={dashboardSchoolYear}
           annotationTrends={annualAnnotationTrendsQuery.data ?? []}
           annotationTrendLoading={annualAnnotationTrendsQuery.isLoading}
           annotationTrendError={annualAnnotationTrendsQuery.error}

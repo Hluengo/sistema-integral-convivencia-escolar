@@ -23,11 +23,12 @@ import Button from "@/shared/ui/Button";
 import PageHeader from "@/shared/ui/PageHeader";
 import FilterBar from "@/shared/ui/FilterBar";
 import { useAuthStore } from "../../shared/lib/stores/authStore";
+import { useAcademicYearStore } from "../../shared/lib/stores/academicYearStore";
 import {
   applyCartaStatesToStudents,
   buildCartaStatusLabels,
 } from "./annotationStudentCartaStates";
-import { getYearInChile } from "../../shared/lib/dateUtils";
+import { getAcademicYear } from "../../shared/lib/academicYear";
 
 const AnotacionesStudentDetailModal = lazy(
   () => import("./AnotacionesStudentDetailModal"),
@@ -57,6 +58,10 @@ interface AnotacionesViewProps {
 export default function AnotacionesView({ privacyMode }: AnotacionesViewProps) {
   const tenantId = useAuthStore((state) => state.tenantId);
   const profileRole = useAuthStore((state) => state.profileRole);
+  const storedSchoolYear = useAcademicYearStore((state) =>
+    tenantId ? state.selectedYearByTenant[tenantId] : undefined,
+  );
+  const selectedSchoolYear = storedSchoolYear ?? getAcademicYear();
   const queryClient = useQueryClient();
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
     null,
@@ -69,14 +74,14 @@ export default function AnotacionesView({ privacyMode }: AnotacionesViewProps) {
   const [activeFilter, setActiveFilter] = useState<string>("todos");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const studentsQuery = useQuery({
-    queryKey: ["anotaciones", "students", tenantId],
-    queryFn: fetchStudentsWithAnnotationCounts,
+    queryKey: ["anotaciones", "students", tenantId, selectedSchoolYear],
+    queryFn: () => fetchStudentsWithAnnotationCounts(selectedSchoolYear),
     enabled: Boolean(tenantId),
     staleTime: 1000 * 60 * 5,
   });
   const cartaStatesQuery = useQuery({
-    queryKey: ["anotaciones", "carta-states", tenantId],
-    queryFn: fetchCartaTableStates,
+    queryKey: ["anotaciones", "carta-states", tenantId, selectedSchoolYear],
+    queryFn: () => fetchCartaTableStates(selectedSchoolYear),
     enabled: Boolean(tenantId),
     staleTime: 1000 * 60 * 5,
   });
@@ -250,7 +255,8 @@ export default function AnotacionesView({ privacyMode }: AnotacionesViewProps) {
         cartaStatuses={cartaStatuses}
         studentsError={studentsQuery.isError}
         onRetry={() => void studentsQuery.refetch()}
-        periodLabel={`Periodo consultado: año escolar ${getYearInChile(new Date())}`}
+        schoolYear={selectedSchoolYear}
+        periodLabel={`Periodo consultado: año escolar ${selectedSchoolYear} · cursos vigentes`}
       />
 
       {/* Student Detail Modal */}

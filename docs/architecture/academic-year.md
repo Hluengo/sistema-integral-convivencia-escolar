@@ -51,7 +51,7 @@ año calendario antes de unificar esas RPC.
 - La ausencia de registros de un periodo significa “sin datos consultables”,
   no que el estudiante no haya pertenecido al establecimiento.
 
-## Contrato para integrar el selector
+## Selector y RPC por año
 
 Antes de extenderlo a un módulo, el módulo debe declarar qué fecha define su
 pertenencia temporal (fecha de anotación, emisión o apertura) y qué datos son
@@ -60,12 +60,28 @@ React Query y llegar hasta el filtro SQL/RPC o el rango de fechas de la
 consulta. Evitar descargar todos los registros y filtrar en cliente cuando ya
 existe una RPC agregada.
 
-Para cubrir resúmenes de Anotaciones y KPIs históricos sin cambiar el
-significado actual, se requiere una migración aditiva y tenant-safe que reciba
-el periodo como parámetro, más pruebas de límites de fecha en zona horaria
-Chile, permisos y aislamiento por tenant. No se debe cambiar silenciosamente
-la semántica de las RPC actuales. La lista seguirá mostrando la nómina/cursos
-actuales hasta que exista un modelo de matrícula histórica explícito.
+El selector global vive en el encabezado autenticado y mantiene el valor por
+tenant durante la sesión. El valor predeterminado usa marzo–diciembre en
+`America/Santiago`; el año entra en las claves de React Query y se consume en
+Dashboard, Anotaciones e Informes. Los expedientes operativos, plazos y
+continuidad de causas siguen siendo actuales y no cambian al seleccionar otro
+año.
+
+La migración aditiva
+`20270101000000_add_academic_year_scoped_read_rpcs.sql` agrega variantes
+tenant-scoped para resumen de estudiantes, resumen paginado, etapas,
+rankings de estudiantes/docentes y ranking de cartas por curso. Las variantes
+anteriores quedan intactas para no cambiar consumidores existentes. Las nuevas
+funciones validan el año, usan intervalos semiabiertos marzo–enero con zona
+Chile y restringen `EXECUTE` a `authenticated` y `service_role`; `anon` y
+`public` no tienen ejecución.
+
+La migración solo está en el repositorio local: no se aplicó a una base remota.
+El frontend que la usa requiere que la migración se aplique en el entorno de
+destino antes de desplegar ese frontend. Las etiquetas y vistas deben seguir
+indicando que curso y nómina son los actuales. El análisis IA incluido en el
+resumen también es el último snapshot disponible, no un análisis versionado
+por año.
 
 ## Fuentes inspeccionadas
 

@@ -106,6 +106,34 @@ test("buildDashboardTrendSummary agrupa aperturas y cierres entre marzo y diciem
   assert.equal(summary.closureRate, 33);
 });
 
+test("buildDashboardTrendSummary muestra el periodo histórico seleccionado completo", () => {
+  const summary = buildDashboardTrendSummary(
+    [
+      makeCausa({ id: "selected", fechaApertura: "2025-08-10" }),
+      makeCausa({ id: "outside", fechaApertura: "2026-08-10" }),
+    ],
+    [],
+    new Date("2026-04-15T12:00:00Z"),
+    6,
+    2025,
+  );
+
+  assert.equal(summary.schoolYear, 2025);
+  assert.deepEqual(
+    summary.points.map((point) => point.key),
+    ["2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12"],
+  );
+  assert.ok(summary.points.every((point) => point.isObserved));
+  assert.equal(
+    summary.points.some((point) => point.isCurrentMonth),
+    false,
+  );
+  assert.equal(
+    summary.points.find((point) => point.key === "2025-08")?.opened,
+    1,
+  );
+});
+
 test("buildDashboardTrendSummary agrega anotaciones anuales por mes", () => {
   const annotations: AnnotationTrendRecord[] = [
     {

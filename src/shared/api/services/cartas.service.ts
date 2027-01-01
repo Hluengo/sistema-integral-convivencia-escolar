@@ -32,6 +32,7 @@ import {
 } from "../../../shared/lib/dateUtils";
 import type { CourseCartaRankingItem } from "../../lib/domain/courseCartaRanking";
 import { withSupabaseReadRetry } from "../lib/supabaseRetry";
+import { getAcademicYear } from "../../lib/academicYear";
 
 type CartaStatus = CartaDisciplinaria["status"];
 export type CartaWorkflowStatus =
@@ -283,13 +284,12 @@ async function fetchCartaEventsForChunk(
   return events;
 }
 
-export async function fetchCartaTableStates(): Promise<
-  Record<string, StudentCartaTableState>
-> {
+export async function fetchCartaTableStates(
+  schoolYear = getAcademicYear(),
+): Promise<Record<string, StudentCartaTableState>> {
   // PERF-03: el estado de tabla solo considera el ciclo escolar en curso
   // (marzo-diciembre), lo que acota el volumen; la paginación evita el corte
   // silencioso de PostgREST cuando el colegio supera el tamaño de página.
-  const schoolYear = getCurrentSchoolYear();
   const cartasData = await fetchCartaRowsForSchoolYear(schoolYear).catch(
     (cartasError) => {
       console.error("Error fetching carta table states:", cartasError);
@@ -937,11 +937,14 @@ export async function fetchStudentDisciplinarySnapshot(
  * RPC: returns the top 5 courses with the most disciplinary letters (cartas).
  * Falls back to aggregating from cartas_disciplinarias if RPC unavailable.
  */
-export async function fetchCourseCartaRanking(): Promise<
-  CourseCartaRankingItem[]
-> {
+export async function fetchCourseCartaRanking(
+  schoolYear = getAcademicYear(),
+): Promise<CourseCartaRankingItem[]> {
   try {
-    const { data, error } = await supabase.rpc("get_course_carta_ranking");
+    const { data, error } = await supabase.rpc(
+      "get_course_carta_ranking_for_year",
+      { p_school_year: schoolYear },
+    );
     if (error || !data) throw error ?? new Error("No data returned from RPC");
 
     return (data as Array<Record<string, number | string>>).map((row) => ({

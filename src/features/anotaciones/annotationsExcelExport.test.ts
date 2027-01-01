@@ -155,7 +155,7 @@ describe("annotationsExcelExport", () => {
 
     assert.equal(buffer.subarray(0, 2).toString(), "PK");
     assert.equal(sheetData.length, 6);
-    assert.match(String(sheetData[1]?.[0]?.value), /Año académico: 2024/);
+    assert.match(JSON.stringify(sheetData[1]), /Año académico: 2024/);
     assert.equal(
       buildAnnotationExportFileName("all", new Date(2026, 6, 27), 2024),
       "anotaciones_lista-completa_ano-escolar-2024_2026-07-27.xlsx",

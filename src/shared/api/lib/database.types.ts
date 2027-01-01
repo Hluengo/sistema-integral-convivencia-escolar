@@ -2345,6 +2345,16 @@ export type Database = {
           total_count: number;
         }[];
       };
+      get_annotation_stage_counts_for_year: {
+        Args: { p_school_year: number };
+        Returns: {
+          archived_count: number;
+          pending_count: number;
+          processed_count: number;
+          stage: string;
+          total_count: number;
+        }[];
+      };
       get_annual_annotation_trend: {
         Args: { p_year: number };
         Returns: {
@@ -2360,6 +2370,16 @@ export type Database = {
       };
       get_course_carta_ranking: {
         Args: never;
+        Returns: {
+          amonestacion_count: number;
+          compromiso_count: number;
+          course_name: string;
+          derivacion_count: number;
+          total_count: number;
+        }[];
+      };
+      get_course_carta_ranking_for_year: {
+        Args: { p_school_year: number };
         Returns: {
           amonestacion_count: number;
           compromiso_count: number;
@@ -2421,6 +2441,15 @@ export type Database = {
           student_name: string;
         }[];
       };
+      get_student_annotation_ranking_for_year: {
+        Args: { p_school_year: number };
+        Returns: {
+          course_name: string;
+          negative_count: number;
+          student_id: string;
+          student_name: string;
+        }[];
+      };
       get_student_activity_history: {
         Args: { p_limit?: number; p_offset?: number };
         Returns: {
@@ -2457,8 +2486,50 @@ export type Database = {
           teacher_id: string;
         }[];
       };
+      get_student_annotation_summary_for_year: {
+        Args: { p_school_year: number };
+        Returns: {
+          ai_analysis: Json;
+          annotations_count: number;
+          apoderado_nombre: string;
+          course_id: string;
+          course_name: string;
+          disciplinary_status: string;
+          full_name: string;
+          id: string;
+          informative_annotations_count: number;
+          last_annotation_date: string;
+          positive_annotations_count: number;
+          rut: string;
+          status: string;
+          teacher_id: string;
+        }[];
+      };
       get_student_annotation_summary_page: {
         Args: { p_limit?: number; p_offset?: number };
+        Returns: {
+          ai_analysis: Json;
+          annotations_count: number;
+          course_id: string;
+          course_name: string;
+          disciplinary_status: string;
+          full_name: string;
+          id: string;
+          informative_annotations_count: number;
+          last_annotation_date: string;
+          positive_annotations_count: number;
+          rut: string;
+          status: string;
+          teacher_id: string;
+          total_count: number;
+        }[];
+      };
+      get_student_annotation_summary_page_for_year: {
+        Args: {
+          p_limit?: number;
+          p_offset?: number;
+          p_school_year: number;
+        };
         Returns: {
           ai_analysis: Json;
           annotations_count: number;
@@ -2487,6 +2558,16 @@ export type Database = {
       };
       get_teacher_annotation_ranking: {
         Args: never;
+        Returns: {
+          informative_count: number;
+          negative_count: number;
+          positive_count: number;
+          teacher_name: string;
+          total_count: number;
+        }[];
+      };
+      get_teacher_annotation_ranking_for_year: {
+        Args: { p_school_year: number };
         Returns: {
           informative_count: number;
           negative_count: number;

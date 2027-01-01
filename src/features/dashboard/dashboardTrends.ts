@@ -9,6 +9,7 @@ import {
   type Causa,
   type TipoInfraccion,
 } from "../../shared/lib/types";
+import { getAcademicYear } from "../../shared/lib/academicYear";
 
 const SCHOOL_YEAR_START_MONTH_INDEX = 2;
 const SCHOOL_YEAR_END_MONTH_INDEX = 11;
@@ -144,7 +145,9 @@ export function splitAnnotationTotals({
   positive: number;
   other: number;
 } {
-  const other = Math.max(0, total - negative - positive);
+  // Keep inconsistencies visible to the caller instead of masking them as
+  // zero "other" annotations.
+  const other = total - negative - positive;
   return { total, negative, positive, other };
 }
 
@@ -171,11 +174,7 @@ function formatMonthName(label: string): string {
 }
 
 export function getDashboardSchoolYear(referenceDate = new Date()): number {
-  const { year, month } = chileParts(referenceDate);
-  // Ciclo escolar marzo-diciembre (marzo = mes 3): antes de marzo el mes
-  // pertenece al año escolar anterior. Se resuelve en la zona horaria de
-  // Chile (America/Santiago) para ser consistente con las RPC del backend.
-  return month < SCHOOL_YEAR_START_MONTH_INDEX + 1 ? year - 1 : year;
+  return getAcademicYear(referenceDate);
 }
 
 function isClosed(causa: Causa): boolean {
@@ -190,13 +189,21 @@ export function buildDashboardTrendSummary(
   annotations: AnnotationTrendRecord[] = [],
   referenceDate?: Date,
   monthCount?: number,
+  selectedSchoolYear?: number,
 ): DashboardTrendSummary {
   const reference = referenceDate ?? new Date();
-  const schoolYear = getDashboardSchoolYear(reference);
+  const schoolYear = selectedSchoolYear ?? getDashboardSchoolYear(reference);
   const { year: referenceYear, month: referenceMonth } = chileParts(reference);
   const currentMonthKey = monthKeyFor(referenceYear, referenceMonth);
+  const activeSchoolYear = getDashboardSchoolYear(reference);
+  const activeSchoolYearIsUnderway = referenceMonth >= 3;
+  const isActiveSchoolYear =
+    activeSchoolYearIsUnderway && schoolYear === activeSchoolYear;
+  const lastMonth = isActiveSchoolYear
+    ? startOfUtcMonth(reference)
+    : new Date(Date.UTC(schoolYear, SCHOOL_YEAR_END_MONTH_INDEX, 1));
   const firstMonth = monthCount
-    ? addUtcMonths(startOfUtcMonth(reference), -(monthCount - 1))
+    ? addUtcMonths(lastMonth, -(monthCount - 1))
     : startOfUtcMonth(
         new Date(Date.UTC(schoolYear, SCHOOL_YEAR_START_MONTH_INDEX, 1)),
       );
@@ -220,8 +227,11 @@ export function buildDashboardTrendSummary(
         positiveAnnotationShare: 0,
         negativeAnnotationShare: 0,
         highSeverityAnnotationShare: 0,
-        isObserved: key <= currentMonthKey,
-        isCurrentMonth: key === currentMonthKey,
+        isObserved: isActiveSchoolYear
+          ? key <= currentMonthKey
+          : schoolYear < activeSchoolYear ||
+            (referenceMonth < 3 && schoolYear === activeSchoolYear),
+        isCurrentMonth: isActiveSchoolYear && key === currentMonthKey,
       };
     },
   );

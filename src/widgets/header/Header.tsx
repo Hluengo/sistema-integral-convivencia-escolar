@@ -15,6 +15,7 @@ import { useAuthStore } from "@/shared/lib/stores/authStore";
 import PageTitle from "./PageTitle";
 import type { Causa } from "@/shared/lib/types";
 import HeaderActions from "./HeaderActions";
+import AcademicYearSelector from "./AcademicYearSelector";
 
 import MOBILE_BRAND from "../../assets/veritas.png";
 
@@ -55,6 +56,7 @@ export default memo(function Header({
   const setCurrentView = useUIStore((s) => s.setCurrentView);
   const setSearchQuery = useCausasStore((s) => s.setSearchQuery);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const tenantId = useAuthStore((s) => s.tenantId);
   const [searchQuery, setSearchQueryLocal] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -89,7 +91,7 @@ export default memo(function Header({
         {/* Left: Mobile brand + Page title + Global search */}
         <div className="flex min-w-0 flex-1 items-center gap-3 pl-14 xl:gap-4 xl:pl-0">
           {/* Mobile brand */}
-          <div className="flex shrink-0 items-center gap-2 xl:hidden">
+          <div className="flex shrink-0 items-center gap-2 max-[359px]:hidden xl:hidden">
             <img
               src={MOBILE_BRAND}
               alt="Escudo Veritas"
@@ -99,6 +101,10 @@ export default memo(function Header({
 
           {/* Page title - visible on tablet+ */}
           <PageTitle currentView={currentView} />
+
+          {isAuthenticated && tenantId ? (
+            <AcademicYearSelector tenantId={tenantId} />
+          ) : null}
 
           {/* Global search - visible on tablet+ */}
           {isAuthenticated && (
@@ -164,7 +170,8 @@ export default memo(function Header({
           role="status"
           className="min-h-6 bg-navy-800 px-3 py-1 text-center text-[13px] font-medium leading-4 text-white"
         >
-          Modo privacidad activo · solo visualización; no reemplaza permisos de acceso
+          Modo privacidad activo · solo visualización; no reemplaza permisos de
+          acceso
         </p>
       )}
     </header>

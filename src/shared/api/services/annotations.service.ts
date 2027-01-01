@@ -22,6 +22,7 @@ import { mapInspectorateToAnnotation } from "../../lib/mappers";
 import type { InspectorateRecord } from "../../lib/mappers";
 import { calculateDisciplinaryStatus } from "../../lib/domain/disciplinaryStatus";
 import { withSupabaseReadRetry } from "../lib/supabaseRetry";
+import { getAcademicYear } from "../../lib/academicYear";
 
 const ANNOTATION_COLUMNS =
   "id,student_id,date_time,observation,severity,type,registered_by,created_at,created_by,pdf_file_path";
@@ -289,11 +290,13 @@ function mapAnnotationSummaryRows(
   });
 }
 
-export async function fetchStudentsWithAnnotationCounts(): Promise<
-  AnotacionStudent[]
-> {
+export async function fetchStudentsWithAnnotationCounts(
+  schoolYear = getAcademicYear(),
+): Promise<AnotacionStudent[]> {
   const { data: rpcData, error: rpcError } = await withSupabaseReadRetry(() =>
-    supabase.rpc("get_student_annotation_summary"),
+    supabase.rpc("get_student_annotation_summary_for_year", {
+      p_school_year: schoolYear,
+    }),
   );
 
   if (rpcError || !rpcData) {
@@ -319,15 +322,14 @@ export interface AnnotationStudentsPage {
 export async function fetchStudentsWithAnnotationCountsPage(
   limit = 100,
   offset = 0,
+  schoolYear = getAcademicYear(),
 ): Promise<AnnotationStudentsPage> {
   const { data, error } = await withSupabaseReadRetry(() =>
-    supabase.rpc(
-      "get_student_annotation_summary_page" as never,
-      {
-        p_limit: limit,
-        p_offset: offset,
-      } as never,
-    ),
+    supabase.rpc("get_student_annotation_summary_page_for_year", {
+      p_limit: limit,
+      p_offset: offset,
+      p_school_year: schoolYear,
+    }),
   );
 
   if (error || !data) {
@@ -350,8 +352,13 @@ export async function fetchStudentsWithAnnotationCountsPage(
  * No usa fallback: los KPIs deben reflejar exclusivamente la fuente agregada
  * y tenant-scoped de PostgreSQL.
  */
-export async function fetchAnnotationStageCounts(): Promise<AnnotationStageCounts> {
-  const { data, error } = await supabase.rpc("get_annotation_stage_counts");
+export async function fetchAnnotationStageCounts(
+  schoolYear = getAcademicYear(),
+): Promise<AnnotationStageCounts> {
+  const { data, error } = await supabase.rpc(
+    "get_annotation_stage_counts_for_year",
+    { p_school_year: schoolYear },
+  );
   if (error || !data) {
     const rpcError =
       error ??
@@ -377,12 +384,13 @@ export async function fetchAnnotationStageCounts(): Promise<AnnotationStageCount
  * RPC: returns the top 5 teachers with the most negative annotations.
  * No usa fallback: una falla debe ser visible para no mezclar años o fuentes.
  */
-export async function fetchTeacherAnnotationRanking(): Promise<
-  TeacherAnnotationRankingItem[]
-> {
+export async function fetchTeacherAnnotationRanking(
+  schoolYear = getAcademicYear(),
+): Promise<TeacherAnnotationRankingItem[]> {
   try {
     const { data, error } = await supabase.rpc(
-      "get_teacher_annotation_ranking",
+      "get_teacher_annotation_ranking_for_year",
+      { p_school_year: schoolYear },
     );
     if (error || !data) throw error ?? new Error("No data returned from RPC");
 
@@ -410,12 +418,13 @@ export async function fetchTeacherAnnotationRanking(): Promise<
  * RPC: returns the top 5 students with the most negative annotations.
  * No usa fallback: una falla debe ser visible para no mezclar años o fuentes.
  */
-export async function fetchStudentAnnotationRanking(): Promise<
-  StudentAnnotationRankingItem[]
-> {
+export async function fetchStudentAnnotationRanking(
+  schoolYear = getAcademicYear(),
+): Promise<StudentAnnotationRankingItem[]> {
   try {
     const { data, error } = await supabase.rpc(
-      "get_student_annotation_ranking",
+      "get_student_annotation_ranking_for_year",
+      { p_school_year: schoolYear },
     );
     if (error || !data) throw error ?? new Error("No data returned from RPC");
 

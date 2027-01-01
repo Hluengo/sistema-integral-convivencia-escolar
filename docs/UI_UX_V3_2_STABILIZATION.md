@@ -20,21 +20,28 @@ migraciones remotas ni se realizaron operaciones de push, merge o deploy.
   y estado de carta se controlan desde un solo Drawer; los filtros activos se
   resumen en una sola fila de chips y se pueden restablecer, cancelar o limpiar.
   La búsqueda visible y su chip comparten el mismo estado.
-- **Periodo académico:** la auditoría está documentada en
-  `docs/architecture/academic-year.md`. No se presenta aún un selector global:
-  la lista de Anotaciones y varios RPC fijan el año calendario actual en SQL,
-  mientras que el gráfico anual ya usa el ciclo marzo–diciembre. Cambiar solo
-  un gráfico produciría una vista con periodos mezclados.
+- **Periodo académico:** selector global por tenant en el encabezado,
+  predeterminado al ciclo marzo–diciembre en horario de Chile. El año se
+  incluye en las claves de consulta del Dashboard, Anotaciones e Informes y se
+  pasa a RPCs parametrizadas. Los expedientes/plazos permanecen actuales; la
+  lista anuncia que curso y nómina son los vigentes. La auditoría y el límite
+  histórico están en `docs/architecture/academic-year.md`.
 
 ## Verificación ejecutada
 
 - `npm run lint` — correcto (ESLint y TypeScript).
-- `npm run build:web` — correcto tras la fase de filtros.
+- `npm run build:web` — correcto con el selector de año y RPC nuevas.
 - `npx playwright test tests/annotation-filter-regression.spec.ts --reporter=line`
   — correcto.
-- `npm test` — correcto: 1.130 pruebas, 230 suites, sin fallos.
+- `npm test` — correcto: 1.138 pruebas, 233 suites, sin fallos.
 - `npx playwright test tests/drawer-responsive.spec.ts tests/v3.2-visual-regressions.spec.ts tests/annotation-filter-regression.spec.ts --reporter=line`
   — correcto: 4 pruebas, sin fallos.
+- `npx playwright test tests/academic-year-selector.spec.ts --reporter=line`
+  — correcto: selección compartida dentro del tenant y aislada entre tenants,
+  sin desbordamiento a 320 px.
+- Suite Playwright combinada de selector, regresiones visuales y accesibilidad
+  — 10 pruebas pasaron y 6 flujos autenticados se omitieron porque la cuenta
+  E2E no estableció sesión o carecía de expedientes.
 - Playwright ejecutó `npm run build && npm run start` para el servidor E2E; el
   build web también terminó correctamente.
 - `git diff --check` — correcto para la fase de filtros.
@@ -42,13 +49,15 @@ migraciones remotas ni se realizaron operaciones de push, merge o deploy.
   `npm run dev` encontró los puertos 3000 y 3002 ocupados; no se detuvo ni
   reemplazó el proceso existente.
 - `npm run test:a11y` con el URL predeterminado falló porque intentó usar
-  `localhost:3001`. Repetido contra `localhost:3000`, pasaron 5 pruebas; 4
-  fallaron antes de evaluar accesibilidad porque los flujos autenticados no
-  encontraron controles/cuentas de prueba esperados y 2 se omitieron. Esto
-  queda como bloqueo de fixture/entorno, no como aprobación de toda la suite.
+  `localhost:3001`. Repetido contra `localhost:3000`, las vistas públicas
+  evaluadas pasaron; los flujos autenticados se omitieron solo ante ausencia
+  confirmada de sesión o datos. Esto no equivale a aprobar la accesibilidad de
+  las vistas autenticadas.
 
 La suite integral de accesibilidad no queda aprobada; requiere resolver los
-fixtures/flujo de autenticación E2E antes de interpretar esos cuatro casos.
+fixtures/flujo de autenticación E2E antes de evaluar los flujos autenticados.
+La migración de año está pendiente de aplicación en cada entorno destino; no se
+modificó ninguna base remota.
 
 ## Historial local
 

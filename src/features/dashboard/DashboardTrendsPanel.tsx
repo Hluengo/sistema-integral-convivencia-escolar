@@ -31,6 +31,7 @@ type TrendMode = "cases" | "annotations";
 
 interface DashboardTrendsPanelProps {
   causas: Causa[];
+  schoolYear?: number;
   annotationTrends?: AnnotationTrendRecord[];
   annotationTrendLoading?: boolean;
   annotationTrendError?: Error | null;
@@ -173,6 +174,7 @@ function SummaryMetric({
 
 export default function DashboardTrendsPanel({
   causas,
+  schoolYear,
   annotationTrends = [],
   annotationTrendLoading = false,
   annotationTrendError = null,
@@ -186,8 +188,9 @@ export default function DashboardTrendsPanel({
         annotationTrends,
         undefined,
         TREND_MONTH_COUNT,
+        schoolYear,
       ),
-    [causas, annotationTrends],
+    [causas, annotationTrends, schoolYear],
   );
   const observedPoints = summary.points.filter((point) => point.isObserved);
   const activeModeTotals = getModeTotals(observedPoints, mode);

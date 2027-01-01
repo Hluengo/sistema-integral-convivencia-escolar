@@ -99,6 +99,7 @@ interface AnotacionesStudentTableProps {
   studentsError?: boolean;
   onRetry?: () => void;
   periodLabel?: string;
+  schoolYear?: number;
 }
 
 function getEffectiveNegCount(s: { annotations_count: number }): number {
@@ -154,6 +155,7 @@ export default memo(function AnotacionesStudentTable({
   studentsError = false,
   onRetry,
   periodLabel,
+  schoolYear,
 }: AnotacionesStudentTableProps) {
   const [selectedCourseId, setSelectedCourseId] = useState("");
   const [selectedCartaStatus, setSelectedCartaStatus] = useState("");
@@ -245,6 +247,7 @@ export default memo(function AnotacionesStudentTable({
         cartaStatuses,
         privacyMode,
         scope,
+        schoolYear,
       });
       exportMenuRef.current?.removeAttribute("open");
     } catch (error: unknown) {

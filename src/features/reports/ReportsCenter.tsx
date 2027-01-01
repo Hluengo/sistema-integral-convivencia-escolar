@@ -16,12 +16,13 @@ import {
 } from "../../shared/ui/charts";
 import { formatChileDateTime } from "../../shared/lib/dateTime";
 import { useAuthStore } from "../../shared/lib/stores/authStore";
+import { useAcademicYearStore } from "../../shared/lib/stores/academicYearStore";
 import {
   fetchAnnualAnnotationTrends,
   fetchAnnotationStageCounts,
 } from "../../shared/api/services/annotations.service";
 import { fetchUsageStats } from "../../shared/api/services/admin.service";
-import { getCurrentSchoolYear } from "../../shared/lib/dateUtils";
+import { getAcademicYear } from "../../shared/lib/academicYear";
 import {
   createReportHistory,
   fetchReportHistory,
@@ -105,6 +106,10 @@ export default function ReportsCenter({ causas }: { causas: Causa[] }) {
   >("expedientes");
   const queryClient = useQueryClient();
   const tenantId = useAuthStore((state) => state.tenantId);
+  const storedSchoolYear = useAcademicYearStore((state) =>
+    tenantId ? state.selectedYearByTenant[tenantId] : undefined,
+  );
+  const selectedSchoolYear = storedSchoolYear ?? getAcademicYear();
   const history = useQuery({
     queryKey: ["reports", "history", tenantId],
     queryFn: fetchReportHistory,
@@ -117,21 +122,20 @@ export default function ReportsCenter({ causas }: { causas: Causa[] }) {
     retry: false,
   });
   const annotationTrend = useQuery({
-    queryKey: [
-      "reports",
-      "annotations",
-      "trend",
-      tenantId,
-      getCurrentSchoolYear(),
-    ],
-    queryFn: () =>
-      fetchAnnualAnnotationTrends(getCurrentSchoolYear(), tenantId),
+    queryKey: ["reports", "annotations", "trend", tenantId, selectedSchoolYear],
+    queryFn: () => fetchAnnualAnnotationTrends(selectedSchoolYear, tenantId),
     enabled: Boolean(tenantId),
     retry: false,
   });
   const annotationStages = useQuery({
-    queryKey: ["reports", "annotations", "stages", tenantId],
-    queryFn: fetchAnnotationStageCounts,
+    queryKey: [
+      "reports",
+      "annotations",
+      "stages",
+      tenantId,
+      selectedSchoolYear,
+    ],
+    queryFn: () => fetchAnnotationStageCounts(selectedSchoolYear),
     enabled: Boolean(tenantId),
     retry: false,
   });
@@ -242,7 +246,7 @@ export default function ReportsCenter({ causas }: { causas: Causa[] }) {
       <PageHeader
         eyebrow="Reportes · Gestión institucional"
         title="Centro de reportes"
-        description="Dashboard, expedientes y métricas con filtros auditables."
+        description={`Dashboard, expedientes y métricas · anotaciones del año académico ${selectedSchoolYear}`}
         action={
           <Button
             onClick={() => exportMutation.mutate()}
@@ -495,7 +499,7 @@ export default function ReportsCenter({ causas }: { causas: Causa[] }) {
         >
           <div className="mb-5">
             <p className="font-semibold text-secondary-700 text-xs uppercase tracking-[0.14em]">
-              Anotaciones · ciclo escolar {getCurrentSchoolYear()}
+              Anotaciones · año académico {selectedSchoolYear}
             </p>
             <h3
               id="reports-annotations-title"

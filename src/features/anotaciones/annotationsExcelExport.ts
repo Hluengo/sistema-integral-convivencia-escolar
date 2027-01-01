@@ -142,9 +142,12 @@ export function buildAnnotationsSheetData(
   rows: AnnotationExportRow[],
   scope: AnnotationExportScope,
   generatedAt: Date,
+  schoolYear?: number,
 ): SheetData {
   const scopeLabel = getAnnotationExportLabel(scope);
   const emptyCells = Array.from({ length: 8 }, () => null);
+  const schoolYearLabel =
+    schoolYear === undefined ? "" : ` · Año académico: ${schoolYear}`;
   const header = [
     "Estudiante",
     "RUT",
@@ -198,7 +201,7 @@ export function buildAnnotationsSheetData(
     ],
     [
       {
-        value: `Alcance: ${scopeLabel} · ${rows.length} estudiante${rows.length === 1 ? "" : "s"} · Generado: ${generatedAt.toLocaleString("es-CL")}`,
+        value: `Alcance: ${scopeLabel} · ${rows.length} estudiante${rows.length === 1 ? "" : "s"}${schoolYearLabel} · Generado: ${generatedAt.toLocaleString("es-CL")}`,
         columnSpan: 9,
         backgroundColor: "#E8EEF5",
         textColor: "#334155",
@@ -216,6 +219,7 @@ export function buildAnnotationsSheetData(
 export function buildAnnotationExportFileName(
   scope: AnnotationExportScope,
   generatedAt: Date,
+  schoolYear?: number,
 ): string {
   const date = [
     generatedAt.getFullYear(),
@@ -228,7 +232,9 @@ export function buildAnnotationExportFileName(
       : scope === "all"
         ? "lista-completa"
         : scope;
-  return `anotaciones_${scopeSlug}_${date}.xlsx`;
+  const schoolYearSlug =
+    schoolYear === undefined ? "" : `_ano-escolar-${schoolYear}`;
+  return `anotaciones_${scopeSlug}${schoolYearSlug}_${date}.xlsx`;
 }
 
 export async function downloadAnnotationsExcel(params: {
@@ -236,6 +242,7 @@ export async function downloadAnnotationsExcel(params: {
   cartaStatuses: Record<string, string[]>;
   privacyMode: boolean;
   scope: AnnotationExportScope;
+  schoolYear?: number;
   generatedAt?: Date;
 }): Promise<void> {
   const generatedAt = params.generatedAt ?? new Date();
@@ -244,7 +251,12 @@ export async function downloadAnnotationsExcel(params: {
     params.cartaStatuses,
     params.privacyMode,
   );
-  const sheetData = buildAnnotationsSheetData(rows, params.scope, generatedAt);
+  const sheetData = buildAnnotationsSheetData(
+    rows,
+    params.scope,
+    generatedAt,
+    params.schoolYear,
+  );
   const { default: writeExcelFile } = await import("write-excel-file/browser");
 
   await writeExcelFile(
@@ -261,5 +273,7 @@ export async function downloadAnnotationsExcel(params: {
       fontFamily: "Aptos",
       fontSize: 10,
     },
-  ).toFile(buildAnnotationExportFileName(params.scope, generatedAt));
+  ).toFile(
+    buildAnnotationExportFileName(params.scope, generatedAt, params.schoolYear),
+  );
 }
