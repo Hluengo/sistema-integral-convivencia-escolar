@@ -22,7 +22,9 @@ interface UIState {
 }
 
 function readSidebarCollapsed(): boolean {
-  if (typeof window === "undefined") return false;
+  if (typeof window === "undefined" || typeof localStorage === "undefined") {
+    return false;
+  }
   try {
     const raw = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
     return raw === "true";
@@ -41,10 +43,12 @@ export const useUIStore = create<UIState>((set) => ({
   setCurrentView: (view) => set({ currentView: view }),
   setIsSidebarCollapsed: (v) => {
     set({ isSidebarCollapsed: v });
-    try {
-      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(!!v));
-    } catch {
-      // localStorage no disponible o denegado; la preferencia solo dura la sesión.
+    if (typeof window !== "undefined" && typeof localStorage !== "undefined") {
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(!!v));
+      } catch {
+        // localStorage no disponible o denegado; la preferencia solo dura la sesión.
+      }
     }
   },
   setMobileShowDetail: (v) => set({ mobileShowDetail: v }),
@@ -67,13 +71,17 @@ export const useUIStore = create<UIState>((set) => ({
  */
 function initialViewFromPathname(): SidebarView {
   if (typeof window === "undefined") return "dashboard";
-  const { pathname } = window.location;
-  if (pathname.startsWith("/expedientes")) return "causas";
-  if (pathname.startsWith("/anotaciones")) return "anotaciones";
-  if (pathname.startsWith("/alumnos")) return "alumnos";
-  if (pathname.startsWith("/informes")) return "informes";
-  if (pathname.startsWith("/reportes")) return "reportes";
-  if (pathname.startsWith("/admin")) return "admin";
-  if (pathname.startsWith("/plataforma")) return "platform";
+  try {
+    const { pathname } = window.location;
+    if (pathname.startsWith("/expedientes")) return "causas";
+    if (pathname.startsWith("/anotaciones")) return "anotaciones";
+    if (pathname.startsWith("/alumnos")) return "alumnos";
+    if (pathname.startsWith("/informes")) return "informes";
+    if (pathname.startsWith("/reportes")) return "reportes";
+    if (pathname.startsWith("/admin")) return "admin";
+    if (pathname.startsWith("/plataforma")) return "platform";
+  } catch {
+    // window.location no disponible; usar dashboard por defecto.
+  }
   return "dashboard";
 }

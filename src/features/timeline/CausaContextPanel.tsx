@@ -59,13 +59,13 @@ export default function CausaContextPanel({
   };
   const documentedItems = useMemo(
     () =>
-      causa.checklistDebidoProceso.filter(
+      (causa.checklistDebidoProceso ?? []).filter(
         (item) => Boolean(item.documentoNombre),
       ),
     [causa.checklistDebidoProceso],
   );
   const bitacoraConDocumento = useMemo(
-    () => causa.bitacora.filter((entry) => Boolean(entry.documentoAdjunto)),
+    () => (causa.bitacora ?? []).filter((entry) => Boolean(entry.documentoAdjunto)),
     [causa.bitacora],
   );
 
