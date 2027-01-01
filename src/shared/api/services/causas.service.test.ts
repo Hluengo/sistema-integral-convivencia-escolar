@@ -583,13 +583,15 @@ describe("createCausa", () => {
   });
 
   it("genera id correlativo cuando el preferido ya existe", async () => {
+    const year = new Date().getFullYear();
+    const occupiedId = `DC-${year}-003`;
     const result = await withCausasMocks(
       {
         resultForTable: (table) => {
           if (table === "causas") {
             // La primera consulta (maybeSingle) devuelve el id preferido ocupado,
             // la segunda (todos los id) permite calcular el correlativo.
-            return { data: [{ id: "DC-2026-003" }], error: null };
+            return { data: [{ id: occupiedId }], error: null };
           }
           return { data: null, error: null };
         },
@@ -597,13 +599,13 @@ describe("createCausa", () => {
       async () => {
         const { createCausa } = await import("./causas.service");
         const causa = {
-          ...(makeCausaRow({ id: "DC-2026-003" }) as unknown as Causa),
+          ...(makeCausaRow({ id: occupiedId }) as unknown as Causa),
           estadoActual: "Recepción de Denuncia" as Causa["estadoActual"],
         };
         return createCausa(causa, "tenant-1");
       },
     );
-    assert.equal(result, `DC-${new Date().getFullYear()}-004`);
+    assert.equal(result, `DC-${year}-004`);
   });
 
   it("retorna false cuando falla la inserción", async () => {
