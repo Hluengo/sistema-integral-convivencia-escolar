@@ -177,7 +177,7 @@ export function buildNotificacionHito(
       "Se informa formalmente al estudiante y al apoderado sobre la apertura del procedimiento disciplinario dentro de plazo reglamentario.",
     completado: true,
     fechaCompletado: nowDateOnly(),
-    requeridoPor: base?.requeridoPor || "Circular 482",
+    requeridoPor: base?.requeridoPor || "Reglamento Interno",
     registradoPor: snapshot.emittedBy,
     observaciones: `Notificación de inicio de indagación emitida con fecha ${snapshot.emissionDate}. Apoderado/a: ${snapshot.apoderadoName?.trim() || "No registrado"}. Encargado/a de indagación: ${snapshot.emittedBy?.trim() || "No registrado"}.`,
   };

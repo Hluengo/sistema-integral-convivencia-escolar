@@ -265,7 +265,7 @@ async function hydrateChecklistSummaries(causas: Causa[]): Promise<void> {
       descripcion: "",
       completado: row.completado,
       fechaCompletado: row.fecha_completado || undefined,
-      requeridoPor: "Circular 482",
+      requeridoPor: "Reglamento Interno",
     });
     checklistByCausa.set(row.causa_id, items);
   }

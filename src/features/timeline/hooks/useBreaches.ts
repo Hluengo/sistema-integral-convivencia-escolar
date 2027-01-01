@@ -15,14 +15,11 @@ import {
 } from "@/shared/lib/legalCompliance";
 
 /**
- * Lógica pura de detección de brechas de debido proceso (Circular 482 / Ley 21809).
+ * Lógica pura de detección de brechas de debido proceso (ley y reglamento aplicables).
  * Separada del hook para poder testearla sin infraestructura de rendering.
  */
 export function computeBreaches(causa: Causa, today?: string): string[] {
   const result: string[] = [];
-  const hasResguardo = causa.checklistDebidoProceso.find(
-    (c) => c.id === "chk_inv_2",
-  )?.completado;
   const hasAcompanamiento = causa.checklistDebidoProceso.find(
     (c) => c.id === "chk_seg_1",
   )?.completado;
@@ -38,11 +35,10 @@ export function computeBreaches(causa: Causa, today?: string): string[] {
     (causa.tipoInfraccion === "Grave" ||
       causa.tipoInfraccion === "Muy Grave" ||
       causa.tipoInfraccion === "Gravísima") &&
-    !hasResguardo &&
     isInInvestigacionOrBeyond
   ) {
     result.push(
-      `Alerta de Resguardo: El expediente se clasifica como Falta ${causa.tipoInfraccion} pero no se ha decretado el 'Decreto de Apoyos y Medidas de Resguardo' (chk_inv_2) para proteger la integridad del menor según la Circular 482.`,
+      `Revisión de resguardo: Verifique y registre la evaluación de medidas de protección y sus respaldos para el expediente clasificado como falta ${causa.tipoInfraccion}. La recopilación de evidencias no acredita por sí sola una medida de resguardo.`,
     );
   }
 
@@ -62,7 +58,7 @@ export function computeBreaches(causa: Causa, today?: string): string[] {
     causa.estadoActual === EstadoCausa.MEDIACION_EN_DESARROLLO
   ) {
     result.push(
-      "Contradicción Procedimental: El caso compromete Aula Segura (Ley 21.128), lo cual es legalmente incompatible con derivaciones o procesos de mediación activa.",
+      "Revisión procedimental: Verifique la procedencia de la mediación y las medidas de protección según los hechos, la normativa y el Reglamento Interno aplicables.",
     );
   }
 
@@ -135,9 +131,7 @@ export function computeBreaches(causa: Causa, today?: string): string[] {
     );
   }
 
-  // Priorizar medidas formativas sobre disciplinarias: si el expediente declara
-  // medidas ejecutadas pero ninguna formativa, se contraviene el enfoque
-  // formativo de la Circular 482.
+  // Recordatorio de revisión de apoyos, sin presumir una infracción legal.
   const medidas = causa.medidasEjecutadas ?? [];
   const hasMedidaDisciplinaria = medidas.some((m) =>
     /amonestaci|suspensi|expulsi|derivaci|compromiso/i.test(m),
@@ -153,7 +147,7 @@ export function computeBreaches(causa: Causa, today?: string): string[] {
       causa.estadoActual === EstadoCausa.CAUSA_CERRADA)
   ) {
     result.push(
-      "ALERTA LEGAL: Se aplicaron medidas disciplinarias sin registrar medidas formativas previas; la Circular 482 exige priorizar el enfoque formativo antes de sancionar.",
+      "Revisión de apoyos: Se registraron medidas disciplinarias sin identificar medidas formativas. Verifique los apoyos pertinentes y sus respaldos de acuerdo con el caso y el Reglamento Interno.",
     );
   }
 

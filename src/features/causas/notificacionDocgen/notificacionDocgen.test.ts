@@ -184,12 +184,12 @@ describe("tipos de la notificación", () => {
     assert.ok(!isNotificationContent({}));
   });
 
-  it("la plantilla base está alineada a Circular 482 y al debido proceso", () => {
+  it("la plantilla base presenta el debido proceso", () => {
     assert.equal(NOTIFICACION_TITLE, "Notificación de Inicio de Indagación");
     assert.equal(NOTIFICATION_SECTIONS.length, 8);
     assert.match(
       DEFAULT_NOTIFICATION_CONTENT.fundamentoProcedimiento,
-      /Circular N\.º 482/,
+      /normativa y al Reglamento Interno/,
     );
     assert.match(
       DEFAULT_NOTIFICATION_CONTENT.garantiasDebidoProceso,

@@ -54,17 +54,17 @@ describe("computeBreaches", () => {
     assert.deepEqual(computeTestBreaches(causa), []);
   });
 
-  it("alerta de resguardo para falta grave sin chk_inv_2 en fase avanzada", () => {
+  it("recuerda revisar el resguardo para falta grave en fase avanzada", () => {
     const causa = makeCausa({
       tipoInfraccion: "Grave",
       estadoActual: "En Proceso de Indagación" as EstadoCausa,
     });
     const breaches = computeTestBreaches(causa);
-    assert.ok(breaches.some((b) => b.includes("Alerta de Resguardo")));
-    assert.ok(breaches.some((b) => b.includes("Falta Grave")));
+    assert.ok(breaches.some((b) => b.includes("Revisión de resguardo")));
+    assert.ok(breaches.some((b) => b.includes("falta Grave")));
   });
 
-  it("no alerta resguardo si chk_inv_2 está completado", () => {
+  it("la recopilación de evidencias no acredita una medida de resguardo", () => {
     const causa = makeCausa({
       tipoInfraccion: "Gravísima",
       estadoActual: "En Proceso de Indagación" as EstadoCausa,
@@ -73,8 +73,8 @@ describe("computeBreaches", () => {
       ]),
     });
     assert.ok(
-      !computeTestBreaches(causa).some((b) =>
-        b.includes("Alerta de Resguardo"),
+      computeTestBreaches(causa).some((b) =>
+        b.includes("recopilación de evidencias no acredita"),
       ),
     );
   });
@@ -83,7 +83,7 @@ describe("computeBreaches", () => {
     const causa = makeCausa({ tipoInfraccion: "Grave" });
     assert.ok(
       !computeTestBreaches(causa).some((b) =>
-        b.includes("Alerta de Resguardo"),
+        b.includes("Revisión de resguardo"),
       ),
     );
   });
@@ -122,7 +122,7 @@ describe("computeBreaches", () => {
     });
     assert.ok(
       computeTestBreaches(causa).some((b) =>
-        b.includes("Contradicción Procedimental"),
+        b.includes("Revisión procedimental"),
       ),
     );
   });
@@ -216,7 +216,7 @@ describe("computeBreaches", () => {
     const breaches = computeTestBreaches(causa);
     // Resguardo + denuncia confidencial + plazo de investigación vencido
     assert.ok(breaches.length >= 3);
-    assert.match(breaches[0], /Alerta de Resguardo/);
+    assert.match(breaches[0], /Revisión de resguardo/);
   });
 
   it("alerta por resolución ejecutoriada sin informar derecho a apelación", () => {
@@ -251,7 +251,7 @@ describe("computeBreaches", () => {
     });
     assert.ok(
       computeTestBreaches(causa).some((b) =>
-        b.includes("medidas formativas previas"),
+        b.includes("medidas formativas"),
       ),
     );
   });
@@ -266,7 +266,7 @@ describe("computeBreaches", () => {
     });
     assert.ok(
       !computeTestBreaches(causa).some((b) =>
-        b.includes("medidas formativas previas"),
+        b.includes("medidas formativas"),
       ),
     );
   });
@@ -278,7 +278,7 @@ describe("computeBreaches", () => {
     });
     assert.ok(
       !computeTestBreaches(causa).some((b) =>
-        b.includes("medidas formativas previas"),
+        b.includes("medidas formativas"),
       ),
     );
   });

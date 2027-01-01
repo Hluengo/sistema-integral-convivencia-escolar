@@ -28,7 +28,7 @@ Sistema SaaS multi-tenant para la gestión integral de convivencia escolar en es
 
 ## Objetivos Clave
 
-1. **Cumplimiento legal**: Garantizar el debido proceso según Circular 482 (2018) y Ley 21.809 (2026)
+1. **Cumplimiento legal**: Apoyar el registro del debido proceso según la normativa y el Reglamento Interno aplicables
 2. **Multi-tenant**: Aislar datos entre establecimientos educacionales
 3. **AI asistida**: Asesoría legal, drafts de documentos, auditoría de procesos
 4. **Documentos profesionales**: Generación de cartas disciplinarias, informes y resoluciones
