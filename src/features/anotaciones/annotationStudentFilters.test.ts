@@ -6,6 +6,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  ANNOTATION_FILTER_OPTIONS,
+  getAnnotationEmptyMessage,
   getAnnotationRange,
   matchesCartaStatusFilter,
   matchesAnnotationFilter,
@@ -15,6 +17,61 @@ import {
 } from "./annotationStudentFilters";
 
 describe("annotationStudentFilters", () => {
+  it("expone Todos y nombra el alcance disciplinario de Con registro", () => {
+    assert.deepEqual(
+      ANNOTATION_FILTER_OPTIONS.map(({ key, label }) => [key, label]),
+      [
+        ["todos", "Todos"],
+        ["con_registro", "Con registro disciplinario"],
+        ["sin_carta", "Sin carta"],
+        ["amonestacion", "Amonestación"],
+        ["compromiso", "Compromiso"],
+        ["derivacion", "Derivación"],
+      ],
+    );
+  });
+
+  it("distingue conjunto vacío, filtro disciplinario sin coincidencias y filtros generales", () => {
+    assert.equal(
+      getAnnotationEmptyMessage({
+        studentCount: 0,
+        filteredCount: 0,
+        activeFilter: "todos",
+        hasSearchOrCourseFilter: false,
+      }),
+      "No hay estudiantes registrados para este periodo.",
+    );
+    assert.equal(
+      getAnnotationEmptyMessage({
+        studentCount: 807,
+        filteredCount: 0,
+        activeFilter: "con_registro",
+        hasSearchOrCourseFilter: false,
+      }),
+      "No hay estudiantes con registros disciplinarios para el periodo seleccionado.",
+    );
+    assert.equal(
+      getAnnotationEmptyMessage({
+        studentCount: 807,
+        filteredCount: 0,
+        activeFilter: "todos",
+        hasSearchOrCourseFilter: true,
+      }),
+      "No se encontraron estudiantes con los filtros seleccionados.",
+    );
+  });
+
+  it("Todos incluye estudiantes sin anotaciones positivas, negativas ni carta", () => {
+    assert.equal(matchesAnnotationFilter({ annotations_count: 0 }, "todos"), true);
+    assert.equal(
+      matchesAnnotationFilter(
+        { annotations_count: 0, effective_letter_type: null },
+        "con_registro",
+      ),
+      false,
+    );
+  });
+
   it("incluye en Con Registro a estudiantes Sin Carta desde una anotación negativa", () => {
     const range = getAnnotationRange("con_registro");
 
