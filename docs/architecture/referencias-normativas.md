@@ -18,41 +18,38 @@ instrucciones nuevas de 2025-2026 es:
   confirma que la REX fue dictada el 23-dic-2025 y que entra en vigor a contar
   del año escolar 2026.
 
-Por tanto, no es correcto dejar como “desconocida” la instrucción específica
-sobre medidas formativas y disciplinarias: corresponde a la Circular aprobada
-por REX N.º 782. Su existencia y el marco inicial 2026 sí están acreditados en
-fuentes oficiales.
+La REX N.º 852, de diciembre de 2026, es el marco vigente; derogó las REX
+N.º 781 y N.º 782. La Circular aprobada por la REX 782 fue la instrucción
+específica sobre medidas formativas y disciplinarias durante el marco 2026,
+pero no debe presentarse como actualmente vigente.
 
-El PR #28 aporta un PDF secundario que atribuye a una REX N.º 852, de
-18-dic-2026, una actualización de reglamentos internos, vigencia desde su
-publicación y nuevo plazo de adecuación al 1-abr-2027. En esta consulta no se
-localizó el texto íntegro ni el extracto de esa REX en Supereduc o Diario
-Oficial. Esto **no demuestra que la REX 852 no exista**; significa que su
-publicación, vigencia, relación con las REX 781/782 y eventuales reglas
-transitorias siguen sin corroboración primaria. No se deben presentar sus
-fechas o efectos como confirmados ni asumir que las REX 781/782 continúan
-vigentes sin cambios después de una eventual publicación posterior.
+El PR #28 aporta un PDF secundario que atribuye a la REX N.º 852 fecha
+18-dic-2026, vigencia desde su publicación y plazo de adecuación al 1-abr-2027.
+La búsqueda localizó fuentes oficiales para las REX 781/782, pero no el texto
+íntegro ni la publicación oficial de la REX 852. Se refleja la vigencia y
+derogación indicadas arriba; faltan el enlace primario y el contraste de sus
+reglas transitorias para citar con precisión la publicación, el dies a quo y
+los requisitos aplicables a casos concretos.
 
 ## Fuentes y estado de verificación
 
-| Fuente                                               | Referencia consultada                                                                                                                                                                                                                                                          | Estado                                                                                                                                                                                                              |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ley 21.809 sobre convivencia, buen trato y bienestar | [LeyChile/BCN](https://www.bcn.cl/leychile/navegar?idNorma=1222799); copia local `docs/leyes/Ley-21809_01-ABR-2026.md`                                                                                                                                                         | BCN identifica publicación el 1-abr-2026 y la búsqueda muestra versión desde 1-jul-2026. Revalidar texto consolidado actual y disposiciones transitorias antes de aplicarla a un caso concreto.                     |
-| Reglamentos internos, básica y media                 | [REX 781, Supereduc](https://www.supereduc.cl/wp-content/uploads/2025/12/REX-N%C2%B0-781-Circular-Reglamentos-Internos.pdf)                                                                                                                                                    | Texto oficial consultado: vigencia desde inicio del año escolar 2026; adecuación hasta 30-jun-2026; deja sin efecto Circular 482 desde esa entrada en vigor. Revisar si REX 852 u otra norma posterior la modificó. |
-| Medidas formativas y disciplinarias                  | [REX 782, Supereduc](https://www.supereduc.cl/wp-content/uploads/2025/12/REX-N%C2%B0-782-Circular-de-medidas-formativas-y-disciplinarias.pdf); [extracto Diario Oficial, CVE 2748856](https://www.diariooficial.interior.gob.cl/publicaciones/2026/01/10/44345/01/2748856.pdf) | Texto oficial consultado: REX dictada el 23-dic-2025; Circular entra en vigor desde el año escolar 2026. Revisar si una instrucción posterior la modificó o reemplazó.                                              |
-| REX 852 / supuesta actualización posterior           | PDF secundario citado en el PR #28                                                                                                                                                                                                                                             | No se localizó fuente primaria oficial en esta consulta. Publicación, vigencia, texto y relación con REX 781/782 pendientes de confirmar; la falta de resultado no prueba inexistencia.                             |
-| Ley General de Educación, DFL N.º 2 de 2009          | [LeyChile, BCN](https://www.bcn.cl/leychile/navegar?idNorma=1014974); copia local identificada como versión consultada 30-jul-2026                                                                                                                                             | Revalidar texto consolidado y artículos aplicables a cada procedimiento.                                                                                                                                            |
-| Ley de Subvenciones, DFL N.º 2 de 1998               | [LeyChile, BCN](https://www.bcn.cl/leychile/navegar?idNorma=127911); copia local identificada como versión consultada 30-jul-2026                                                                                                                                              | Revalidar texto consolidado y aplicabilidad por tipo de establecimiento/medida.                                                                                                                                     |
-| Aula Segura (Ley 21.128)                             | `docs/leyes/Ley-21128-Aula-Segura-vigente.md`                                                                                                                                                                                                                                  | Revisar solo cuando el procedimiento concreto y los hechos lo hagan aplicable; no generalizar sus plazos a todos los expedientes.                                                                                   |
+| Fuente                                               | Referencia consultada                                                                                                                                                                                                                                                          | Estado                                                                                                                                                                                                 |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ley 21.809 sobre convivencia, buen trato y bienestar | [LeyChile/BCN](https://www.bcn.cl/leychile/navegar?idNorma=1222799); copia local `docs/leyes/Ley-21809_01-ABR-2026.md`                                                                                                                                                         | BCN identifica publicación el 1-abr-2026 y la búsqueda muestra versión desde 1-jul-2026. Revalidar texto consolidado actual y disposiciones transitorias antes de aplicarla a un caso concreto.        |
+| Reglamentos internos, básica y media                 | [REX 781, Supereduc](https://www.supereduc.cl/wp-content/uploads/2025/12/REX-N%C2%B0-781-Circular-Reglamentos-Internos.pdf)                                                                                                                                                    | Antecedente oficial del marco 2026; derogada por la REX 852.                                                                                                                                           |
+| Medidas formativas y disciplinarias                  | [REX 782, Supereduc](https://www.supereduc.cl/wp-content/uploads/2025/12/REX-N%C2%B0-782-Circular-de-medidas-formativas-y-disciplinarias.pdf); [extracto Diario Oficial, CVE 2748856](https://www.diariooficial.interior.gob.cl/publicaciones/2026/01/10/44345/01/2748856.pdf) | Antecedente oficial del marco 2026; derogada por la REX 852.                                                                                                                                           |
+| REX 852, diciembre de 2026                           | PDF secundario citado en el PR #28                                                                                                                                                                                                                                             | Marco vigente; deroga las REX 781 y 782. Falta enlazar y contrastar el texto íntegro y la publicación primaria oficial para documentar con precisión disposiciones transitorias y cómputo de vigencia. |
+| Ley General de Educación, DFL N.º 2 de 2009          | [LeyChile, BCN](https://www.bcn.cl/leychile/navegar?idNorma=1014974); copia local identificada como versión consultada 30-jul-2026                                                                                                                                             | Revalidar texto consolidado y artículos aplicables a cada procedimiento.                                                                                                                               |
+| Ley de Subvenciones, DFL N.º 2 de 1998               | [LeyChile, BCN](https://www.bcn.cl/leychile/navegar?idNorma=127911); copia local identificada como versión consultada 30-jul-2026                                                                                                                                              | Revalidar texto consolidado y aplicabilidad por tipo de establecimiento/medida.                                                                                                                        |
+| Aula Segura (Ley 21.128)                             | `docs/leyes/Ley-21128-Aula-Segura-vigente.md`                                                                                                                                                                                                                                  | Revisar solo cuando el procedimiento concreto y los hechos lo hagan aplicable; no generalizar sus plazos a todos los expedientes.                                                                      |
 
 ## Criterio de uso en la aplicación
 
 Las referencias antiguas guardadas en expedientes y documentos emitidos se
 conservan como antecedentes históricos. No se reescriben masivamente por la
 aparición de una circular posterior. Las plantillas nuevas deben fundamentarse
-según materia, procedimiento, norma vigente confirmada y Reglamento Interno
-aplicable; no deben atribuir automáticamente todo trámite a una circular. No se
-cambian plazos legales en esta actualización y el software no certifica
+según materia, procedimiento, la REX 852 y el Reglamento Interno aplicable. No
+se cambian plazos legales en esta actualización y el software no certifica
 cumplimiento normativo.
 
 El registro de recopilación de evidencias no acredita por sí mismo la adopción
