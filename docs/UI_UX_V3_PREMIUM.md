@@ -29,10 +29,14 @@ expedientes ni reglas de debido proceso. No hubo despliegue.
 - Dirección: **Premium Institutional SaaS**. El shell marino diferencia
   navegación de trabajo; el área perla y las superficies blancas preservan
   legibilidad documental.
-- La barra lateral pasa a `navy-900` (248 px expandida, 72 px colapsada), con
+- La barra lateral pasa a `navy-900` (248 px expandida, 72 px colapsada a partir
+  de 1280 px; en anchuras menores usa el drawer existente), con
   perfil bajo la identidad, estado activo marino, texto claro y acceso móvil.
 - El Header queda en 64 px, blanco y con borde fino. El buscador existente
   mantiene su alcance de expedientes; `Ctrl K` / `⌘K` enfoca el campo.
+- En tablets y ventanas intermedias, el sidebar persistente se reemplaza por el
+  drawer accesible hasta 1279 px, reservando ancho para el trabajo. La identidad
+  del establecimiento usa contraste claro sobre navy y admite nombres largos.
 - El login conserva el flujo actual y el logo real. En escritorio usa dos
   columnas; en móvil, una. El fondo exterior ahora es perla y los controles
   del formulario conservan foco visible.
@@ -118,6 +122,7 @@ una validación visual de todos los módulos.
 - [Menú de cuenta móvil sintético](assets/ui-v3/mobile-account-menu-synthetic-390x844.png)
 - [Componentes compartidos y formulario sintético, móvil](assets/ui-v3/shared-components-synthetic-390x844.png)
 - [Componentes compartidos y formulario sintético, escritorio](assets/ui-v3/shared-components-synthetic-1440x900.png)
+- [Sidebar con tipografía de contraste y tenant sintético](assets/ui-v3/sidebar-responsive-synthetic-1280.png)
 
 ## Validación realizada
 

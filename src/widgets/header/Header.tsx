@@ -85,11 +85,11 @@ export default memo(function Header({
 
   return (
     <header className="sticky top-0 z-30 border-border-default border-b bg-white">
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
         {/* Left: Mobile brand + Page title + Global search */}
-        <div className="flex min-w-0 flex-1 items-center gap-4 pl-14 lg:pl-0">
+        <div className="flex min-w-0 flex-1 items-center gap-3 pl-14 xl:gap-4 xl:pl-0">
           {/* Mobile brand */}
-          <div className="flex shrink-0 items-center gap-2 lg:hidden">
+          <div className="flex shrink-0 items-center gap-2 xl:hidden">
             <img
               src={MOBILE_BRAND}
               alt="Escudo Veritas"
@@ -104,7 +104,7 @@ export default memo(function Header({
           {isAuthenticated && (
             <form
               onSubmit={handleSearchSubmit}
-              className="relative hidden min-w-0 max-w-sm flex-1 sm:flex"
+              className="relative hidden min-w-0 max-w-sm flex-1 md:flex"
               aria-label="Búsqueda de expedientes"
             >
               <Search

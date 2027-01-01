@@ -124,12 +124,12 @@ function SidebarBrand({ showText }: { showText: boolean }) {
       )}
       {showText && (
         <div className="min-w-0">
-          <h1 className="truncate font-semibold text-neutral-900 text-sm leading-tight tracking-tight">
+          <h1 className="truncate font-semibold text-white text-sm leading-tight tracking-tight">
             Gestión Integral
           </h1>
           <p
             title={tenantName}
-            className="mt-0.5 truncate font-bold text-xs text-brand-700 uppercase leading-tight tracking-[0.16em]"
+            className="mt-1 line-clamp-2 text-[13px] font-semibold leading-4 text-slate-300"
           >
             {tenantName}
           </p>
@@ -198,7 +198,7 @@ function SidebarContent({
   return (
     <div className="flex h-full flex-col">
       <div
-        className={`flex min-h-[76px] items-center border-white/10 border-b bg-navy-900 ${isCollapsed && !mobile ? "justify-center px-3 py-4" : "gap-3 px-5 py-4"}`}
+        className={`flex min-h-20 items-center border-white/10 border-b bg-navy-900 ${isCollapsed && !mobile ? "justify-center px-3 py-4" : "gap-3 px-5 py-4"}`}
       >
         <SidebarBrand showText={!isCollapsed || mobile} />
         {isCollapsed && !mobile && (
@@ -427,7 +427,7 @@ export default memo(function Sidebar({
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
-        className="fixed top-4 left-4 z-50 flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-navy-800 text-white shadow-sm transition-colors hover:bg-navy-700 active:scale-95 lg:hidden"
+        className="fixed top-4 left-4 z-50 flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-navy-800 text-white shadow-sm transition-colors hover:bg-navy-700 active:scale-95 xl:hidden"
         aria-label="Abrir menú"
         ref={mobileTriggerRef}
       >
@@ -437,7 +437,7 @@ export default memo(function Sidebar({
       {mobileOpen && (
         <button
           type="button"
-          className="fixed inset-0 z-40 cursor-default bg-black/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 cursor-default bg-black/60 backdrop-blur-sm xl:hidden"
           onClick={() => setMobileOpen(false)}
           aria-label="Cerrar menú"
         />
@@ -446,7 +446,7 @@ export default memo(function Sidebar({
       {mobileOpen && (
         <div
           ref={mobileSidebarRef}
-          className="fixed inset-y-0 left-0 z-50 w-[280px] translate-x-0 border-r border-white/10 bg-navy-900 shadow-xl shadow-neutral-950/20 transition-transform duration-200 ease-out-expo lg:hidden"
+          className="fixed inset-y-0 left-0 z-50 w-[280px] translate-x-0 border-r border-white/10 bg-navy-900 shadow-xl shadow-neutral-950/20 transition-transform duration-200 ease-out-expo xl:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Menú móvil"
@@ -468,7 +468,7 @@ export default memo(function Sidebar({
       )}
 
       <aside
-        className={`relative hidden shrink-0 flex-col border-navy-800 border-r bg-navy-900 transition-[width] duration-200 ease-out-expo lg:flex ${
+        className={`relative hidden shrink-0 flex-col border-navy-800 border-r bg-navy-900 transition-[width] duration-200 ease-out-expo xl:flex ${
           isCollapsed ? "w-[72px]" : "w-[248px]"
         }`}
         aria-label="Barra de navegación principal"

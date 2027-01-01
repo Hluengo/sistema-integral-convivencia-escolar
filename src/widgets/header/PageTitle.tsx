@@ -12,7 +12,7 @@ export default function PageTitle({ currentView }: PageTitleProps) {
     VIEW_TITLES.dashboard;
 
   return (
-    <div className="hidden min-w-0 shrink-0 sm:block">
+    <div className="hidden min-w-0 flex-1 sm:block">
       <p className="truncate font-bold text-neutral-900 text-sm leading-tight">
         {viewMeta.title}
       </p>

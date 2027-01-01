@@ -6,7 +6,7 @@ export const VIEW_TITLES: Record<
   SidebarView,
   { title: string; subtitle: string }
 > = {
-  dashboard: { title: "Dashboard", subtitle: "Panel de control ejecutivo" },
+  dashboard: { title: "Panel ejecutivo", subtitle: "Control de gestión" },
   causas: {
     title: "Expedientes",
     subtitle: "Seguimientos y acuerdos activos",

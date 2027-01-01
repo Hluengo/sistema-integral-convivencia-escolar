@@ -395,3 +395,107 @@ test("componentes compartidos mantienen jerarquía, accesibilidad y reflow", asy
     }
   }
 });
+
+test("sidebar usa drawer en tablet y conserva contraste en escritorio", async ({
+  page,
+}) => {
+  const bundle = await build({
+    stdin: {
+      resolveDir: process.cwd(),
+      loader: "tsx",
+      contents: `
+        import React from 'react';
+        import {createRoot} from 'react-dom/client';
+        import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+        import Sidebar from './src/widgets/sidebar/Sidebar';
+        import PageTitle from './src/widgets/header/PageTitle';
+        const client = new QueryClient();
+        client.setQueryData(['institution-settings', null, 'sidebar'], {
+          official_name: 'Colegio de Prueba con un Nombre Institucional Extenso',
+          logo_url: null,
+        });
+        function App() {
+          return <QueryClientProvider client={client}>
+            <div className="flex min-h-dvh bg-surface">
+              <Sidebar currentView="dashboard" onViewChange={()=>{}} isCollapsed={false}
+                onToggleCollapse={()=>{}} activeCount={0} aulaSeguraCount={0} user={null}
+                privacyMode={false} onTogglePrivacyMode={()=>{}} canAccessAdmin={false}
+                canAccessReports={false} canAccessPlatform={false} />
+              <div className="min-w-0 flex-1">
+                <header className="flex h-16 items-center border-b border-border-default bg-white px-4">
+                  <PageTitle currentView="dashboard" />
+                </header>
+                <main className="p-6"><h1>Contenido de trabajo</h1></main>
+              </div>
+            </div>
+          </QueryClientProvider>;
+        }
+        createRoot(document.getElementById('root')).render(<App/>);
+      `,
+    },
+    bundle: true,
+    write: false,
+    platform: "browser",
+    format: "iife",
+    define: { "process.env.NODE_ENV": '"test"' },
+  });
+  const css = readdirSync("dist/assets")
+    .filter((name) => name.startsWith("index-") && name.endsWith(".css"))
+    .map((name) => readFileSync(`dist/assets/${name}`, "utf8"))
+    .join("\n");
+  await page.route("**/*", (route) =>
+    route.request().url() === "https://sidebar-responsive.test/"
+      ? route.fulfill({
+          contentType: "text/html",
+          body: `<!doctype html><html lang="es"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sidebar adaptable</title><style>${css}</style></head><body><div id="root"></div><script>${bundle.outputFiles[0]!.text.replace(/<\/script/gi, "<\\/script")}</script></body></html>`,
+        })
+      : route.abort(),
+  );
+  await page.goto("https://sidebar-responsive.test/");
+  const sidebar = page.locator(
+    'aside[aria-label="Barra de navegación principal"]',
+  );
+  const menuTrigger = page.getByRole("button", { name: "Abrir menú" });
+  for (const width of [390, 1024, 1279, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    const desktopSidebar = width >= 1280;
+    await expect(sidebar).toHaveCSS("display", desktopSidebar ? "flex" : "none");
+    if (desktopSidebar) {
+      await expect(menuTrigger).toBeHidden();
+      await expect(sidebar.getByRole("heading", { name: "Gestión Integral" }))
+        .toHaveCSS("color", "rgb(255, 255, 255)");
+      await expect(sidebar.getByText(
+        "Colegio de Prueba con un Nombre Institucional Extenso",
+        { exact: true },
+      )).toBeVisible();
+      if (width === 1280) {
+        await page.screenshot({
+          path: `artifacts/ui-v2/${stage}/sidebar-responsive-1280.png`,
+          fullPage: true,
+        });
+      }
+    } else {
+      await expect(menuTrigger).toBeVisible();
+      if (width === 1024) {
+        await menuTrigger.click();
+        await expect(
+          page.getByRole("dialog", { name: "Menú móvil" }),
+        ).toBeVisible();
+        await page.screenshot({
+          path: `artifacts/ui-v2/${stage}/sidebar-tablet-drawer-1024.png`,
+          fullPage: true,
+        });
+        await page.keyboard.press("Escape");
+      }
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+      `overflow ${width}`,
+    ).toBe(false);
+  }
+  await page.setViewportSize({ width: 1024, height: 850 });
+  const accessibility = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(accessibility.violations).toEqual([]);
+});

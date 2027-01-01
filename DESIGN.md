@@ -53,7 +53,8 @@ no introducir hex sueltos.
 
 ## Shell
 
-- Sidebar: `navy-900`; expandido 248 px y colapsado 72 px. Identidad
+- Sidebar: `navy-900`; persistente desde 1280 px, expandido 248 px y colapsado
+  72 px. En anchos menores, drawer. Identidad
   institucional y cuenta arriba, grupos de navegación con contraste claro,
   activo en `navy-700`, foco visible y tooltips al colapsar.
 - Header: superficie blanca, borde fino, 64 px; búsqueda existente de
