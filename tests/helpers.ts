@@ -53,6 +53,6 @@ export async function loginAsStaff(page: Page) {
   await expect(
     page
       .getByRole("complementary", { name: "Barra de navegación principal" })
-      .getByText(staffEmail ?? ""),
+      .getByRole("button", { name: /^Cuenta de / }),
   ).toBeVisible({ timeout: 15_000 });
 }

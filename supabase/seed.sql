@@ -115,6 +115,26 @@ ON CONFLICT (id) DO UPDATE SET
   raw_user_meta_data = EXCLUDED.raw_user_meta_data,
   updated_at = now();
 
+-- Supabase Auth can scan these legacy demo users only when token columns are
+-- non-null (current GoTrue versions reject NULL confirmation_token values).
+UPDATE auth.users
+SET confirmation_token = '',
+    recovery_token = '',
+    email_change_token_new = '',
+    email_change = '',
+    email_change_token_current = '',
+    phone_change = '',
+    phone_change_token = '',
+    reauthentication_token = '',
+    email_change_confirm_status = 0
+WHERE id IN (
+  '00000000-0000-4000-9000-000000000001',
+  '00000000-0000-4000-9000-000000000002',
+  '00000000-0000-4000-9000-000000000003',
+  '00000000-0000-4000-9000-000000000004',
+  '00000000-0000-4000-9000-000000000005'
+);
+
 INSERT INTO auth.identities (
   id,
   user_id,
@@ -308,9 +328,9 @@ INSERT INTO public.causas (
   tenant_id
 )
 VALUES
-  ('CAUSA-DEMO-001', 'Estudiante Demo Derivacion', '2 medio B', 'E.D.D.', '55.555.555-5', '2026-06-01', 'Recopilación de evidencias', 'Gravísima', 'Convivencia Demo Local', true, '2026-06-22', 'Caso demo con 16 registros negativos para validar derivacion y Aula Segura.', '["medida de resguardo", "entrevista inicial"]'::jsonb, '00000000-0000-4000-8002-000000000005', 16, '00000000-0000-4000-9000-000000000003', '00000000-0000-4000-8000-000000000001'),
-  ('CAUSA-DEMO-002', 'Estudiante Demo Compromiso', '1 medio A', 'E.D.C.', '44.444.444-4', '2026-05-15', 'Notificación apertura', 'Grave', 'Convivencia Demo Local', false, '2026-06-10', 'Caso demo con 11 registros negativos para validar compromiso conductual.', '["citación apoderado"]'::jsonb, '00000000-0000-4000-8002-000000000004', 11, '00000000-0000-4000-9000-000000000003', '00000000-0000-4000-8000-000000000001'),
-  ('CAUSA-DEMO-003', 'Estudiante Demo Amonestacion', '8 basico B', 'E.D.A.', '33.333.333-3', '2026-05-20', 'Cierre formal', 'Grave', 'Direccion Demo Local', false, '2026-06-18', 'Caso demo cerrado para validar historico de expedientes.', '["amonestacion registrada"]'::jsonb, '00000000-0000-4000-8002-000000000003', 6, '00000000-0000-4000-9000-000000000002', '00000000-0000-4000-8000-000000000001')
+  ('CAUSA-DEMO-001', 'Estudiante Demo Derivacion', '2 medio B', 'E.D.D.', '55.555.555-5', '2026-06-01', 'Recopilación de Evidencias en Curso', 'Gravísima', 'Convivencia Demo Local', true, '2026-06-22', 'Caso demo con 16 registros negativos para validar derivacion y Aula Segura.', '["medida de resguardo", "entrevista inicial"]'::jsonb, '00000000-0000-4000-8002-000000000005', 16, '00000000-0000-4000-9000-000000000003', '00000000-0000-4000-8000-000000000001'),
+  ('CAUSA-DEMO-002', 'Estudiante Demo Compromiso', '1 medio A', 'E.D.C.', '44.444.444-4', '2026-05-15', 'Notificación de Inicio de Indagación', 'Grave', 'Convivencia Demo Local', false, '2026-06-10', 'Caso demo con 11 registros negativos para validar compromiso conductual.', '["citación apoderado"]'::jsonb, '00000000-0000-4000-8002-000000000004', 11, '00000000-0000-4000-9000-000000000003', '00000000-0000-4000-8000-000000000001'),
+  ('CAUSA-DEMO-003', 'Estudiante Demo Amonestacion', '8 basico B', 'E.D.A.', '33.333.333-3', '2026-05-20', 'Causa Cerrada', 'Grave', 'Direccion Demo Local', false, '2026-06-18', 'Caso demo cerrado para validar historico de expedientes.', '["amonestacion registrada"]'::jsonb, '00000000-0000-4000-8002-000000000003', 6, '00000000-0000-4000-9000-000000000002', '00000000-0000-4000-8000-000000000001')
 ON CONFLICT (id) DO UPDATE SET
   estudiante_nombre = EXCLUDED.estudiante_nombre,
   estudiante_curso = EXCLUDED.estudiante_curso,

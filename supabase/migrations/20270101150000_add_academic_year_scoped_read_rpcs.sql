@@ -1,4 +1,4 @@
--- Academic-period variants keep the existing tenant-scoped RPCs intact while
+-- Academic-year variants keep the existing tenant-scoped RPCs intact while
 -- making the selected March–December school year explicit at the call site.
 
 create or replace function public.get_student_annotation_summary_for_year(

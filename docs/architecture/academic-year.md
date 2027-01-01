@@ -68,7 +68,7 @@ continuidad de causas siguen siendo actuales y no cambian al seleccionar otro
 año.
 
 La migración aditiva
-`20270101000000_add_academic_year_scoped_read_rpcs.sql` agrega variantes
+`20270101150000_add_academic_year_scoped_read_rpcs.sql` agrega variantes
 tenant-scoped para resumen de estudiantes, resumen paginado, etapas,
 rankings de estudiantes/docentes y ranking de cartas por curso. Las variantes
 anteriores quedan intactas para no cambiar consumidores existentes. Las nuevas

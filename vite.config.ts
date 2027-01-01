@@ -4,7 +4,10 @@ import react from "@vitejs/plugin-react";
 import path from "node:path";
 import { defineConfig, type Plugin } from "vite";
 
-dotenv.config({ path: ".env.local", override: true });
+dotenv.config({
+  path: process.env.E2E_ENV_FILE?.trim() || ".env.local",
+  override: true,
+});
 
 /**
  * Plugin dev-only: permite el WebSocket de HMR de Vite (puerto 3002) y el
@@ -14,6 +17,18 @@ dotenv.config({ path: ".env.local", override: true });
  * `apply: 'serve'` evita que esta relajación llegue al build de producción.
  */
 function devCspHmrPlugin(): Plugin {
+  const localSupabaseOrigins = (() => {
+    try {
+      const url = new URL(process.env.VITE_SUPABASE_URL ?? "");
+      if (url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+        return "";
+      }
+      return ` ${url.origin} ws://${url.host} wss://${url.host}`;
+    } catch {
+      return "";
+    }
+  })();
+
   return {
     name: "dev-csp-hmr",
     apply: "serve",
@@ -22,7 +37,7 @@ function devCspHmrPlugin(): Plugin {
         .replace("script-src 'self'", "script-src 'self' 'unsafe-inline'")
         .replace(
           "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.posthog.com https://*.ingest.us.sentry.io",
-          "connect-src 'self' ws://localhost:3002 ws://localhost:3000 https://*.supabase.co wss://*.supabase.co https://*.posthog.com https://*.ingest.us.sentry.io",
+          `connect-src 'self'${localSupabaseOrigins} ws://localhost:3002 ws://localhost:3000 https://*.supabase.co wss://*.supabase.co https://*.posthog.com https://*.ingest.us.sentry.io`,
         );
     },
   };

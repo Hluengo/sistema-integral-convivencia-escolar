@@ -8,7 +8,7 @@ import { describe, it } from "node:test";
 const migration = readFileSync(
   resolve(
     process.cwd(),
-    "supabase/migrations/20270101000000_add_academic_year_scoped_read_rpcs.sql",
+    "supabase/migrations/20270101150000_add_academic_year_scoped_read_rpcs.sql",
   ),
   "utf8",
 );

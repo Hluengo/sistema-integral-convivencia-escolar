@@ -48,28 +48,10 @@ async function loginAsSuperadmin(page: Page) {
   await loginEmail.fill(superadminEmail ?? "");
   await page.locator("#login-password").fill(superadminPassword ?? "");
   await page.locator('form button[type="submit"]').click();
-  const authenticatedIdentity = page
+  const accountButton = page
     .getByRole("complementary", { name: "Barra de navegación principal" })
-    .getByText(superadminEmail ?? "");
-  if (!(await isVisibleSoon(authenticatedIdentity, 15_000))) {
-    const invalidCredentials = page.getByText(
-      "Credenciales incorrectas. Verifique su email y contraseña.",
-      { exact: true },
-    );
-    if (await invalidCredentials.isVisible().catch(() => false)) {
-      test.skip(true, "Las credenciales E2E de superadmin no autenticaron.");
-      return;
-    }
-    if (await loginEmail.isVisible().catch(() => false)) {
-      test.skip(true, "El entorno E2E no estableció una sesión de superadmin.");
-      return;
-    }
-    test.skip(
-      true,
-      "El entorno E2E no estableció una sesión de superadmin; se omite solo este flujo autenticado.",
-    );
-    return;
-  }
+    .getByRole("button", { name: /^Cuenta de / });
+  await expect(accountButton).toBeVisible({ timeout: 15_000 });
 }
 
 async function openCaseOrSkipWhenFixtureIsEmpty(page: Page) {
@@ -224,7 +206,7 @@ test.describe("Accesibilidad pública", () => {
     const detailButton = page
       .getByRole("button", { name: /Ver detalle de/i })
       .first();
-    if (!(await detailButton.isVisible().catch(() => false))) {
+    if (!(await isVisibleSoon(detailButton, 15_000))) {
       test.skip(
         true,
         "No hay estudiantes con anotaciones disponibles para E2E.",
@@ -245,7 +227,9 @@ test.describe("Accesibilidad pública", () => {
       name: "Anotaciones",
       exact: true,
     });
-    await editButton.click();
+    await editButton.focus();
+    await expect(editButton).toBeFocused();
+    await editButton.press("Enter");
     await expectNoA11yViolations(page, '[role="dialog"]');
   });
 
@@ -258,10 +242,10 @@ test.describe("Accesibilidad pública", () => {
     await sidebar
       .getByRole("button", { name: "Anotaciones", exact: true })
       .click();
-    const detailButton = page
-      .getByRole("button", { name: /Ver detalle de/i })
-      .first();
-    if (!(await detailButton.isVisible().catch(() => false))) {
+    const detailButtons = page.getByRole("button", {
+      name: /Ver detalle de/i,
+    });
+    if (!(await isVisibleSoon(detailButtons.first(), 15_000))) {
       test.skip(
         true,
         "No hay estudiantes con anotaciones disponibles para E2E.",
@@ -269,15 +253,27 @@ test.describe("Accesibilidad pública", () => {
       return;
     }
 
-    await detailButton.click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible({ timeout: 15_000 });
-    await dialog.getByRole("tab", { name: "Cartas", exact: true }).click();
-    const createLetter = dialog.getByRole("button", { name: /Crear carta/i });
-    if (!(await createLetter.isEnabled().catch(() => false))) {
+    let createLetter: ReturnType<typeof page.getByRole> | null = null;
+    const detailCount = await detailButtons.count();
+    for (let index = 0; index < detailCount; index += 1) {
+      await detailButtons.nth(index).click();
+      await expect(dialog).toBeVisible({ timeout: 15_000 });
+      await dialog.getByRole("tab", { name: "Cartas", exact: true }).click();
+      const candidate = dialog.getByRole("button", { name: /Crear carta/i });
+      if (await candidate.isEnabled().catch(() => false)) {
+        createLetter = candidate;
+        break;
+      }
+      await dialog
+        .getByRole("button", { name: "Cerrar ficha disciplinaria" })
+        .click();
+    }
+
+    if (!createLetter) {
       test.skip(
         true,
-        "El estudiante E2E no tiene una carta disponible para generar.",
+        "Ningún estudiante E2E tiene una carta disponible para generar.",
       );
       return;
     }
@@ -312,7 +308,9 @@ test.describe("Accesibilidad pública", () => {
       );
       return;
     }
-    await editButton.click();
+    await editButton.focus();
+    await expect(editButton).toBeFocused();
+    await editButton.press("Enter");
     await expect(
       page.getByRole("heading", { name: "Editar Expediente" }),
     ).toBeVisible({
@@ -330,8 +328,7 @@ test.describe("Accesibilidad pública", () => {
       name: "Barra de navegación principal",
     });
     const adminButton = sidebar.getByRole("button", {
-      name: "Administración",
-      exact: true,
+      name: /^(Administración|Configuración)$/,
     });
     if (!(await adminButton.isVisible().catch(() => false))) {
       test.skip(true, "El usuario E2E no tiene permisos de administración.");

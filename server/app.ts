@@ -34,6 +34,17 @@ export function createApp(options: CreateAppOptions = {}): Express {
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
+  const localSupabaseConnectSources = (() => {
+    try {
+      const url = new URL(process.env.VITE_SUPABASE_URL ?? "");
+      if (url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+        return [];
+      }
+      return [url.origin, `ws://${url.host}`, `wss://${url.host}`];
+    } catch {
+      return [];
+    }
+  })();
 
   const app = express();
   app.set("trust proxy", 1);
@@ -55,6 +66,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
           imgSrc: ["'self'", "data:", "blob:", "https://*.supabase.co"],
           connectSrc: [
             "'self'",
+            ...(isDevelopment ? localSupabaseConnectSources : []),
             ...(isDevelopment
               ? ["ws://localhost:3002", "ws://localhost:3000"]
               : []),

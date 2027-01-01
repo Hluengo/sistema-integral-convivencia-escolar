@@ -39,9 +39,13 @@ migraciones remotas ni se realizaron operaciones de push, merge o deploy.
 - `npx playwright test tests/academic-year-selector.spec.ts --reporter=line`
   — correcto: selección compartida dentro del tenant y aislada entre tenants,
   sin desbordamiento a 320 px.
-- Suite Playwright combinada de selector, regresiones visuales y accesibilidad
-  — 10 pruebas pasaron y 6 flujos autenticados se omitieron porque la cuenta
-  E2E no estableció sesión o carecía de expedientes.
+- `npx playwright test tests/accessibility.spec.ts --workers=1 --retries=0`
+  contra Supabase local — 10 pruebas pasaron; 1 flujo de generación se omitió
+  porque ningún estudiante demo tenía una carta disponible para generar.
+- `supabase db lint --local` — terminó con una advertencia preexistente sobre
+  `v_course_id` sin lectura en `confirm_disciplinary_process_atomic`.
+- `supabase/tests/pgtap/academic_year_scoped_rpcs.sql` — 24 aserciones pasaron
+  contra la base local y la transacción terminó con rollback.
 - Playwright ejecutó `npm run build && npm run start` para el servidor E2E; el
   build web también terminó correctamente.
 - `git diff --check` — correcto para la fase de filtros.
@@ -54,10 +58,15 @@ migraciones remotas ni se realizaron operaciones de push, merge o deploy.
   confirmada de sesión o datos. Esto no equivale a aprobar la accesibilidad de
   las vistas autenticadas.
 
-La suite integral de accesibilidad no queda aprobada; requiere resolver los
-fixtures/flujo de autenticación E2E antes de evaluar los flujos autenticados.
-La migración de año está pendiente de aplicación en cada entorno destino; no se
-modificó ninguna base remota.
+La accesibilidad autenticada se evaluó localmente; el único flujo omitido
+requiere datos de cartas generables. La reproducción del historial completo de
+migraciones locales sigue bloqueada en
+`20261017183735_close_audit_authorization_gaps.sql` porque la base local no
+tiene `public.gmail_imports`. Las RPC académicas se ejecutaron directamente en
+Postgres local para probarlas, pero no quedaron registradas en el historial de
+migraciones; la migración del repositorio debe aplicarse normalmente en los
+entornos destino antes de desplegar el frontend. No se modificó ninguna base
+remota.
 
 ## Historial local
 
