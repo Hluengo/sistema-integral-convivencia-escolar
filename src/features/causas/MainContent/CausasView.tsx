@@ -162,7 +162,7 @@ export default function CausasView({
 
       <section
         aria-label="Filtros de expedientes"
-        className={`card sticky z-20 space-y-4 bg-white p-4 shadow-sm ${privacyMode ? "top-[93px]" : "top-[69px]"}`}
+        className={`card sticky z-20 space-y-4 border-border-default bg-white p-4 shadow-xs sm:p-5 ${privacyMode ? "top-[93px]" : "top-[69px]"}`}
       >
         {!showClosedCases && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">

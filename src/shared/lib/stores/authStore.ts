@@ -16,6 +16,7 @@ import { clearUserSessionDrafts } from "../sessionDraft";
 interface AuthState {
   user: User | null;
   tenantId: string | null;
+  profileName: string | null;
   profileRole: string | null;
   authLoading: boolean;
   showLoginModal: boolean;
@@ -65,19 +66,27 @@ export function disposeAuthStoreSubscription() {
 
 async function loadTenantProfile(
   userId: string,
-): Promise<{ tenantId: string | null; role: string | null }> {
+): Promise<{
+  tenantId: string | null;
+  fullName: string | null;
+  role: string | null;
+}> {
   try {
     const { data, error } = await supabase
       .from("profiles")
-      .select("tenant_id,role,is_active")
+      .select("tenant_id,full_name,role,is_active")
       .eq("user_id", userId)
       .maybeSingle();
     if (error || data?.is_active === false)
-      return { tenantId: null, role: null };
-    return { tenantId: data?.tenant_id ?? null, role: data?.role ?? null };
+      return { tenantId: null, fullName: null, role: null };
+    return {
+      tenantId: data?.tenant_id ?? null,
+      fullName: data?.full_name?.trim() || null,
+      role: data?.role ?? null,
+    };
   } catch {
     console.error("No fue posible verificar el perfil del colegio.");
-    return { tenantId: null, role: null };
+    return { tenantId: null, fullName: null, role: null };
   }
 }
 
@@ -120,7 +129,9 @@ export const useAuthStore = create<AuthState>((set, get) => {
     set({
       user,
       ...(event === "PASSWORD_RECOVERY" ? { showLoginModal: true } : {}),
-      ...(identityChanged ? { tenantId: null, profileRole: null } : {}),
+      ...(identityChanged
+        ? { tenantId: null, profileName: null, profileRole: null }
+        : {}),
       authLoading: false,
       isAuthenticated: Boolean(session?.access_token && user),
       ...(user ? { sessionExpired: false } : {}),
@@ -152,6 +163,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
             const accessUnavailable = !profile.tenantId || !profile.role;
             return {
               tenantId: profile.tenantId,
+              profileName: profile.fullName,
               profileRole: profile.role,
               authorizationRevision: state.authorizationRevision + 1,
               ...(scopeChanged || accessUnavailable
@@ -185,6 +197,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
   return {
     user: null,
     tenantId: null,
+    profileName: null,
     profileRole: null,
     authLoading: true,
     showLoginModal: false,

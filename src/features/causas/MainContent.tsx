@@ -89,7 +89,7 @@ export default function MainContent({
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col bg-surface px-4 py-6 outline-none sm:px-6 sm:py-8 lg:px-8"
+      className="mx-auto flex w-full max-w-[1560px] flex-1 flex-col bg-surface px-4 py-5 outline-none sm:px-6 sm:py-6 lg:px-8 lg:py-7"
     >
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {currentView === "dashboard" && "Vista: Panel de control"}
@@ -104,7 +104,7 @@ export default function MainContent({
       {currentView !== "dashboard" ? (
         <nav
           aria-label="Migas de pan"
-          className="mb-5 flex items-center gap-1.5 text-xs text-neutral-600"
+          className="mb-4 flex items-center gap-1.5 text-[13px] text-neutral-600"
         >
           <>
             <button

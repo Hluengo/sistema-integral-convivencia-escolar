@@ -17,18 +17,28 @@
   --text-13px: 13px;
   --text-17px: 17px;
 
-  /* ===== PRIMARY: Professional Navy ===== */
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-200: #bfdbfe;
-  --color-brand-300: #93c5fd;
-  --color-brand-400: #60a5fa;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
-  --color-brand-800: #1e3a8a;
-  --color-brand-900: #172554;
-  --color-brand-950: #08122c;
+  /* Institutional navy: shell and navigation surfaces */
+  --color-navy-950: #0b1327;
+  --color-navy-900: #101d38;
+  --color-navy-800: #142447;
+  --color-navy-700: #1e335c;
+  --color-navy-600: #294374;
+
+  /* Primary blue: compatibility aliases keep existing components in-system */
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #4268e8;
+  --color-brand-600: #3157d5;
+  --color-brand-700: #2445b7;
+  --color-brand-800: #1f3c9c;
+  --color-brand-900: #1a3282;
+  --color-brand-950: #142866;
+
+  --color-gold-100: #f5eedc;
+  --color-gold-500: #b69a58;
 
   /* ===== ACCENT: Mint green (#108981) ===== */
   --color-secondary-50: #edfafa;
@@ -109,9 +119,12 @@
   --color-gravisima-700: #b91c1c;
   --color-gravisima-800: #991b1b;
 
-  /* Surfaces */
-  --color-surface: #f8fafc;
-  --color-surface-secondary: #f1f5f9;
+  /* Premium Institutional SaaS surfaces */
+  --color-surface: #f5f7fa;
+  --color-surface-secondary: #f8fafc;
+  --color-surface-hover: #f1f5f9;
+  --color-border-default: #e5e9f0;
+  --color-border-strong: #cbd5e1;
 
   /* Shadow scale - subtle and professional */
   --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
@@ -217,7 +230,6 @@ textarea:focus-visible {
 }
 .animate-slide-up {
   animation: slideUp 0.35s var(--ease-out-expo) forwards;
-  opacity: 0;
 }
 
 @keyframes fadeIn {
@@ -230,7 +242,6 @@ textarea:focus-visible {
 }
 .animate-fade-in {
   animation: fadeIn 0.25s var(--ease-out-expo) forwards;
-  opacity: 0;
 }
 
 @keyframes scaleIn {
@@ -245,7 +256,6 @@ textarea:focus-visible {
 }
 .animate-scale-in {
   animation: scaleIn 0.25s var(--ease-out-expo) forwards;
-  opacity: 0;
 }
 
 @keyframes fadeOut {
@@ -428,17 +438,6 @@ textarea:focus-visible {
 }
 .animate-progress-sweep {
   animation: progressSweep 1.6s var(--ease-out-expo) infinite;
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms;
-    animation-iteration-count: 1;
-    transition-duration: 0.01ms;
-  }
 }
 
 /* High contrast mode */

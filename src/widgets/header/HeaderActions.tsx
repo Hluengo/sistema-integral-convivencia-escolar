@@ -3,7 +3,9 @@
 import NotificationsDropdown from "./NotificationsDropdown";
 import SaveStatus from "./SaveStatus";
 import PrivacyToggle from "./PrivacyToggle";
-import UserAvatar from "./UserAvatar";
+import { SidebarUserMenu } from "../sidebar/SidebarUserMenu";
+import type { User as SupabaseUser } from "@supabase/supabase-js";
+import type { SidebarView } from "../../shared/lib/navigation";
 import type { Notification } from "../../shared/lib/hooks/useNotifications";
 
 interface HeaderActionsProps {
@@ -11,7 +13,12 @@ interface HeaderActionsProps {
   onTogglePrivacyMode: () => void;
   saveStatus?: "idle" | "saving" | "saved" | "error";
   onRetrySave?: () => void;
-  user?: { email?: string } | null;
+  user?: SupabaseUser | null;
+  profileName?: string | null;
+  profileRole?: string | null;
+  canAccessAdmin?: boolean;
+  onLogout?: () => void;
+  onViewChange?: (view: SidebarView) => void;
   notifications: Notification[];
   notificationsLoading?: boolean;
   notificationsError?: string | null;
@@ -31,6 +38,11 @@ export default function HeaderActions({
   saveStatus = "idle",
   onRetrySave,
   user = null,
+  profileName,
+  profileRole,
+  canAccessAdmin = false,
+  onLogout,
+  onViewChange,
   notifications = EMPTY_NOTIFICATIONS,
   notificationsLoading = false,
   notificationsError,
@@ -59,7 +71,18 @@ export default function HeaderActions({
 
       <SaveStatus status={saveStatus} onRetry={onRetrySave} />
 
-      <UserAvatar user={user} />
+      <SidebarUserMenu
+        user={user}
+        profileName={profileName}
+        profileRole={profileRole}
+        isCollapsed={false}
+        mobileHeader
+        privacyMode={privacyMode}
+        canAccessAdmin={canAccessAdmin}
+        onTogglePrivacyMode={onTogglePrivacyMode}
+        onLogout={onLogout}
+        onViewChange={onViewChange}
+      />
     </div>
   );
 }

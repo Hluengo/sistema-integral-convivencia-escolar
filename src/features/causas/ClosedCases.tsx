@@ -107,7 +107,7 @@ function ClosedCases({
             <Archive className="h-5 w-5 text-neutral-500" aria-hidden="true" />
             Casos Cerrados
           </h2>
-          <p className="mt-0.5 text-11px text-neutral-500">
+          <p className="mt-1 text-[13px] text-neutral-600">
             {closedCausas.length} expediente
             {closedCausas.length !== 1 ? "s" : ""} finalizado
             {closedCausas.length !== 1 ? "s" : ""}
@@ -116,7 +116,7 @@ function ClosedCases({
 
         <div className="flex items-center gap-2">
           {/* Stats mini-card */}
-          <div className="hidden items-center gap-3 rounded-lg border border-neutral-200 bg-white px-3 py-1.5 text-11px sm:flex">
+          <div className="hidden items-center gap-3 rounded-xl border border-border-default bg-white px-3.5 py-2 text-[13px] shadow-xs sm:flex">
             <div className="flex items-center gap-1.5 text-neutral-500">
               <BarChart3 className="h-3 w-3" />
               <span className="font-semibold text-neutral-700">
@@ -144,7 +144,7 @@ function ClosedCases({
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as "fecha" | "nombre")}
-            className="rounded-lg border border-neutral-200 bg-white p-1.5 font-medium text-xs text-neutral-600 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+            className="min-h-11 rounded-lg border border-border-default bg-white px-3 py-2 font-medium text-[13px] text-neutral-700 focus:outline-none focus:ring-2 focus:ring-brand-600/30"
             aria-label="Ordenar por"
           >
             <option value="fecha">Más recientes</option>
@@ -169,7 +169,7 @@ function ClosedCases({
               ? "Buscar por expediente o curso..."
               : "Buscar en casos cerrados..."
           }
-          className="w-full bg-white py-2 pr-4 pl-9 font-medium text-neutral-800 text-xs placeholder:text-neutral-500 focus:outline-none"
+          className="min-h-11 w-full rounded-lg border border-border-default bg-white py-2 pr-4 pl-9 font-medium text-neutral-800 text-sm placeholder:text-neutral-600 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
           aria-label="Buscar casos cerrados"
         />
       </div>
@@ -190,7 +190,7 @@ function ClosedCases({
             return (
               <div
                 key={causa.id}
-                className="rounded-xl border border-neutral-200/80 bg-white transition-colors hover:border-neutral-300 hover:shadow-sm"
+                className="rounded-xl border border-border-default bg-white transition-[border-color,box-shadow] hover:border-neutral-300 hover:shadow-sm"
               >
                 <div className="p-4 sm:p-5">
                   <div className="flex items-start justify-between gap-4">
@@ -233,7 +233,7 @@ function ClosedCases({
                       </h3>
 
                       {/* Details */}
-                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-11px text-neutral-600">
+                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] text-neutral-700">
                         <span className="flex items-center gap-1">
                           <CalendarDays className="h-3 w-3 text-neutral-500" />
                           Abierto: {formatChileDate(causa.fechaApertura)}

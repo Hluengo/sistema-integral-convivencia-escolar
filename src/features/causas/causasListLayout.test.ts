@@ -99,7 +99,7 @@ describe("Listado de causas activas", () => {
       "Fase actual",
       "Responsable",
       "Próximo plazo",
-      "Última actuación",
+      "Última actualización",
       "Estado",
       "Acción",
     ]) {
@@ -110,6 +110,13 @@ describe("Listado de causas activas", () => {
       /privacyMode \? causa\.nnaProtectedName : causa\.estudianteNombre/,
     );
     assert.match(table, /!privacyMode && causa\.runEstudiante/);
+    assert.match(
+      table,
+      /privacyMode\s*\?\s*"Responsable protegido"\s*:\s*causa\.responsable/,
+    );
+    assert.match(table, /<dl className="grid grid-cols-2/);
+    assert.match(table, /<dt className="font-medium text-neutral-500">\s*Última actualización/);
+    assert.match(table, /lg:hidden/);
     assert.match(table, /onSelectCausa\(causa\)/);
     assert.match(table, /Gestionar expediente/);
   });

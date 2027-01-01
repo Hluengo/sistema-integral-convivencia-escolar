@@ -164,6 +164,8 @@ export default function DashboardStats({
     [activePhases],
   );
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const profileName = useAuthStore((state) => state.profileName);
+  const profileRole = useAuthStore((state) => state.profileRole);
   const tenantId = useAuthStore((state) => state.tenantId);
   const userId = useAuthStore((state) => state.user?.id ?? null);
   const dashboardSchoolYear = useMemo(() => getDashboardSchoolYear(), []);
@@ -322,6 +324,27 @@ export default function DashboardStats({
     negative: negativeAnnotations,
     positive: positiveAnnotations,
   });
+  const now = new Date();
+  const santiagoHour = Number(
+    new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      hourCycle: "h23",
+      timeZone: "America/Santiago",
+    }).format(now),
+  );
+  const greeting =
+    santiagoHour < 12
+      ? "Buenos días"
+      : santiagoHour < 20
+        ? "Buenas tardes"
+        : "Buenas noches";
+  const currentDate = new Intl.DateTimeFormat("es-CL", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "America/Santiago",
+  }).format(now);
 
   if (!isAuthenticated && total === 0 && !kpiError) {
     return (
@@ -338,6 +361,21 @@ export default function DashboardStats({
       aria-label="Panel de control"
       className="animate-fade-in space-y-4 pb-6 sm:space-y-6 sm:pb-8"
     >
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-neutral-200 pb-4">
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl">
+            {!privacyMode && isAuthenticated && profileName?.trim()
+              ? `${greeting}, ${profileName.trim().split(/\s+/)[0]}`
+              : "Panel ejecutivo"}
+          </h1>
+          <p className="mt-1 text-sm capitalize text-neutral-600">
+            {currentDate}
+            {!privacyMode && isAuthenticated && profileRole
+              ? ` · ${profileRole.replace(/[_-]+/g, " ")}`
+              : ""}
+          </p>
+        </div>
+      </header>
       {onboardingEnabled && tenantId && userId && onNavigate ? (
         <OnboardingChecklist
           tenantId={tenantId}

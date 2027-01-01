@@ -59,12 +59,12 @@ export default function DashboardExecutiveSummary({
         iconColor="text-neutral-600"
         onClick={onFaseSelect}
         footer={
-          <div className="grid grid-cols-2 gap-2 text-neutral-600 text-xs">
-            <span className="rounded-md bg-neutral-50 px-2 py-1.5">
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-neutral-600 text-[13px]">
+            <span>
               <strong className="text-neutral-900">{investigatingCount}</strong>{" "}
               en investigación
             </span>
-            <span className="rounded-md bg-neutral-50 px-2 py-1.5">
+            <span>
               <strong className="text-neutral-900">{resolvingCount}</strong> en
               resolución
             </span>
@@ -80,12 +80,12 @@ export default function DashboardExecutiveSummary({
         iconColor={overdueDeadlines > 0 ? "text-danger-700" : "text-success-700"}
         isAlert={overdueDeadlines > 0}
         footer={
-          <div className="grid grid-cols-2 gap-2 text-neutral-600 text-xs">
-            <span className="rounded-md bg-neutral-50 px-2 py-1.5">
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-neutral-600 text-[13px]">
+            <span>
               <strong className="text-neutral-900">{dueWithin48Hours}</strong>{" "}
               vencen en 48 h
             </span>
-            <span className="rounded-md bg-neutral-50 px-2 py-1.5">
+            <span>
               <strong className="text-neutral-900">{withoutDelay}</strong>{" "}
               dentro de plazo
             </span>
@@ -100,12 +100,12 @@ export default function DashboardExecutiveSummary({
         iconBg="bg-success-50"
         iconColor="text-success-700"
         valueAside={
-          <span className="rounded-full bg-success-50 px-2 py-1 font-bold text-xs text-success-700">
+            <span className="rounded-full bg-success-50 px-2 py-1 font-semibold text-[13px] text-success-700">
             {closureRate}% del total registrado
           </span>
         }
         footer={
-          <span className="block rounded-md bg-success-50 px-2 py-1.5 text-success-800 text-xs">
+          <span className="block text-neutral-600 text-[13px]">
             Disponibles en la vista de expedientes cerrados
           </span>
         }
@@ -118,16 +118,25 @@ export default function DashboardExecutiveSummary({
         iconBg="bg-neutral-50"
         iconColor="text-neutral-600"
         footer={
-          <div className="grid grid-cols-3 gap-2 text-center font-semibold text-xs">
-            <span className="rounded-md bg-danger-50 px-2 py-1.5 text-danger-800">
+          <div className="flex flex-wrap gap-x-3 gap-y-1 font-medium text-[13px]">
+            <span className="text-danger-800">
               {negativeAnnotations} negativas
             </span>
-            <span className="rounded-md bg-success-50 px-2 py-1.5 text-success-800">
+            <span className="text-success-800">
               {positiveAnnotations} positivas
             </span>
-            <span className="rounded-md bg-neutral-50 px-2 py-1.5 text-neutral-800">
-              {otherAnnotations} otras
-            </span>
+            {otherAnnotations >= 0 ? (
+              <span className="text-neutral-700">
+                {otherAnnotations} otras
+              </span>
+            ) : (
+              <span
+                className="text-warning-700"
+                title="Los subtotales visibles superan el total; revisar la fuente de datos."
+              >
+                Desglose inconsistente
+              </span>
+            )}
           </div>
         }
       />
@@ -139,12 +148,12 @@ export default function DashboardExecutiveSummary({
         iconBg="bg-brand-50"
         iconColor="text-brand-700"
         valueAside={
-          <span className="rounded-full bg-brand-50 px-2 py-1 font-bold text-xs text-brand-700">
+          <span className="rounded-full bg-brand-50 px-2 py-1 font-semibold text-[13px] text-brand-700">
             +{newThisMonth} este mes
           </span>
         }
         footer={
-          <span className="block rounded-md bg-brand-50 px-2 py-1.5 text-brand-800 text-xs">
+          <span className="block text-neutral-600 text-[13px]">
             Esta tasa no supera 100% y no es un indicador de cumplimiento legal.
           </span>
         }

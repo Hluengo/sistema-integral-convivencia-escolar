@@ -79,7 +79,7 @@ export default memo(function ResumenTab({
         <div className="space-y-3">
           <section
             aria-label="Centro operativo del expediente"
-            className="space-y-3 rounded-xl border border-neutral-200 bg-white p-3 shadow-sm"
+            className="space-y-4 rounded-xl border border-border-default bg-white p-4 shadow-xs sm:p-5"
           >
             <div className="flex items-center justify-between border-b border-neutral-100 pb-1">
               <div>
@@ -117,7 +117,7 @@ export default memo(function ResumenTab({
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+                  <span className="text-[13px] font-semibold text-neutral-700">
                     Próximo Hito Obligatorio
                   </span>
                   <span className="rounded border border-grave-200 bg-grave-50 px-2 py-0.5 text-xs font-semibold text-grave-700">
@@ -134,7 +134,7 @@ export default memo(function ResumenTab({
                       ? "Expediente cerrado"
                       : "No hay hitos pendientes")}
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-neutral-600">
+                <p className="mt-1 text-[13px] leading-relaxed text-neutral-700">
                   {summary.nextChecklistItem?.descripcion ??
                     (causa.estadoActual === "Causa Cerrada"
                       ? `${summary.totalHitos - summary.completedHitos} hitos no están marcados como registrados. El cierre no modifica ni completa estos antecedentes.`
@@ -176,14 +176,14 @@ export default memo(function ResumenTab({
                   style={{ width: `${phasePct}%` }}
                 />
               </div>
-              <p className="text-11px text-neutral-500">
+              <p className="text-[13px] text-neutral-600">
                 El conteo describe registros visibles; no acredita por sí solo
                 el cumplimiento de garantías.
               </p>
             </div>
           </section>
 
-          <section className="space-y-3 rounded-xl border border-neutral-200 bg-white p-3 shadow-sm">
+          <section className="space-y-4 rounded-xl border border-border-default bg-white p-4 shadow-xs sm:p-5">
             <div className="flex items-center justify-between border-b border-neutral-100 pb-1">
               <h2 className="text-base font-bold text-neutral-950">
                 Antecedentes Generales

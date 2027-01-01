@@ -221,33 +221,33 @@ export default function StudentsPanel({ privacyMode }: StudentsPanelProps) {
         description={`${todayLabel} · Historial con causas o anotaciones`}
         action={
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-2 text-center">
+            <div className="rounded-xl border border-border-default bg-surface-secondary px-3 py-2.5 text-center sm:px-4">
               <p className="font-bold text-neutral-950 text-xl tabular-nums">
                 {totalStudents}
               </p>
-              <p className="font-semibold text-neutral-600 text-xs">
+              <p className="font-semibold text-neutral-600 text-[13px]">
                 Estudiantes
               </p>
             </div>
-            <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-2 text-center">
+            <div className="rounded-xl border border-border-default bg-surface-secondary px-3 py-2.5 text-center sm:px-4">
               <p className="font-bold text-grave-700 text-xl tabular-nums">
                 {activityTotals.openCauses}
               </p>
-              <p className="font-semibold text-grave-700 text-xs">Abiertas</p>
+              <p className="font-semibold text-grave-700 text-[13px]">Abiertas</p>
             </div>
-            <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-2 text-center">
+            <div className="rounded-xl border border-border-default bg-surface-secondary px-3 py-2.5 text-center sm:px-4">
               <p className="font-bold text-muygrave-700 text-xl tabular-nums">
                 {activityTotals.annotations}
               </p>
-              <p className="font-semibold text-muygrave-700 text-xs">
+              <p className="font-semibold text-muygrave-700 text-[13px]">
                 Anotaciones
               </p>
             </div>
-            <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-2 text-center">
+            <div className="rounded-xl border border-border-default bg-surface-secondary px-3 py-2.5 text-center sm:px-4">
               <p className="font-bold text-neutral-950 text-xl tabular-nums">
                 {courses.length}
               </p>
-              <p className="font-semibold text-neutral-600 text-xs">Cursos</p>
+              <p className="font-semibold text-neutral-600 text-[13px]">Cursos</p>
             </div>
           </div>
         }
@@ -279,7 +279,7 @@ export default function StudentsPanel({ privacyMode }: StudentsPanelProps) {
           placeholder="Buscar por nombre, RUN o curso…"
         />
         <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <p className="text-xs font-medium text-neutral-500">
+          <p className="text-[13px] font-medium text-neutral-600">
             {filteredStudents.length} de {students.length} estudiante{filteredStudents.length !== 1 ? "s" : ""}
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -290,7 +290,7 @@ export default function StudentsPanel({ privacyMode }: StudentsPanelProps) {
               onChange={(e) =>
                 dispatch({ type: "SET_COURSE", courseId: e.target.value })
               }
-              className="min-h-10 rounded-lg border border-neutral-200 bg-white px-3 py-2 font-medium text-neutral-800 text-xs sm:text-sm transition-colors hover:border-neutral-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:w-64"
+              className="min-h-11 rounded-lg border border-border-default bg-white px-3 py-2 font-medium text-neutral-800 text-sm transition-colors hover:border-neutral-300 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 sm:w-64"
               aria-label="Filtrar por curso"
             >
               <option value="all">Todos los cursos</option>
@@ -419,7 +419,7 @@ export default function StudentsPanel({ privacyMode }: StudentsPanelProps) {
                     aria-expanded={isExpanded}
                     aria-controls={courseContentId}
                     onClick={() => toggleCourse(courseId)}
-                    className="relative min-h-11 w-full border-neutral-100 border-b bg-neutral-50/50 px-5 py-4 text-left transition-colors hover:bg-neutral-100/80"
+                    className="relative min-h-14 w-full border-neutral-100 border-b bg-surface-secondary px-4 py-4 text-left transition-colors hover:bg-surface-hover sm:px-5"
                   >
                     <div
                       className="absolute top-0 right-4 left-4 h-[3px] rounded-full bg-brand-600"
@@ -436,7 +436,7 @@ export default function StudentsPanel({ privacyMode }: StudentsPanelProps) {
                         <h3 className="font-bold text-neutral-900 text-sm">
                           {course?.name ?? "Sin curso asignado"}
                         </h3>
-                        <p className="font-medium text-11px text-neutral-500">
+                        <p className="font-medium text-[13px] text-neutral-600">
                           {course?.level === "BASICA"
                             ? "Enseñanza Básica"
                             : course?.level === "MEDIA"
@@ -481,7 +481,7 @@ export default function StudentsPanel({ privacyMode }: StudentsPanelProps) {
                         {courseStudents.map((student) => (
                           <article
                             key={student.id}
-                            className="rounded-xl border border-neutral-200 bg-white p-3"
+                            className="rounded-xl border border-border-default bg-white p-3.5"
                           >
                             <div className="flex items-start justify-between gap-3">
                               <div className="min-w-0">
@@ -494,11 +494,11 @@ export default function StudentsPanel({ privacyMode }: StudentsPanelProps) {
                                         .join(" ")
                                     : student.full_name}
                                 </p>
-                                <p className="mt-0.5 font-mono text-neutral-500 text-xs">
+                                <p className="mt-0.5 font-mono text-neutral-600 text-[13px]">
                                   {privacyMode ? "XX.XXX.XXX-X" : student.rut}
                                 </p>
                               </div>
-                              <span className="shrink-0 text-neutral-500 text-xs">
+                              <span className="shrink-0 text-neutral-600 text-[13px]">
                                 {formatActivityDate(student.last_activity_at)}
                               </span>
                             </div>
@@ -524,31 +524,31 @@ export default function StudentsPanel({ privacyMode }: StudentsPanelProps) {
                             <tr className="border-neutral-100 border-b">
                               <th
                                 scope="col"
-                                className="px-5 py-3 font-semibold text-neutral-700 text-xs"
+                                className="bg-surface-secondary px-5 py-3.5 font-semibold text-neutral-700 text-[13px]"
                               >
                                 Nombre
                               </th>
                               <th
                                 scope="col"
-                                className="px-5 py-3 font-semibold text-neutral-700 text-xs"
+                                className="bg-surface-secondary px-5 py-3.5 font-semibold text-neutral-700 text-[13px]"
                               >
                                 RUN
                               </th>
                               <th
                                 scope="col"
-                                className="hidden px-5 py-3 font-semibold text-neutral-700 text-xs sm:table-cell"
+                                className="hidden bg-surface-secondary px-5 py-3.5 font-semibold text-neutral-700 text-[13px] sm:table-cell"
                               >
                                 Curso
                               </th>
                               <th
                                 scope="col"
-                                className="px-5 py-3 font-semibold text-neutral-700 text-xs"
+                                className="bg-surface-secondary px-5 py-3.5 font-semibold text-neutral-700 text-[13px]"
                               >
                                 Actividad
                               </th>
                               <th
                                 scope="col"
-                                className="hidden px-5 py-3 font-semibold text-neutral-700 text-xs md:table-cell"
+                                className="hidden bg-surface-secondary px-5 py-3.5 font-semibold text-neutral-700 text-[13px] md:table-cell"
                               >
                                 Última actividad
                               </th>

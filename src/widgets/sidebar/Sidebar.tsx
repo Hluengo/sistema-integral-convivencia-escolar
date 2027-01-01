@@ -21,13 +21,17 @@ import {
   Settings,
   Building2,
   ShieldCheck,
+  Sparkles,
   ChevronLeft,
   ChevronRight,
   Menu,
   X,
 } from "lucide-react";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
-import { SidebarUserMenu, SidebarAulaSeguraAlert } from "./SidebarUserMenu";
+import {
+  SidebarUserMenu,
+  SidebarAulaSeguraAlert,
+} from "./SidebarUserMenu";
 import { fetchInstitutionDocumentSettings } from "../../shared/api/services/institution.service";
 import { useAuthStore } from "../../shared/lib/stores/authStore";
 
@@ -44,6 +48,10 @@ interface SidebarProps {
   user: SupabaseUser | null;
   onLogin?: () => void;
   onLogout?: () => void;
+  profileName?: string | null;
+  profileRole?: string | null;
+  privacyMode: boolean;
+  onTogglePrivacyMode: () => void;
   canAccessAdmin: boolean;
   canAccessReports: boolean;
   canAccessPlatform: boolean;
@@ -60,6 +68,10 @@ interface SidebarContentProps {
   user: SupabaseUser | null;
   onLogin?: () => void;
   onLogout?: () => void;
+  profileName?: string | null;
+  profileRole?: string | null;
+  privacyMode: boolean;
+  onTogglePrivacyMode: () => void;
   canAccessAdmin: boolean;
   canAccessReports: boolean;
   canAccessPlatform: boolean;
@@ -77,6 +89,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "causas", label: "Expedientes", Icon: Scale, badgeKey: "activeCount" },
   { id: "anotaciones", label: "Anotaciones", Icon: ClipboardList },
   { id: "alumnos", label: "Estudiantes", Icon: Users },
+  { id: "informes", label: "Asistente legal", Icon: Sparkles },
 ];
 
 function SidebarBrand({ showText }: { showText: boolean }) {
@@ -137,6 +150,10 @@ function SidebarContent({
   user,
   onLogin,
   onLogout,
+  profileName,
+  profileRole,
+  privacyMode,
+  onTogglePrivacyMode,
   canAccessAdmin,
   canAccessReports,
   canAccessPlatform,
@@ -181,7 +198,7 @@ function SidebarContent({
   return (
     <div className="flex h-full flex-col">
       <div
-        className={`flex items-center border-neutral-200 border-b bg-white ${isCollapsed && !mobile ? "justify-center px-3 py-5" : "gap-3 px-5 py-5"}`}
+        className={`flex min-h-[76px] items-center border-white/10 border-b bg-navy-900 ${isCollapsed && !mobile ? "justify-center px-3 py-4" : "gap-3 px-5 py-4"}`}
       >
         <SidebarBrand showText={!isCollapsed || mobile} />
         {isCollapsed && !mobile && (
@@ -194,6 +211,25 @@ function SidebarContent({
             <Menu className="size-5" aria-hidden="true" />
           </button>
         )}
+      </div>
+
+      <div className="shrink-0 border-neutral-200 border-b">
+        <SidebarUserMenu
+          user={user}
+          profileName={profileName}
+          profileRole={profileRole}
+          isCollapsed={isCollapsed}
+          mobile={mobile}
+          privacyMode={privacyMode}
+          canAccessAdmin={canAccessAdmin}
+          onTogglePrivacyMode={onTogglePrivacyMode}
+          onLogin={onLogin}
+          onLogout={onLogout}
+          onViewChange={(view) => {
+            onViewChange(view);
+            onNavigate?.();
+          }}
+        />
       </div>
 
       <nav
@@ -215,7 +251,7 @@ function SidebarContent({
               className="space-y-1"
             >
               {(!isCollapsed || mobile) && (
-                <p className="px-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider">
+              <p className="px-3 text-[13px] font-semibold text-slate-400 uppercase tracking-[0.12em]">
                   {label}
                 </p>
               )}
@@ -233,18 +269,18 @@ function SidebarContent({
                       onViewChange(item.id);
                       onNavigate?.();
                     }}
-                    className={`group relative flex min-h-11 w-full cursor-pointer select-none items-center gap-3 rounded-xl border border-transparent font-medium text-sm transition-all duration-150 ${isCollapsed && !mobile ? "justify-center px-0" : "px-3"}
+                  className={`group relative flex min-h-11 w-full cursor-pointer select-none items-center gap-3 rounded-lg border border-transparent font-medium text-sm transition-colors duration-150 ${isCollapsed && !mobile ? "justify-center px-0" : "px-3"}
                 ${
                   isActive
-                    ? "border-brand-100 bg-brand-50 font-semibold text-brand-800 shadow-sm before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-brand-600"
-                    : "text-neutral-600 hover:-translate-y-px hover:bg-neutral-50 hover:text-neutral-900 hover:shadow-xs"
+                    ? "bg-navy-700 font-semibold text-white before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-sky-300"
+                    : "text-slate-300 hover:bg-white/[0.07] hover:text-white"
                 }`}
                     aria-current={isActive ? "page" : undefined}
                     aria-label={item.label}
                     title={isCollapsed && !mobile ? item.label : undefined}
                   >
                     <span
-                      className={`flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors ${isActive ? "bg-white text-brand-700 shadow-xs" : "text-neutral-500 group-hover:text-neutral-700"}`}
+                      className={`flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors ${isActive ? "text-white" : "text-slate-400 group-hover:text-white"}`}
                     >
                       <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
                     </span>
@@ -257,8 +293,8 @@ function SidebarContent({
                           <span
                             className={`rounded-full px-1.5 py-0.5 font-bold text-xs tabular-nums ${
                               isActive
-                                ? "bg-brand-700 text-white"
-                                : "bg-neutral-200 text-neutral-700"
+                                ? "bg-navy-600 text-white"
+                                : "bg-white/10 text-slate-200"
                             }`}
                           >
                             {badge}
@@ -274,38 +310,33 @@ function SidebarContent({
         })}
       </nav>
 
-      {(!isCollapsed || mobile) && (
-        <div className="mt-auto flex flex-col gap-2 border-neutral-100 border-t bg-white p-4">
-          <SidebarAulaSeguraAlert
-            count={aulaSeguraCount}
-            isCollapsed={isCollapsed}
-            mobile={mobile}
-          />
-          <div
-            className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 p-3"
-          >
+      <div
+        className={`mt-auto flex flex-col gap-2 border-white/10 border-t bg-navy-900 ${
+          isCollapsed && !mobile ? "px-2 py-3" : "p-4"
+        }`}
+      >
+        <SidebarAulaSeguraAlert
+          count={aulaSeguraCount}
+          isCollapsed={isCollapsed}
+          mobile={mobile}
+        />
+        {(!isCollapsed || mobile) && (
+          <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.04] p-3">
             <ShieldCheck
-              className="size-5 shrink-0 text-brand-600"
+              className="size-5 shrink-0 text-sky-300"
               aria-hidden="true"
             />
             <div className="min-w-0">
-              <p className="truncate font-semibold text-neutral-700 text-xs">
+              <p className="truncate font-semibold text-white text-[13px]">
                 Superintendencia
               </p>
-              <p className="truncate text-neutral-500 text-xs">
+              <p className="truncate text-slate-300 text-[13px]">
                 Protocolos MINEDUC
               </p>
             </div>
           </div>
-          <SidebarUserMenu
-            user={user}
-            isCollapsed={isCollapsed}
-            mobile={mobile}
-            onLogin={onLogin}
-            onLogout={onLogout}
-          />
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
@@ -320,6 +351,10 @@ export default memo(function Sidebar({
   user,
   onLogin,
   onLogout,
+  profileName,
+  profileRole,
+  privacyMode,
+  onTogglePrivacyMode,
   canAccessAdmin,
   canAccessReports,
   canAccessPlatform,
@@ -378,6 +413,10 @@ export default memo(function Sidebar({
     user,
     onLogin,
     onLogout,
+    profileName,
+    profileRole,
+    privacyMode,
+    onTogglePrivacyMode,
     canAccessAdmin,
     canAccessReports,
     canAccessPlatform,
@@ -388,7 +427,7 @@ export default memo(function Sidebar({
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
-        className="fixed top-4 left-4 z-50 flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-brand-700 text-white shadow-lg shadow-brand-900/20 transition-colors hover:bg-brand-800 active:scale-95 lg:hidden"
+        className="fixed top-4 left-4 z-50 flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-navy-800 text-white shadow-sm transition-colors hover:bg-navy-700 active:scale-95 lg:hidden"
         aria-label="Abrir menú"
         ref={mobileTriggerRef}
       >
@@ -407,7 +446,7 @@ export default memo(function Sidebar({
       {mobileOpen && (
         <div
           ref={mobileSidebarRef}
-          className="fixed inset-y-0 left-0 z-50 w-[280px] translate-x-0 border-r border-neutral-200 bg-white shadow-2xl shadow-neutral-900/10 transition-transform duration-300 ease-out-expo lg:hidden"
+          className="fixed inset-y-0 left-0 z-50 w-[280px] translate-x-0 border-r border-white/10 bg-navy-900 shadow-xl shadow-neutral-950/20 transition-transform duration-200 ease-out-expo lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Menú móvil"
@@ -415,7 +454,7 @@ export default memo(function Sidebar({
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="absolute top-4 right-4 flex min-h-11 min-w-11 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800"
+            className="absolute top-4 right-4 z-10 flex min-h-11 min-w-11 items-center justify-center rounded-lg text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
             aria-label="Cerrar menú"
           >
             <X className="h-4 w-4" />
@@ -429,23 +468,23 @@ export default memo(function Sidebar({
       )}
 
       <aside
-        className={`relative hidden shrink-0 flex-col border-neutral-200 border-r bg-white shadow-[2px_0_12px_rgba(15,23,42,0.03)] transition-colors duration-300 ease-out-expo lg:flex ${
-          isCollapsed ? "w-[68px]" : "w-[232px]"
+        className={`relative hidden shrink-0 flex-col border-navy-800 border-r bg-navy-900 transition-[width] duration-200 ease-out-expo lg:flex ${
+          isCollapsed ? "w-[72px]" : "w-[248px]"
         }`}
         aria-label="Barra de navegación principal"
       >
         <button
           type="button"
           onClick={onToggleCollapse}
-          className="absolute top-[72px] -right-3 z-10 cursor-pointer rounded-full border border-neutral-200/80 bg-white p-1.5 shadow-md transition-colors hover:bg-neutral-50 hover:shadow-lg active:scale-90"
+          className="absolute top-[72px] -right-3 z-10 cursor-pointer rounded-full border border-white/20 bg-navy-700 p-1.5 shadow-sm transition-colors hover:bg-navy-600 active:scale-90"
           aria-label={
             isCollapsed ? "Expandir menú lateral" : "Colapsar menú lateral"
           }
         >
           {isCollapsed ? (
-            <ChevronRight className="h-3 w-3 text-neutral-600" />
+            <ChevronRight className="h-3 w-3 text-white" />
           ) : (
-            <ChevronLeft className="h-3 w-3 text-neutral-600" />
+            <ChevronLeft className="h-3 w-3 text-white" />
           )}
         </button>
         <SidebarContent {...contentProps} />

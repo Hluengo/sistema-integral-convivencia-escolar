@@ -244,39 +244,43 @@ export default function LoginPage({
     >
       <DialogContent
         hideClose={required}
-        className="max-w-[800px] overflow-hidden p-0"
-        style={{ maxWidth: "800px" }}
+        overlayClassName="bg-surface/95 backdrop-blur-none"
+        className="overflow-hidden rounded-2xl p-0"
+        style={{
+          width: "min(1080px, calc(100vw - 32px))",
+          maxWidth: "1080px",
+        }}
         onOpenAutoFocus={(e) => {
           e.preventDefault();
           if (mode !== "update-password") emailRef.current?.focus();
         }}
       >
-        <div className="h-1 w-full bg-linear-to-r from-brand-500 via-brand-600 to-brand-700" />
-        <div className="grid md:grid-cols-[0.85fr_1.15fr]">
+        <div className="h-1 w-full bg-gold-500" />
+        <div className="grid md:min-h-[600px] md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <aside
             aria-hidden="true"
-            className="relative hidden min-h-[520px] overflow-hidden bg-brand-700 p-8 text-white md:flex md:flex-col md:justify-between"
+            className="relative hidden min-h-[600px] overflow-hidden bg-navy-900 p-10 text-white md:flex md:flex-col md:justify-between"
           >
-            <div className="absolute -top-20 -right-20 h-56 w-56 rounded-full border-[24px] border-white/10" />
-            <div className="absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-brand-500/40" />
+            <div className="absolute -top-20 -right-20 h-56 w-56 rounded-full border border-white/10" />
+            <div className="absolute -bottom-24 -left-24 h-64 w-64 rounded-full border border-white/[0.08]" />
             <div className="relative">
-              <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
-                <span className="h-7 w-7 rounded-full border-2 border-white/80" />
+              <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-xl border border-white bg-white p-2">
+                <img src="/logo.svg" alt="" className="h-full w-full object-contain" />
               </div>
-              <p className="font-semibold text-brand-100 text-xs uppercase tracking-[0.18em]">
+              <p className="font-semibold text-slate-300 text-[13px] uppercase tracking-[0.12em]">
                 Gestión Integral
               </p>
               <p className="mt-3 max-w-[16rem] font-bold text-2xl leading-tight tracking-tight">
                 Acompañar también es convivir.
               </p>
             </div>
-            <p className="relative max-w-[15rem] text-brand-100 text-sm leading-6">
+            <p className="relative max-w-[18rem] text-slate-200 text-sm leading-6">
               Un espacio para ordenar antecedentes, acuerdos y seguimientos de
               cada expediente escolar.
             </p>
           </aside>
 
-          <div className="p-8 pb-7 sm:p-10 sm:pb-8">
+          <div className="flex flex-col justify-center p-6 pb-7 sm:p-10 sm:pb-8">
             <div className="mb-8 flex items-center gap-3">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-neutral-200 bg-white p-2 shadow-sm">
                 <img
@@ -329,7 +333,7 @@ export default function LoginPage({
               <div className="mb-4">
                 <label
                   htmlFor="login-email"
-                  className="mb-1.5 block font-semibold text-neutral-600 text-xs"
+                  className="mb-1.5 block font-semibold text-neutral-600 text-[13px]"
                 >
                   Correo electrónico
                 </label>
@@ -370,10 +374,10 @@ export default function LoginPage({
                   onToggle={() => setShowPassword((value) => !value)}
                   autoComplete="current-password"
                 />
-                <div className="flex items-center justify-between gap-4">
+                <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <label
                     htmlFor="remember-email"
-                    className="flex cursor-pointer items-center gap-2 text-neutral-600 text-xs"
+                    className="flex cursor-pointer items-center gap-2 text-neutral-600 text-[13px]"
                   >
                     <input
                       id="remember-email"
@@ -390,7 +394,7 @@ export default function LoginPage({
                   <button
                     type="button"
                     onClick={() => changeMode("request-reset")}
-                    className="font-medium text-brand-600 text-xs transition-colors hover:text-brand-700"
+                    className="font-medium text-brand-600 text-[13px] transition-colors hover:text-brand-700"
                   >
                     ¿Olvidó su contraseña?
                   </button>
@@ -444,9 +448,9 @@ export default function LoginPage({
           </div>
         </div>
 
-        <div className="border-t border-neutral-100 bg-neutral-50 px-8 py-4">
-          <p className="text-center text-neutral-600 text-xs">
-            Debido Proceso · Sistema de convivencia escolar
+        <div className="border-t border-neutral-100 bg-neutral-50 px-4 py-4 sm:px-8">
+          <p className="text-center text-neutral-600 text-[13px]">
+            Debido Proceso · Convivencia escolar
           </p>
         </div>
       </DialogContent>
@@ -460,7 +464,7 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   }
 
   return (
-    <p id={id} role="alert" className="mt-1.5 text-gravisima-700 text-xs">
+    <p id={id} role="alert" className="mt-1.5 text-gravisima-700 text-[13px]">
       {message}
     </p>
   );
@@ -489,7 +493,7 @@ function PasswordInput({
     <div>
       <label
         htmlFor={id}
-        className="mb-1.5 block font-semibold text-neutral-600 text-xs"
+        className="mb-1.5 block font-semibold text-neutral-600 text-[13px]"
       >
         {label}
       </label>

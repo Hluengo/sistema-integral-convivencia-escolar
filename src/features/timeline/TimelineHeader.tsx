@@ -86,7 +86,9 @@ export default function TimelineHeader({
               {operationalPhase}
             </span>
             <span className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-neutral-100 px-2 py-0.5 font-medium text-neutral-700 text-xs">
-              {causa.responsable || "—"}
+              {privacyMode
+                ? "Responsable protegido"
+                : causa.responsable || "—"}
             </span>
             <span
               className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-semibold text-xs ${

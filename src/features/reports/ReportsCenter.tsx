@@ -255,7 +255,7 @@ export default function ReportsCenter({ causas }: { causas: Causa[] }) {
       />
 
       <div
-        className="inline-flex rounded-xl border border-neutral-200 bg-neutral-100 p-1"
+        className="inline-flex w-full max-w-full flex-wrap gap-1 rounded-xl border border-border-default bg-white p-1 shadow-xs sm:w-auto"
         role="group"
         aria-label="Tipo de reporte"
       >
@@ -273,7 +273,7 @@ export default function ReportsCenter({ causas }: { causas: Causa[] }) {
               )
             }
             aria-pressed={reportScope === value}
-            className={`rounded-lg px-4 py-2 font-semibold text-sm transition ${
+            className={`min-h-11 rounded-lg px-4 py-2.5 font-semibold text-[13px] transition ${
               reportScope === value
                 ? "bg-white text-brand-700 shadow-sm"
                 : "text-neutral-600 hover:text-neutral-900"

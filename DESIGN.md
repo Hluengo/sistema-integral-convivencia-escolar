@@ -1,74 +1,97 @@
 # DESIGN.md — Sistema Integral de Convivencia Escolar
 
-Autoridad visual del proyecto. Si el código contradice este documento, gana el documento y se corrige el código.
-Tokens en `src/index.css`; componentes base en `src/shared/ui`.
+Autoridad visual del producto. Los tokens viven en `src/index.css`; los
+componentes compartidos, en `src/shared/ui`. La identidad V3 debe servir a un
+producto institucional de trabajo: expedientes y plazos se leen con rapidez,
+sin convertir estados legales en decoración ni alterar la lógica del proceso.
 
-## Contexto de uso
+## Dirección visual
 
-Herramienta operativa y de lectura para equipos de convivencia escolar. Se usa en notebook y tablet, con expedientes reales y plazos legales. Prioridad: legibilidad, jerarquía clara y estados inequívocos por sobre expresión visual.
+**Premium Institutional SaaS**: azul marino profundo para navegación, superficie
+perla para el espacio de trabajo, blanco para documentos y controles, azul
+institucional para acciones y selección, y dorado reservado a detalles
+institucionales decorativos. La navegación debe sentirse estable; el contenido,
+preciso y legible.
 
-## Superficies
+La jerarquía y los controles familiares prevalecen sobre cualquier recurso
+gráfico. No usar glassmorphism decorativo, neón, gradientes ornamentales,
+sombras marcadas, tarjetas anidadas ni animaciones necesarias para revelar
+contenido. El color no es el único portador de un estado.
 
-| Token               | Valor     | Uso                                           |
-| ------------------- | --------- | --------------------------------------------- |
-| `bg-surface`        | `#f3f7fa` | Fondo de página (`body`)                      |
-| `bg-surface-sunken` | `#f8fafc` | Paneles internos, timeline, cuerpo de modales |
-| `bg-white`          | `#fff`    | Tarjetas, tablas y controles elevados         |
+## Tokens semánticos
 
-No se inventan fondos nuevos con hex sueltos. Un hex solo se acepta en documento impreso, exportación a Excel o preview de carta.
+| Rol | Tokens | Valor |
+| --- | --- | --- |
+| Navegación profunda | `navy-950` … `navy-600` | `#0B1327`, `#101D38`, `#142447`, `#1E335C`, `#294374` |
+| Acción primaria | `brand-700` / `brand-600` / `brand-500` | `#2445B7` / `#3157D5` / `#4268E8` |
+| Selección primaria | `brand-100` / `brand-50` | `#E0E7FF` / `#EEF2FF` |
+| Fondo de trabajo | `surface` | `#F5F7FA` |
+| Superficie secundaria | `surface-secondary` | `#F8FAFC` |
+| Hover de superficie | `surface-hover` | `#F1F5F9` |
+| Texto principal | `neutral-900` / `neutral-800` | `#0F172A` / `#1E293B` |
+| Texto secundario | `neutral-600` / `neutral-500` | `#475569` / `#64748B` |
+| Borde | `border-default` / `border-strong` | `#E5E9F0` / `#CBD5E1` |
+| Acento institucional | `gold-500` / `gold-100` | `#B69A58` / `#F5EEDC` |
 
-## Color
+Los alias `brand-*` preservan compatibilidad con componentes existentes. Los
+tonos de estado actuales (`success`, `warning`, `danger`, `info`, severidad y
+fases) se mantienen; cada vista debe usar el token semántico que corresponda,
+no introducir hex sueltos.
 
-Escalas: `brand` (azul institucional), `secondary` (naranja), `neutral`, y severidad `leve` / `grave` / `muygrave` / `gravisima`.
+## Tipografía y densidad
 
-**Regla de rampa:** 500 y 600 son para rellenos, bordes e iconos. **700 en adelante es para texto.** Los tonos 600 no alcanzan 4.5:1 como texto (leve-600 = 3.30, grave-600 = 3.19) y no deben usarse en `<p>`, `<span>` ni labels.
+- Inter es la familia de interfaz actual; JetBrains Mono se reserva para
+  códigos y datos de medición.
+- Título de página: 28 px como objetivo; títulos de bloque: 18 px; texto de
+  trabajo: 14–15 px; labels y ayuda: 13 px como objetivo en superficies V3.
+- Números y tablas usan cifras tabulares donde ya se aplican.
+- La UI existente conserva excepciones históricas menores mientras se migra
+  cada módulo; cualquier superficie nueva V3 evita texto operativo menor a
+  13 px.
+- Ritmo basado en múltiplos de 4 px; controles de 40–44 px; esquinas de 8 px
+  en controles, 12 px en tarjetas y hasta 16 px en diálogos.
 
-- Texto principal: `text-neutral-800` / `text-neutral-900`.
-- Texto secundario y metadatos: `text-neutral-600`. Piso permitido: `text-neutral-500` (4.99:1).
-- `text-neutral-400` (3.03:1) queda prohibido en texto; solo iconos decorativos o `disabled:`.
-- Placeholders: `placeholder:text-neutral-500`.
-- El color nunca es el único portador de estado: severidad y estado siempre llevan texto.
+## Shell
 
-## Tipografía
+- Sidebar: `navy-900`; expandido 248 px y colapsado 72 px. Identidad
+  institucional y cuenta arriba, grupos de navegación con contraste claro,
+  activo en `navy-700`, foco visible y tooltips al colapsar.
+- Header: superficie blanca, borde fino, 64 px; búsqueda existente de
+  acceso `Ctrl K` / `⌘K`. No duplicar el perfil en escritorio; conservar acceso
+  compacto móvil.
+- Privacidad visual oculta identidad en saludo, avatar, correo, rol y nombres
+  en componentes que la implementan; nunca sustituye permisos ni RLS.
 
-Inter para UI, JetBrains Mono para números, fechas y códigos de expediente.
+## Accesibilidad, estados y movimiento
 
-| Rol                       | Clase                                           |
-| ------------------------- | ----------------------------------------------- |
-| Título de página          | `text-2xl font-bold`                            |
-| Título de sección / modal | `text-sm font-bold` o `text-base font-semibold` |
-| Cuerpo                    | `text-sm` (14px)                                |
-| Secundario                | `text-xs` (12px)                                |
-| Metadatos y chips         | `text-11px`                                     |
+- Objetivo WCAG 2.2 AA: contraste de texto normal de al menos 4.5:1 y foco
+  visible. El texto neutral-400 no se usa para contenido legible.
+- Iconos solos necesitan nombre accesible. Controles táctiles prioritarios:
+  44 × 44 px. Teclado y `prefers-reduced-motion` deben seguir funcionando.
+- El contenido es visible en su estado base. Las animaciones pueden enfatizar
+  cambios, nunca ser requisito de renderizado.
+- Error, éxito, advertencia y estado documental incluyen texto además del
+  color.
 
-Piso absoluto: **11px**. No existen `text-8px`, `text-9px` ni `text-[Npx]`: la escala vive en `@theme` (`text-11px`, `text-13px`). Cualquier texto que se lea en flujo va en `text-xs` o superior.
+## Cobertura V3 y mantenimiento
 
-## Espaciado y radios
+La capa compartida V3 se aplica en `PageHeader`, `Button`, `Input`, `Select`,
+`FilterBar` y tarjetas, para mantener la misma jerarquía en vistas y diálogos.
+Los módulos principales cubiertos son Panel ejecutivo, Expedientes activos y
+cerrados, Estudiantes, Anotaciones, Informes, Administración, Plataforma y el
+Asistente Legal y el detalle del Expediente (resumen, ruta, historial y
+formularios de actuaciones).
+La composición propia del papel A4 y la previsualización de documentos conserva
+su escala de impresión y no hereda estilos de pantalla.
 
-Radios: `rounded-lg` (12px) en controles, `rounded-xl` (16px) en tarjetas y contenedores, `rounded-full` en chips. No mezclar `rounded-md` con `rounded-xl` en la misma superficie.
+Las superficies existentes no se sustituyen por fixtures ni se cambian sus
+contratos de datos. Al modificar un módulo, actualizar primero sus componentes
+compartidos; mantener controles táctiles, reflow, foco visible y modo de
+privacidad. Las excepciones específicas —por ejemplo, tablas con desplazamiento
+horizontal interno o documentos de impresión— deben seguir siendo explícitas y
+no causar scroll horizontal de página.
 
-## Foco y teclado
-
-Anillo global en `*:focus-visible` (outline 2px `brand-500`) más `box-shadow` de 3px en controles. Ningún componente puede eliminarlo con `outline-none` sin reemplazo visible. Todo control tiene nombre accesible: `aria-label` si es solo icono.
-
-## Objetivos táctiles
-
-44×44 px mínimo en botones de icono (`min-h-11 min-w-11` + `inline-flex items-center justify-center`). En tablas se puede conservar la altura de fila con padding vertical negativo, nunca bajando el área activa de 44 px.
-
-## Movimiento
-
-- Duraciones: 200–350 ms, `--ease-out-expo`.
-- Se anima `transform` y `opacity`. No `width`, `height` ni `top`.
-- `prefers-reduced-motion` se respeta una sola vez, de forma global (`src/index.css`); no se duplican bloques.
-- El movimiento comunica estado (aparición de modal, guardado, foco). No es decoración.
-
-## Tablas
-
-`<th scope="col">` siempre; `scope="row"` en la primera celda cuando la fila identifica una entidad. Contenedor con `overflow-x-auto`; nunca truncar columnas que contienen datos legales.
-
-## Estados
-
-- Guardado: `SaveStatus` con icono + texto; "Guardado" en `leve-700`.
-- Error: `role="alert"` + `gravisima-700`, nunca solo color.
-- Vacío: ilustración o icono `neutral-400`, texto explicativo en `neutral-500` y una acción concreta.
-- Carga: `skeleton` con `prefers-reduced-motion` respetado.
+La prueba sintética `tests/ui-v2.spec.ts` verifica el shell y los componentes
+comunes con Axe y reflow en resoluciones representativas. Es una cobertura
+automatizada de regresión, no una certificación WCAG de todas las rutas con
+datos reales.

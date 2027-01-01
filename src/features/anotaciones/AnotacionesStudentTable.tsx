@@ -9,7 +9,6 @@ import {
   FileSpreadsheet,
   FileCheck2,
   GraduationCap,
-  Search,
 } from "lucide-react";
 import {
   maskName,
@@ -226,21 +225,13 @@ export default memo(function AnotacionesStudentTable({
     <div className="space-y-4">
       <section
         aria-label="Filtros de anotaciones"
-        className="card space-y-4 p-4"
+        className="card space-y-4 border-border-default p-4 sm:p-5"
       >
+        <p className="text-[13px] font-medium text-neutral-700" role="status" aria-live="polite">
+          Mostrando {filteredStudents.length} de {students.length} estudiante
+          {students.length !== 1 ? "s" : ""}
+        </p>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative w-full sm:max-w-md sm:flex-1">
-            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400" />
-            <input
-              type="text"
-              id="search-student"
-              placeholder="Buscar estudiante, RUT o curso..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Buscar estudiante"
-              className="min-h-11 w-full rounded-lg border border-neutral-200 bg-neutral-50 py-2 pr-4 pl-10 font-medium text-neutral-800 text-sm transition-colors placeholder:text-neutral-500 hover:border-neutral-300 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-            />
-          </div>
           <div className="relative sm:w-56">
             <GraduationCap
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400"

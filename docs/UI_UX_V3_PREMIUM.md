@@ -1,12 +1,12 @@
-# V3 Premium Institutional SaaS — avance visual
+# V3 Premium Institutional SaaS — entrega visual
 
 ## Alcance de esta entrega
 
-Esta es la primera fase implementada de V3, no una certificación de rediseño
-integral de todas las vistas. Se actualizaron el sistema visual compartido, el
-shell de navegación, el inicio de sesión, la bienvenida y los KPI del panel,
-además de la cola de atención, el resumen contextual y la tabla principal de
-expedientes. Las pantallas restantes se registran como pendientes.
+La entrega cubre el sistema visual compartido, el shell de navegación, el inicio
+de sesión, el panel ejecutivo, Expedientes activos y cerrados, Estudiantes,
+Anotaciones, Asistente Legal, Informes, Administración, Plataforma y el detalle
+del Expediente (resumen, ruta, historial y actuaciones). Se conservaron los contratos,
+permisos y flujos funcionales.
 
 No se modificaron autenticación, permisos, Supabase, RLS, base de datos,
 expedientes ni reglas de debido proceso. No hubo despliegue.
@@ -74,6 +74,20 @@ usan números tabulares en KPI.
 - `src/features/causas/CausasTable.tsx` y
   `src/features/timeline/CausaContextPanel.tsx`: refinamiento inicial de tabla
   y panel contextual.
+- `src/shared/ui/PageHeader.tsx`, `Button.tsx`, `Input.tsx`, `Select.tsx` y
+  `FilterBar.tsx`: jerarquía y densidad consistentes para todas las vistas.
+- `src/features/students/StudentsPanel.tsx`: KPI de matrícula, filtros,
+  agrupadores y encabezados de tabla.
+- `src/features/causas/ClosedCases.tsx` y `MainContent/CausasView.tsx`: filtros,
+  orden, estados y tarjetas de expedientes cerrados.
+- `src/features/anotaciones/AnotacionesStudentTable.tsx`: superficie de filtros
+  y señal de resultados.
+- `src/features/reports/ReportsCenter.tsx`: control adaptable de alcance de
+  informes.
+- `src/features/timeline/ResumenTab.tsx` y `RegistrationForm.tsx`: jerarquía
+  contextual y controles de actuación.
+- `src/app/App.tsx` y `src/features/causas/MainContent.tsx`: fondo y ritmo del
+  área de trabajo.
 - `tests/ui-v2.spec.ts`: fixture del Sidebar coherente con la paleta V3.
 
 ## Capturas protegidas
@@ -102,31 +116,31 @@ una validación visual de todos los módulos.
 - [Dashboard/KPI/tabla/panel con datos protegidos sintéticos](assets/ui-v3/dashboard-components-synthetic-1366x768.png)
 - [Perfil del Sidebar en contenedor sintético (menú abierto)](assets/ui-v3/sidebar-profile-synthetic-1366x768.png)
 - [Menú de cuenta móvil sintético](assets/ui-v3/mobile-account-menu-synthetic-390x844.png)
+- [Componentes compartidos y formulario sintético, móvil](assets/ui-v3/shared-components-synthetic-390x844.png)
+- [Componentes compartidos y formulario sintético, escritorio](assets/ui-v3/shared-components-synthetic-1440x900.png)
 
 ## Validación realizada
 
 - `npm test`: **1122 pruebas**, sin fallos.
 - `npm run lint`: ESLint y TypeScript sin errores.
 - `npm run build:web`: build de Vite satisfactorio.
-- `npx playwright test --config tests/ui-v2.config.ts`: **3 pruebas pasadas**.
+- `npx playwright test --config tests/ui-v2.config.ts`: **4 pruebas pasadas**.
   Incluye Axe en nueve tamaños entre 360 × 800 y 1920 × 1080, desbordamiento
-  horizontal, menú expandido/colapsado, privacidad y apertura con movimiento
-  reducido.
+  horizontal, menú expandido/colapsado, privacidad, movimiento reducido y
+  componentes compartidos en 360, 390, 768 y 1440 px.
 - Capturas de login revisadas en las nueve resoluciones de la tabla; las
   fixtures de componentes se revisaron aparte.
 
-## Limitaciones y siguientes fases
+## Límites de validación
 
-- Pendiente llevar el sistema completo a Anotaciones, Estudiantes, Informes,
-  expedientes cerrados, formularios, modales y tablas secundarias.
-- Pendiente rediseñar con revisión visual el detalle individual, la línea de
-  tiempo documental, gráficos y vistas móviles de filtros.
 - El buscador sigue buscando expedientes; no se amplió a búsqueda global
   entre módulos porque eso cambiaría funcionalidad.
-- La validación Axe cubre fixtures seleccionados, no certifica WCAG 2.2 AA de
-  toda la aplicación. No se probó con una sesión autenticada real.
-- El perfil del Sidebar integrado se validó con fixture sintético, no contra
-  datos personales productivos.
+- Axe cubre fixtures seleccionados; no certifica WCAG 2.2 AA de toda la
+  aplicación. La prueba sintética no sustituye validación manual asistida.
+- El perfil del Sidebar, los componentes compartidos y el resumen del
+  Expediente se revisaron con fixtures sintéticos. No se capturaron ni
+  inspeccionaron sesiones autenticadas con datos reales.
+- Los documentos A4 conservan deliberadamente su composición de impresión.
 - No se midió rendimiento comparativo ni se ejecutó el E2E completo del
   producto.
 

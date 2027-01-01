@@ -53,6 +53,7 @@ function AppSession() {
   const clearSessionExpired = useAuthStore((s) => s.clearSessionExpired);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const tenantId = useAuthStore((s) => s.tenantId);
+  const profileName = useAuthStore((s) => s.profileName);
   const appRole = useAuthStore((s) => s.appRole);
   const profileRole = useAuthStore((s) => s.profileRole);
   const draftOwnerId = user?.id;
@@ -204,7 +205,7 @@ function AppSession() {
     return (
       <ToastProvider>
         <AppProvider>
-          <div className="min-h-dvh bg-neutral-100">
+          <div className="min-h-dvh bg-surface">
             <Suspense fallback={<ModalSkeleton />}>
               <Lazy.LoginPage required />
             </Suspense>
@@ -236,7 +237,7 @@ function AppSession() {
   return (
     <ToastProvider>
       <AppProvider>
-        <div className="flex min-h-dvh overflow-x-clip bg-neutral-100 font-sans text-neutral-800 antialiased">
+        <div className="flex min-h-dvh overflow-x-clip bg-surface font-sans text-neutral-800 antialiased">
           <SkipToContent />
           <Suspense fallback={<CommandPaletteSkeleton />}>
             <Lazy.CommandPalette
@@ -257,6 +258,10 @@ function AppSession() {
               activeCount={filteredCausas.length}
               aulaSeguraCount={aulaSeguraCount}
               user={user}
+              profileName={profileName}
+              profileRole={profileRole}
+              privacyMode={privacyMode}
+              onTogglePrivacyMode={togglePrivacyMode}
               onLogin={() => setShowLoginModal(true)}
               onLogout={handleLogout}
               canAccessAdmin={canAccessAdmin}
@@ -274,6 +279,11 @@ function AppSession() {
                 currentView={currentView}
                 causas={causas}
                 user={user}
+                profileName={profileName}
+                profileRole={profileRole}
+                canAccessAdmin={canAccessAdmin}
+                onLogout={handleLogout}
+                onViewChange={handleViewChange}
                 onNotificationClick={handleSelectCausaFromDashboard}
                 onViewAllNotifications={handleViewAllNotifications}
               />

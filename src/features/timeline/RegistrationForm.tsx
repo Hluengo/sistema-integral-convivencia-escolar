@@ -61,9 +61,9 @@ export default function RegistrationForm({
   const { causa, documentScope, setDocumentScope } = useTimelineContext();
 
   return (
-    <div className="mt-3 space-y-4 rounded-xl border border-info-200 bg-white p-4 text-left shadow-sm">
+    <div className="mt-3 space-y-4 rounded-xl border border-info-200 bg-white p-4 text-left shadow-xs sm:p-5">
       <div className="flex items-center justify-between border-neutral-100 border-b pb-1.5">
-        <span className="font-semibold text-neutral-800 text-xs">
+        <span className="font-semibold text-neutral-900 text-sm">
           {isManualClosureNotice
             ? "Confirmar que la comunicación ya fue enviada"
             : isEditing
@@ -92,7 +92,7 @@ export default function RegistrationForm({
         <div>
           <label
             htmlFor={`reg-name-${item.id}`}
-            className="block font-semibold text-neutral-600 text-xs"
+            className="block font-semibold text-neutral-700 text-[13px]"
           >
             Responsable:
           </label>
@@ -100,7 +100,7 @@ export default function RegistrationForm({
             id={`reg-name-${item.id}`}
             type="text"
             spellCheck={false}
-            className="mt-1 min-h-11 w-full rounded-lg border border-neutral-300 bg-white p-1.5 font-medium text-neutral-800 text-xs placeholder:text-neutral-500 transition-colors focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+            className="mt-1 min-h-11 w-full rounded-lg border border-border-default bg-white px-3 py-2 font-medium text-neutral-800 text-sm placeholder:text-neutral-600 transition-colors focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
             value={regName}
             onChange={(e) => setRegName(e.target.value)}
             aria-label="Nombre del responsable"
@@ -111,7 +111,7 @@ export default function RegistrationForm({
         <div>
           <label
             htmlFor={`reg-date-${item.id}`}
-            className="block font-semibold text-neutral-700 text-xs"
+            className="block font-semibold text-neutral-700 text-[13px]"
           >
             Fecha de la acción:
           </label>
@@ -121,14 +121,14 @@ export default function RegistrationForm({
             type="date"
             value={regActionDate}
             onChange={(event) => setRegActionDate(event.target.value)}
-            className="mt-1 min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-2 font-medium text-neutral-800 text-xs focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+            className="mt-1 min-h-11 w-full rounded-lg border border-border-default bg-white px-3 font-medium text-neutral-800 text-sm focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
           />
         </div>
 
         <div>
           <span
             id={`reg-file-label-${item.id}`}
-            className="block font-semibold text-neutral-600 text-xs"
+            className="block font-semibold text-neutral-700 text-[13px]"
           >
             Documento de respaldo (obligatorio):
           </span>

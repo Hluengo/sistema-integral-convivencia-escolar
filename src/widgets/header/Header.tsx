@@ -5,7 +5,9 @@
 
 import { memo } from "react";
 import { Search } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { User as SupabaseUser } from "@supabase/supabase-js";
+import type { SidebarView } from "../../shared/lib/navigation";
 import { useNotifications } from "@/shared/lib/hooks/usePersistentNotifications";
 import { useUIStore } from "@/shared/lib/stores/uiStore";
 import { useCausasStore } from "@/shared/lib/stores/causasStore";
@@ -23,7 +25,12 @@ interface HeaderProps {
   onRetrySave?: () => void;
   currentView?: string;
   causas: Causa[];
-  user?: { email?: string } | null;
+  user?: SupabaseUser | null;
+  profileName?: string | null;
+  profileRole?: string | null;
+  canAccessAdmin?: boolean;
+  onLogout?: () => void;
+  onViewChange?: (view: SidebarView) => void;
   onNotificationClick?: (causaId: string) => void;
   onViewAllNotifications?: () => void;
 }
@@ -36,6 +43,11 @@ export default memo(function Header({
   currentView = "dashboard",
   causas,
   user = null,
+  profileName,
+  profileRole,
+  canAccessAdmin = false,
+  onLogout,
+  onViewChange,
   onNotificationClick,
   onViewAllNotifications,
 }: HeaderProps) {
@@ -44,6 +56,22 @@ export default memo(function Header({
   const setSearchQuery = useCausasStore((s) => s.setSearchQuery);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const [searchQuery, setSearchQueryLocal] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const focusSearch = (event: KeyboardEvent) => {
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key.toLocaleLowerCase() === "k"
+      ) {
+        if (!searchRef.current) return;
+        event.preventDefault();
+        searchRef.current.focus();
+      }
+    };
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
 
   const handleSearchSubmit = useCallback(
     (event: React.FormEvent) => {
@@ -56,13 +84,8 @@ export default memo(function Header({
   );
 
   return (
-    <header className="sticky top-0 z-30 border-neutral-200/80 border-b bg-white/95 shadow-[0_1px_0_rgba(148,163,184,0.12)] backdrop-blur-xl">
-      <div
-        className="absolute top-0 right-0 left-0 h-0.5 bg-brand-800"
-        aria-hidden="true"
-      />
-
-      <div className="mx-auto flex h-[60px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 border-border-default border-b bg-white">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {/* Left: Mobile brand + Page title + Global search */}
         <div className="flex min-w-0 flex-1 items-center gap-4 pl-14 lg:pl-0">
           {/* Mobile brand */}
@@ -81,25 +104,29 @@ export default memo(function Header({
           {isAuthenticated && (
             <form
               onSubmit={handleSearchSubmit}
-              className="hidden sm:flex min-w-0 flex-1 max-w-xs"
-              aria-label="Búsqueda global de expedientes"
+              className="relative hidden min-w-0 max-w-sm flex-1 sm:flex"
+              aria-label="Búsqueda de expedientes"
             >
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-neutral-400"
                 aria-hidden="true"
               />
               <input
+                ref={searchRef}
                 type="search"
                 id="header-global-search"
                 name="header-global-search"
                 value={searchQuery}
                 onChange={(event) => setSearchQueryLocal(event.target.value)}
-                placeholder="Buscar expedientes, estudiantes o actuaciones…"
+                placeholder="Buscar expedientes"
                 aria-label="Buscar expedientes"
                 spellCheck={false}
                 autoComplete="off"
-                className="w-full min-h-8 pl-9 pr-3 rounded-lg border border-neutral-200 bg-white text-neutral-800 text-sm placeholder:text-neutral-500 outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                className="min-h-10 w-full rounded-lg border border-border-default bg-surface-secondary pl-9 pr-16 text-sm text-neutral-800 placeholder:text-neutral-500 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15"
               />
+              <kbd className="pointer-events-none absolute top-1/2 right-2 hidden -translate-y-1/2 rounded border border-border-default bg-white px-1.5 py-0.5 text-xs text-neutral-500 md:inline">
+                Ctrl K / ⌘K
+              </kbd>
             </form>
           )}
 
@@ -116,6 +143,11 @@ export default memo(function Header({
           saveStatus={saveStatus}
           onRetrySave={onRetrySave}
           user={user}
+          profileName={profileName}
+          profileRole={profileRole}
+          canAccessAdmin={canAccessAdmin}
+          onLogout={onLogout}
+          onViewChange={onViewChange}
           notifications={notificationCenter.notifications}
           notificationsLoading={notificationCenter.isLoading}
           notificationsError={notificationCenter.error}
@@ -130,7 +162,7 @@ export default memo(function Header({
       {privacyMode && (
         <p
           role="status"
-          className="min-h-5 bg-brand-800 px-2 py-1 text-center text-[11px] font-semibold leading-4 text-white"
+          className="min-h-6 bg-navy-800 px-3 py-1 text-center text-[13px] font-medium leading-4 text-white"
         >
           Modo privacidad activo · solo visualización; no reemplaza permisos de acceso
         </p>

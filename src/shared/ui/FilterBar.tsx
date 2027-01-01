@@ -63,13 +63,13 @@ export default function FilterBar({
           aria-label={labelBusqueda}
           spellCheck={false}
           autoComplete="off"
-          className="w-full min-h-10 rounded-lg border border-neutral-200 bg-white text-neutral-800 outline-none transition-colors pl-9 pr-4 text-sm placeholder:text-neutral-500 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20"
+          className="w-full min-h-11 rounded-lg border border-border-default bg-white text-neutral-800 outline-none transition-colors pl-9 pr-4 text-sm placeholder:text-neutral-600 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20"
         />
       </div>
 
       {activeFilters.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 min-w-0">
-          <span className="flex-shrink-0 text-xs font-medium text-neutral-500">
+              <span className="flex-shrink-0 text-[13px] font-medium text-neutral-600">
             {labelFiltrosActivos}:
           </span>
           {activeFilters.map((filter) => (
@@ -78,7 +78,7 @@ export default function FilterBar({
               type="button"
               onClick={filter.onRemove}
               aria-label={`Eliminar filtro ${filter.label}`}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-1 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border-default bg-surface-secondary px-2.5 py-1 text-[13px] font-medium text-neutral-700 transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
             >
               <span>{filter.label}</span>
               <X className="h-3 w-3" aria-hidden="true" />

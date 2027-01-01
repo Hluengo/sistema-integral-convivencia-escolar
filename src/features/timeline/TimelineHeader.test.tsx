@@ -72,4 +72,18 @@ describe("TimelineHeader", () => {
       null,
     );
   });
+
+  it("oculta el nombre y responsable cuando el modo privacidad está activo", () => {
+    render(
+      <TimelineHeader
+        {...baseProps}
+        currentRole="convivencia_escolar"
+        privacyMode
+      />,
+    );
+
+    assert.ok(screen.getByText("E. F."));
+    assert.ok(screen.queryByText("Estudiante Ficticio") === null);
+    assert.ok(screen.queryByText("Inspectoría ficticia") === null);
+  });
 });

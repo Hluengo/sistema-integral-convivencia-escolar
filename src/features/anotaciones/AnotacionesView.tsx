@@ -210,10 +210,6 @@ export default function AnotacionesView({ privacyMode }: AnotacionesViewProps) {
         labelBusqueda="Buscar estudiantes"
         placeholder="Buscar por nombre, RUN o curso…"
       />
-      <p className="text-xs font-medium text-neutral-500">
-        {students.length} estudiante{students.length !== 1 ? "s" : ""} cargado{students.length !== 1 ? "s" : ""}
-      </p>
-
       {/* DB Error Alert */}
       {dbError && (
         <div className="flex items-start gap-3 rounded-xl border border-gravisima-200 bg-gravisima-50 p-4 shadow-sm">

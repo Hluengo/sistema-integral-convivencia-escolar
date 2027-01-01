@@ -103,47 +103,45 @@ export default function CausaContextPanel({
         </div>
 
         <dl className="grid gap-3 text-xs sm:grid-cols-2">
-          <div className="flex items-start gap-2">
-            <CalendarClock className="mt-0.5 size-3.5 text-neutral-400" />
-            <div>
-              <dt className="text-neutral-500 font-medium">Etapa actual</dt>
-              <dd className="font-semibold text-neutral-900">
-                {summary.currentPhase}
-              </dd>
-            </div>
+          <div>
+            <dt className="flex items-center gap-2 text-neutral-500 font-medium">
+              <CalendarClock className="size-3.5 text-neutral-400" aria-hidden="true" />
+              Etapa actual
+            </dt>
+            <dd className="font-semibold text-neutral-900">
+              {summary.currentPhase}
+            </dd>
           </div>
-          <div className="flex items-start gap-2">
-            <ShieldAlert className="mt-0.5 size-3.5 text-neutral-400" />
-            <div>
-              <dt className="text-neutral-500 font-medium">Clasificación</dt>
-              <dd className="font-semibold text-neutral-900 truncate">
-                {privacyMode
-                  ? "Clasificación protegida"
-                  : causa.comprometeAulaSegura
-                    ? `Aula Segura · ${causa.tipoInfraccion}`
-                    : causa.tipoInfraccion}
-              </dd>
-            </div>
+          <div>
+            <dt className="flex items-center gap-2 text-neutral-500 font-medium">
+              <ShieldAlert className="size-3.5 text-neutral-400" aria-hidden="true" />
+              Clasificación
+            </dt>
+            <dd className="truncate font-semibold text-neutral-900">
+              {privacyMode
+                ? "Clasificación protegida"
+                : causa.comprometeAulaSegura
+                  ? `Aula Segura · ${causa.tipoInfraccion}`
+                  : causa.tipoInfraccion}
+            </dd>
           </div>
-          <div className="flex items-start gap-2 sm:col-span-2">
-            <FileText className="mt-0.5 size-3.5 text-neutral-400" />
-            <div>
-              <dt className="text-neutral-500 font-medium">Responsable</dt>
-              <dd className="font-semibold text-neutral-900 truncate">
-                {tieneResponsable
-                  ? causa.responsable
-                  : "Responsable protegido"}
-              </dd>
-            </div>
+          <div className="sm:col-span-2">
+            <dt className="flex items-center gap-2 text-neutral-500 font-medium">
+              <FileText className="size-3.5 text-neutral-400" aria-hidden="true" />
+              Responsable
+            </dt>
+            <dd className="truncate font-semibold text-neutral-900">
+              {tieneResponsable ? causa.responsable : "Responsable protegido"}
+            </dd>
           </div>
-          <div className="flex items-start gap-2 sm:col-span-2">
-            <Clock className="mt-0.5 size-3.5 text-neutral-400" />
-            <div>
-              <dt className="text-neutral-500 font-medium">Última actualización</dt>
-              <dd className="font-semibold text-neutral-900 font-mono">
-                {formatChileDate(causa.fechaUltimaActualizacion)}
-              </dd>
-            </div>
+          <div className="sm:col-span-2">
+            <dt className="flex items-center gap-2 text-neutral-500 font-medium">
+              <Clock className="size-3.5 text-neutral-400" aria-hidden="true" />
+              Última actualización
+            </dt>
+            <dd className="font-mono font-semibold text-neutral-900">
+              {formatChileDate(causa.fechaUltimaActualizacion)}
+            </dd>
           </div>
         </dl>
       </section>
@@ -226,26 +224,26 @@ export default function CausaContextPanel({
             {summary.documentsCount} documento{summary.documentsCount !== 1 ? "s" : ""}
           </span>
         </div>
-        <div className="grid gap-2 text-xs">
-          <div className="flex items-start gap-2">
-            <FileCheck className="mt-0.5 size-3.5 text-neutral-400" />
-            <div>
-              <dt className="text-neutral-500 font-medium">Con respaldo digital</dt>
-              <dd className="font-semibold text-neutral-900">
-                {documentedItems.length}
-              </dd>
-            </div>
+        <dl className="grid gap-2 text-xs">
+          <div>
+            <dt className="flex items-center gap-2 text-neutral-500 font-medium">
+              <FileCheck className="size-3.5 text-neutral-400" aria-hidden="true" />
+              Con respaldo digital
+            </dt>
+            <dd className="font-semibold text-neutral-900">
+              {documentedItems.length}
+            </dd>
           </div>
-          <div className="flex items-start gap-2">
-            <History className="mt-0.5 size-3.5 text-neutral-400" />
-            <div>
-              <dt className="text-neutral-500 font-medium">Registros en bitácora</dt>
-              <dd className="font-semibold text-neutral-900">
-                {bitacoraConDocumento.length} con documento
-              </dd>
-            </div>
+          <div>
+            <dt className="flex items-center gap-2 text-neutral-500 font-medium">
+              <History className="size-3.5 text-neutral-400" aria-hidden="true" />
+              Registros en bitácora
+            </dt>
+            <dd className="font-semibold text-neutral-900">
+              {bitacoraConDocumento.length} con documento
+            </dd>
           </div>
-        </div>
+        </dl>
         <p className="mt-3 text-xs text-neutral-600 leading-relaxed">
           Un documento adjunto no acredita por sí solo el cumplimiento jurídico;
           cada actuación indica su propio estado de respaldo.
@@ -254,7 +252,7 @@ export default function CausaContextPanel({
 
       {/* Acciones principales */}
       <section className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+        <p className="text-[13px] font-semibold text-neutral-600">
           Acciones principales
         </p>
         <div className="grid gap-2">
