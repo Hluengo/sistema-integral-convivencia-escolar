@@ -340,28 +340,32 @@ describe("fetchCourseCartaRanking", () => {
     const mutable = supabase as unknown as MutableSupabase;
     const originalRpc = mutable.rpc;
     const originalConsoleError = console.error;
-    mutable.rpc = async () => ({
-      data: [
-        {
-          course_name: "8° Básico A",
-          amonestacion_count: 4,
-          compromiso_count: 2,
-          derivacion_count: 1,
-          total_count: 7,
-        },
-        {
-          course_name: "",
-          amonestacion_count: 0,
-          compromiso_count: 0,
-          derivacion_count: 0,
-          total_count: 0,
-        },
-      ],
-      error: null,
-    });
+    mutable.rpc = async (fn, params) => {
+      assert.equal(fn, "get_course_carta_ranking_for_year");
+      assert.deepEqual(params, { p_school_year: 2024 });
+      return {
+        data: [
+          {
+            course_name: "8° Básico A",
+            amonestacion_count: 4,
+            compromiso_count: 2,
+            derivacion_count: 1,
+            total_count: 7,
+          },
+          {
+            course_name: "",
+            amonestacion_count: 0,
+            compromiso_count: 0,
+            derivacion_count: 0,
+            total_count: 0,
+          },
+        ],
+        error: null,
+      };
+    };
     console.error = () => undefined;
     try {
-      const ranking = await fetchCourseCartaRanking();
+      const ranking = await fetchCourseCartaRanking(2024);
       assert.equal(ranking.length, 2);
       assert.equal(ranking[0].course_name, "8° Básico A");
       assert.equal(ranking[0].total_count, 7);

@@ -585,31 +585,35 @@ describe("fetchAnnualAnnotationTrends", () => {
 });
 
 describe("fetchStudentsWithAnnotationCounts", () => {
-  it("mapea el resumen RPC de estudiantes", async () => {
+  it("mapea el resumen RPC del año académico seleccionado", async () => {
     const result = await withSupabaseMocks({
-      rpc: async () => ({
-        data: [
-          {
-            id: "s-1",
-            full_name: "Estudiante Uno",
-            course_id: "c-1",
-            rut: "11.111.111-1",
-            apoderado_nombre: "Apoderado Uno",
-            course_name: "8° Básico A",
-            annotations_count: 6,
-            positive_annotations_count: 2,
-            informative_annotations_count: 1,
-            last_annotation_date: "2026-08-01",
-            disciplinary_status: "amonestacion",
-            ai_analysis: { negativas: 3, positivas: 1, informativas: 0 },
-          },
-        ],
-        error: null,
-      }),
+      rpc: async (fn, params) => {
+        assert.equal(fn, "get_student_annotation_summary_for_year");
+        assert.deepEqual(params, { p_school_year: 2024 });
+        return {
+          data: [
+            {
+              id: "s-1",
+              full_name: "Estudiante Uno",
+              course_id: "c-1",
+              rut: "11.111.111-1",
+              apoderado_nombre: "Apoderado Uno",
+              course_name: "8° Básico A",
+              annotations_count: 6,
+              positive_annotations_count: 2,
+              informative_annotations_count: 1,
+              last_annotation_date: "2024-08-01",
+              disciplinary_status: "amonestacion",
+              ai_analysis: { negativas: 3, positivas: 1, informativas: 0 },
+            },
+          ],
+          error: null,
+        };
+      },
       fn: async () => {
         const { fetchStudentsWithAnnotationCounts } =
           await import("./annotations.service");
-        return fetchStudentsWithAnnotationCounts();
+        return fetchStudentsWithAnnotationCounts(2024);
       },
     });
     const students = result as AnotacionStudent[];
@@ -624,8 +628,12 @@ describe("fetchStudentsWithAnnotationCounts", () => {
   it("mapea una página y conserva el total remoto", async () => {
     const result = await withSupabaseMocks({
       rpc: async (fn, params) => {
-        assert.equal(fn, "get_student_annotation_summary_page");
-        assert.deepEqual(params, { p_limit: 100, p_offset: 200 });
+        assert.equal(fn, "get_student_annotation_summary_page_for_year");
+        assert.deepEqual(params, {
+          p_limit: 100,
+          p_offset: 200,
+          p_school_year: 2024,
+        });
         return {
           data: [
             {
@@ -649,7 +657,7 @@ describe("fetchStudentsWithAnnotationCounts", () => {
       fn: async () => {
         const { fetchStudentsWithAnnotationCountsPage } =
           await import("./annotations.service");
-        return fetchStudentsWithAnnotationCountsPage(100, 200);
+        return fetchStudentsWithAnnotationCountsPage(100, 200, 2024);
       },
     });
     assert.equal((result as { totalCount: number }).totalCount, 808);
@@ -675,29 +683,33 @@ describe("fetchStudentsWithAnnotationCounts", () => {
 });
 
 describe("fetchAnnotationStageCounts", () => {
-  it("parsea los conteos por etapa", async () => {
+  it("envía el año académico y parsea los conteos por etapa", async () => {
     const result = await withSupabaseMocks({
-      rpc: async () => ({
-        data: [
-          {
-            stage: "none",
-            total_count: 12,
-            pending_count: 0,
-            processed_count: 12,
-          },
-          {
-            stage: "amonestacion",
-            total_count: 8,
-            pending_count: 3,
-            processed_count: 5,
-          },
-        ],
-        error: null,
-      }),
+      rpc: async (fn, params) => {
+        assert.equal(fn, "get_annotation_stage_counts_for_year");
+        assert.deepEqual(params, { p_school_year: 2024 });
+        return {
+          data: [
+            {
+              stage: "none",
+              total_count: 12,
+              pending_count: 0,
+              processed_count: 12,
+            },
+            {
+              stage: "amonestacion",
+              total_count: 8,
+              pending_count: 3,
+              processed_count: 5,
+            },
+          ],
+          error: null,
+        };
+      },
       fn: async () => {
         const { fetchAnnotationStageCounts } =
           await import("./annotations.service");
-        return fetchAnnotationStageCounts();
+        return fetchAnnotationStageCounts(2024);
       },
     });
     const counts = result as Record<string, { total: number }>;
@@ -721,24 +733,28 @@ describe("fetchAnnotationStageCounts", () => {
 });
 
 describe("fetchTeacherAnnotationRanking", () => {
-  it("mapea el ranking docente", async () => {
+  it("envía el año académico y mapea el ranking docente", async () => {
     const result = await withSupabaseMocks({
-      rpc: async () => ({
-        data: [
-          {
-            teacher_name: "Profesor A",
-            negative_count: 5,
-            positive_count: 2,
-            informative_count: 1,
-            total_count: 8,
-          },
-        ],
-        error: null,
-      }),
+      rpc: async (fn, params) => {
+        assert.equal(fn, "get_teacher_annotation_ranking_for_year");
+        assert.deepEqual(params, { p_school_year: 2024 });
+        return {
+          data: [
+            {
+              teacher_name: "Profesor A",
+              negative_count: 5,
+              positive_count: 2,
+              informative_count: 1,
+              total_count: 8,
+            },
+          ],
+          error: null,
+        };
+      },
       fn: async () => {
         const { fetchTeacherAnnotationRanking } =
           await import("./annotations.service");
-        return fetchTeacherAnnotationRanking();
+        return fetchTeacherAnnotationRanking(2024);
       },
     });
     const ranking = result as Array<{
@@ -791,23 +807,27 @@ describe("fetchTeacherAnnotationRanking", () => {
 });
 
 describe("fetchStudentAnnotationRanking", () => {
-  it("mapea el ranking estudiantil", async () => {
+  it("envía el año académico y mapea el ranking estudiantil", async () => {
     const result = await withSupabaseMocks({
-      rpc: async () => ({
-        data: [
-          {
-            student_id: "s-1",
-            student_name: "Estudiante",
-            course_name: "8° Básico A",
-            negative_count: 7,
-          },
-        ],
-        error: null,
-      }),
+      rpc: async (fn, params) => {
+        assert.equal(fn, "get_student_annotation_ranking_for_year");
+        assert.deepEqual(params, { p_school_year: 2024 });
+        return {
+          data: [
+            {
+              student_id: "s-1",
+              student_name: "Estudiante",
+              course_name: "8° Básico A",
+              negative_count: 7,
+            },
+          ],
+          error: null,
+        };
+      },
       fn: async () => {
         const { fetchStudentAnnotationRanking } =
           await import("./annotations.service");
-        return fetchStudentAnnotationRanking();
+        return fetchStudentAnnotationRanking(2024);
       },
     });
     const ranking = result as Array<{
