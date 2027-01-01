@@ -15,19 +15,18 @@
   --text-13px: 13px;
   --text-17px: 17px;
 
-  /* ===== PRIMARY: Navy (#1E3A8A) ===== */
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-150: #c7d2fe;
-  --color-brand-200: #a5b4fc;
-  --color-brand-300: #818cf8;
-  --color-brand-400: #536dca;
-  --color-brand-500: #294b9f;
-  --color-brand-600: #1e3a8a;
-  --color-brand-700: #172f75;
-  --color-brand-800: #13265e;
-  --color-brand-900: #0f1f4f;
-  --color-brand-950: #0a1538;
+  /* ===== PRIMARY: Professional Navy ===== */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e3a8a;
+  --color-brand-900: #172554;
+  --color-brand-950: #08122c;
 
   /* ===== ACCENT: Mint green (#108981) ===== */
   --color-secondary-50: #edfafa;
@@ -40,22 +39,41 @@
   --color-secondary-700: #0b5b57;
   --color-secondary-800: #084744;
 
-  /* Neutral scale - modern, clean */
-  --color-neutral-50: #f5f7fa;
-  --color-neutral-100: #e8f0f5;
-  --color-neutral-150: #d9e5ec;
-  --color-neutral-200: #c4d4df;
-  --color-neutral-300: #a9bccb;
-  --color-neutral-400: #8197a8;
-  --color-neutral-500: #5d7285;
-  --color-neutral-600: #42586b;
-  --color-neutral-700: #294052;
-  --color-neutral-800: #172c3d;
-  --color-neutral-900: #0c2130;
-  --color-neutral-950: #06151f;
+  /* Neutral scale - modern, clean (Slate-like) */
+  --color-neutral-50: #f8fafc;
+  --color-neutral-100: #f1f5f9;
+  --color-neutral-200: #e2e8f0;
+  --color-neutral-300: #cbd5e1;
+  --color-neutral-400: #94a3b8;
+  --color-neutral-500: #64748b;
+  --color-neutral-600: #475569;
+  --color-neutral-700: #334155;
+  --color-neutral-800: #1e293b;
+  --color-neutral-900: #0f172a;
+  --color-neutral-950: #020617;
 
-  /* ===== SEMANTIC ===== */
-  /* Leve - Green */
+  /* ===== SEMANTIC (SaaS Standard) ===== */
+  --color-success-50: #f0fdf4;
+  --color-success-100: #dcfce7;
+  --color-success-600: #16a34a;
+  --color-success-700: #15803d;
+
+  --color-warning-50: #fffbeb;
+  --color-warning-100: #fef3c7;
+  --color-warning-600: #d97706;
+  --color-warning-700: #b45309;
+
+  --color-danger-50: #fef2f2;
+  --color-danger-100: #fee2e2;
+  --color-danger-600: #dc2626;
+  --color-danger-700: #b91c1c;
+
+  --color-info-50: #eff6ff;
+  --color-info-100: #dbeafe;
+  --color-info-600: #2563eb;
+  --color-info-700: #1d4ed8;
+
+  /* Severity aliases used por componentes existentes (conservados) */
   --color-leve-50: #edfbf8;
   --color-leve-100: #d3f4ed;
   --color-leve-200: #a8e8dc;
@@ -64,7 +82,6 @@
   --color-leve-700: #0b5b57;
   --color-leve-800: #084744;
 
-  /* Grave - Amber */
   --color-grave-50: #fffbeb;
   --color-grave-100: #fef3c7;
   --color-grave-200: #fde68a;
@@ -73,7 +90,6 @@
   --color-grave-700: #b45309;
   --color-grave-800: #92400e;
 
-  /* Muy Grave - Orange */
   --color-muygrave-50: #fff7ed;
   --color-muygrave-100: #ffedd5;
   --color-muygrave-200: #fed7aa;
@@ -82,65 +98,25 @@
   --color-muygrave-700: #c2410c;
   --color-muygrave-800: #9a3412;
 
-  /* Gravísima - Red */
   --color-gravisima-50: #fef2f2;
   --color-gravisima-100: #fee2e2;
   --color-gravisima-200: #fecaca;
+  --color-gravisima-300: #fca5a5;
   --color-gravisima-500: #ef4444;
   --color-gravisima-600: #dc2626;
   --color-gravisima-700: #b91c1c;
   --color-gravisima-800: #991b1b;
 
-  /* Legacy semantic aliases */
-  --color-success-50: #f0fdf4;
-  --color-success-100: #dcfce7;
-  --color-success-200: #bbf7d0;
-  --color-success-500: #22c55e;
-  --color-success-600: #16a34a;
+  /* Surfaces */
+  --color-surface: #f8fafc;
+  --color-surface-secondary: #f1f5f9;
 
-  --color-warning-50: #fffbeb;
-  --color-warning-100: #fef3c7;
-  --color-warning-200: #fde68a;
-  --color-warning-500: #f59e0b;
-  --color-warning-600: #d97706;
-
-  --color-danger-50: #fef2f2;
-  --color-danger-100: #fee2e2;
-  --color-danger-200: #fecaca;
-  --color-danger-500: #ef4444;
-  --color-danger-600: #dc2626;
-
-  --color-info-50: #eef2ff;
-  --color-info-100: #e0e7ff;
-  --color-info-200: #c7d2fe;
-  --color-info-500: #1e3a8a;
-  --color-info-600: #172f75;
-
-  /* Surfaces: page vs sunken panel. Text colors follow the 600/700 rule:
-     600 and below are fills and icons, 700 and above are text. */
-  --color-surface: #f5f7fa;
-  --color-surface-sunken: #eef2f7;
-
-  /* Shadow scale */
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 1px rgba(0, 0, 0, 0.02);
-  --shadow-md:
-    0 4px 6px -2px rgba(0, 0, 0, 0.05), 0 2px 3px -1px rgba(0, 0, 0, 0.03);
-  --shadow-lg:
-    0 10px 15px -4px rgba(0, 0, 0, 0.06), 0 4px 5px -2px rgba(0, 0, 0, 0.03);
-  --shadow-xl:
-    0 20px 25px -6px rgba(0, 0, 0, 0.06), 0 8px 10px -4px rgba(0, 0, 0, 0.03);
-  --shadow-2xl: 0 25px 48px -8px rgba(0, 0, 0, 0.08);
-
-  /* Custom shadows for cards */
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
-  --shadow-card-hover:
-    0 10px 25px -6px rgba(0, 0, 0, 0.08), 0 4px 8px -4px rgba(0, 0, 0, 0.04);
-
-  /* Animation easings */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out-expo: cubic-bezier(0.87, 0, 0.13, 1);
-  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  /* Shadow scale - subtle and professional */
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
 
   /* Border radius */
   --radius-xs: 4px;
@@ -149,18 +125,16 @@
   --radius-lg: 14px;
   --radius-xl: 16px;
   --radius-2xl: 20px;
-  --radius-3xl: 24px;
 }
 
 /* ===== BASE STYLES ===== */
 body {
   background: var(--color-surface);
-  color: var(--color-neutral-800);
+  color: var(--color-neutral-900);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  line-height: 1.6;
-  letter-spacing: 0;
+  line-height: 1.5;
 }
 
 /* Premium text selection */
@@ -171,12 +145,12 @@ body {
 
 /* Focus ring - WCAG AA accessible */
 *:focus-visible {
-  outline: 2px solid var(--color-brand-500);
+  outline: 2px solid var(--color-brand-600);
   outline-offset: 2px;
   border-radius: var(--radius-xs);
 }
 
-/* Smooth transitions */
+/* Smooth transitions - only color/background/border/opacity/shadow */
 button,
 input,
 select,
@@ -209,16 +183,14 @@ a {
 /* Card base */
 .card {
   background: #fff;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   border: 1px solid var(--color-neutral-200);
-  box-shadow: var(--shadow-card);
-  transition:
-    box-shadow 0.2s var(--ease-out-expo),
-    border-color 0.2s var(--ease-out-expo);
+  box-shadow: var(--shadow-xs);
+  transition: all 0.2s var(--ease-out-expo);
 }
 .card:hover {
-  box-shadow: var(--shadow-md);
   border-color: var(--color-neutral-300);
+  box-shadow: var(--shadow-sm);
 }
 
 /* Keep keyboard focus prominent without changing component behavior. */
