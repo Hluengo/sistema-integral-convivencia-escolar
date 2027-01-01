@@ -63,6 +63,35 @@ export function buildExpedienteEventPayload(
   };
 }
 
+export async function createExpedienteEvent(
+  input: CreateExpedienteEventInput,
+): Promise<ExpedienteEvent> {
+  if (!input.causaId.trim()) throw new Error("Selecciona un expediente.");
+  if (!input.eventType.trim())
+    throw new Error("Selecciona el tipo de actuación.");
+  if (!input.title.trim())
+    throw new Error("Ingresa un título para la actuación.");
+  if (Number.isNaN(new Date(input.occurredAt).getTime())) {
+    throw new Error("La fecha de la actuación no es válida.");
+  }
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  if (authError || !authData.user) {
+    throw new Error("La sesión no permite registrar actuaciones.");
+  }
+
+  const { data, error } = await db
+    .from("expediente_events")
+    .insert({
+      ...buildExpedienteEventPayload(input),
+      recorded_by: authData.user.id,
+    })
+    .select(EVENT_COLUMNS)
+    .single();
+  if (error) throw error;
+  if (!data) throw new Error("No fue posible guardar la actuación.");
+  return data as ExpedienteEvent;
+}
+
 export async function fetchExpedienteEvents(
   causaId: string,
   incidenteId?: string,

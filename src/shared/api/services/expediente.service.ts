@@ -148,7 +148,10 @@ export function buildExpedienteHistory(
     type: event.event_type,
     title: event.title,
     description: event.description,
-    responsible: event.recorded_by,
+    responsible:
+      typeof event.metadata.responsibleName === "string"
+        ? event.metadata.responsibleName
+        : event.recorded_by,
     participants: event.participants,
     milestoneId: event.milestone_id,
     hechoId: event.hecho_id,

@@ -12,6 +12,10 @@ const migration = readFileSync(
   "supabase/migrations/20260923120000_add_expediente_events_documents.sql",
   "utf8",
 );
+const actorMigration = readFileSync(
+  "supabase/migrations/20270101140000_enforce_expediente_event_actor.sql",
+  "utf8",
+);
 
 const eventInput: CreateExpedienteEventInput = {
   causaId: "DC-2026-001",
@@ -109,5 +113,12 @@ describe("expediente events y documents", () => {
       /previous_event_id uuid references public\.expediente_events/,
     );
     assert.match(migration, /storage_path text not null/);
+  });
+
+  it("asigna el actor autenticado en base de datos, sin confiar en el cliente", () => {
+    assert.match(actorMigration, /before insert on public\.expediente_events/i);
+    assert.match(actorMigration, /new\.recorded_by := actor_id/i);
+    assert.match(actorMigration, /actor_id uuid := auth\.uid\(\)/i);
+    assert.match(actorMigration, /security invoker/i);
   });
 });

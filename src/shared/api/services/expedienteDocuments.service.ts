@@ -69,6 +69,19 @@ export function buildExpedienteDocumentPayload(
   };
 }
 
+export async function registerExpedienteDocument(
+  input: RegisterExpedienteDocumentInput,
+): Promise<ExpedienteDocument> {
+  const { data, error } = await db
+    .from("expediente_documents")
+    .insert(buildExpedienteDocumentPayload(input))
+    .select(DOCUMENT_COLUMNS)
+    .single();
+  if (error) throw error;
+  if (!data) throw new Error("No fue posible indexar el respaldo.");
+  return data as ExpedienteDocument;
+}
+
 export async function fetchExpedienteDocuments(
   causaId: string,
   incidenteId?: string,

@@ -29,6 +29,7 @@ import {
 } from "../../shared/api/services/hechos.service";
 import { fetchReconsideraciones } from "../../shared/api/services/reconsideracion.service";
 import { fetchSeguimiento } from "../../shared/api/services/seguimiento.service";
+import { fetchExpedienteEvents } from "../../shared/api/services/expedienteEvents.service";
 import { auditarExpediente } from "../../shared/lib/auditoria";
 import {
   clearSessionDraft,
@@ -117,6 +118,11 @@ export default function ForceCloseCausaDialog({
     queryFn: () => fetchSeguimiento(causa.id),
     enabled: open,
   });
+  const actuacionesQuery = useQuery({
+    queryKey: ["expediente_events", causa.id, "forceClose"],
+    queryFn: () => fetchExpedienteEvents(causa.id, causa.incidenteId),
+    enabled: open,
+  });
   const audit = auditarExpediente(
     causa,
     hechosQuery.data ?? [],
@@ -134,6 +140,7 @@ export default function ForceCloseCausaDialog({
         cumplimiento: record.cumplimiento,
         evaluacion: record.evaluacion,
       })),
+      actuaciones: actuacionesQuery.data ?? [],
     },
   );
 
@@ -149,7 +156,7 @@ export default function ForceCloseCausaDialog({
     }
     if (!audit.puedeCerrar && !ackRisk) {
       setError(
-        "Confirme que entiende el riesgo de cerrar con garantías bloqueantes.",
+        "Confirme que revisó los antecedentes pendientes antes del cierre excepcional.",
       );
       return;
     }
@@ -198,7 +205,8 @@ export default function ForceCloseCausaDialog({
               El expediente {causa.id} pasará a cerrado. Sus hitos, documentos e
               investigación se conservarán y este cierre quedará registrado en
               Historial. Use esta opción solo si no puede completar el flujo
-              normal.
+              normal. Esta revisión automatizada no certifica conformidad
+              normativa ni sustituye la revisión profesional.
             </DialogDescription>
           </div>
         </DialogHeader>
@@ -293,8 +301,8 @@ export default function ForceCloseCausaDialog({
                 className="rounded-lg border border-grave-200 bg-grave-50 p-3 text-grave-800 text-xs"
               >
                 <p className="flex items-center gap-1.5 font-semibold">
-                  <AlertTriangle className="size-4" /> Auditoría bloqueante —{" "}
-                  {audit.verificadas}/{audit.total}
+                  <AlertTriangle className="size-4" /> Revisión de antecedentes
+                  - Con antecedente: {audit.documentadas}/{audit.total}
                 </p>
                 <ul className="mt-1 list-disc pl-5">
                   {audit.advertencias.map((w) => (
@@ -307,10 +315,10 @@ export default function ForceCloseCausaDialog({
                     checked={ackRisk}
                     onChange={(e) => setAckRisk(e.target.checked)}
                     className="h-5 w-5 rounded border-neutral-300 text-brand-600 accent-brand-600 focus:ring-2 focus:ring-brand-500/20"
-                    aria-label="Acepto el riesgo de cerrar con garantías bloqueantes"
+                    aria-label="Confirmo que revisé los antecedentes pendientes antes del cierre excepcional"
                   />
-                  Entiendo el riesgo y deseo cerrar con fundamento de todas
-                  formas
+                  Confirmo que revisé los antecedentes pendientes; el cierre
+                  excepcional queda fundado en el motivo indicado
                 </label>
               </div>
             )}
