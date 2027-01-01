@@ -20,7 +20,7 @@ export const CLASSIFICATION_OPTIONS = [
     value: "amonestacion",
     label: "Amonestación Escrita",
     desc: "Para estudiantes con 5-9 anotaciones negativas. Medida formativa.",
-    legal: "Art. 24 RICE 2026 - Circular 482",
+    legal: "Revisar RICE aplicable",
   },
   {
     value: "compromiso",
@@ -32,7 +32,7 @@ export const CLASSIFICATION_OPTIONS = [
     value: "derivacion",
     label: "Derivación a Convivencia Escolar",
     desc: "Para estudiantes con 15+ anotaciones. Intervención especializada.",
-    legal: "Art. 26-27 RICE 2026 - Circular 482",
+    legal: "Revisar RICE aplicable",
   },
 ];
 

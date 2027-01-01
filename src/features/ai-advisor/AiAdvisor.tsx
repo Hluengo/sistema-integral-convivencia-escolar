@@ -18,7 +18,7 @@ interface Message {
 const SUGGESTED_PROMPTS = [
   "Quiero revisar un caso antes de resolver: ¿qué debo verificar?",
   "¿Qué debe contener una resolución fundada en convivencia escolar?",
-  "¿Cuáles son las etapas del debido proceso bajo la Circular 482 y Ley 21809?",
+  "¿Qué actuaciones y respaldos permiten acreditar el debido proceso según la ley y el Reglamento Interno aplicables?",
   "Describo un caso y dime qué garantías faltan por respaldar",
 ];
 

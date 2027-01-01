@@ -207,7 +207,7 @@ export default function RutaYoloView({
           Etapas del debido proceso
         </span>
         <span className="rounded bg-brand-50 px-2 py-1 font-semibold text-brand-700">
-          Circular 482 / Ley 20.529
+          Ley y Reglamento Interno aplicables
         </span>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-1 overflow-x-auto">
           {summary.phaseProgress.map((phase, index) => {

@@ -465,7 +465,7 @@ describe("fetchCausaDetails", () => {
     );
     assert.ok(recepcion, "chk_rec_1 debe existir en la checklist reconciliada");
     assert.equal(recepcion.completado, true);
-    assert.equal(recepcion.requeridoPor, "Circular 482");
+    assert.equal(recepcion.requeridoPor, "Reglamento Interno");
     assert.equal(causa.bitacora.length, 1);
   });
 
