@@ -97,7 +97,9 @@ describe("Listado de causas activas", () => {
       "Expediente",
       "Tipificación",
       "Fase actual",
-      "Días para cierre",
+      "Responsable",
+      "Próximo plazo",
+      "Última actuación",
       "Estado",
       "Acción",
     ]) {

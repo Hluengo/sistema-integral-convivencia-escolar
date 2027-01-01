@@ -45,6 +45,7 @@ import { fetchOnboardingStatus } from "../../shared/api/services/institution.ser
 import {
   buildDashboardTrendSummary,
   getDashboardSchoolYear,
+  splitAnnotationTotals,
 } from "./dashboardTrends";
 import { getDashboardActions } from "./dashboardActions";
 
@@ -316,6 +317,11 @@ export default function DashboardStats({
     : Math.max(active - investigatingCount, 0);
   const negativeAnnotations = trendSummary.negativeAnnotationTotal;
   const positiveAnnotations = trendSummary.positiveAnnotationTotal;
+  const { other: otherAnnotations } = splitAnnotationTotals({
+    total: trendSummary.annotationTotal,
+    negative: negativeAnnotations,
+    positive: positiveAnnotations,
+  });
 
   if (!isAuthenticated && total === 0 && !kpiError) {
     return (
@@ -368,6 +374,7 @@ export default function DashboardStats({
         annotationTotal={trendSummary.annotationTotal}
         negativeAnnotations={negativeAnnotations}
         positiveAnnotations={positiveAnnotations}
+        otherAnnotations={otherAnnotations}
         overdueDeadlines={overdueDeadlines}
         dueWithin48Hours={dueWithin48Hours}
         withoutDelay={withoutDelay}

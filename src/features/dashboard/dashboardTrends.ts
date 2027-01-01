@@ -124,6 +124,30 @@ function percentage(part: number, total: number): number {
   return total > 0 ? Math.round((part / total) * 100) : 0;
 }
 
+/**
+ * Desglosa el total de anotaciones en negativas, positivas y otras.
+ * `otras` incluye informativas y cualquier tipo fuera de los dos subtotales
+ * visibles; nunca se asume que corresponden a una sola categoría sin
+ * inspeccionar los datos subyacentes.
+ */
+export function splitAnnotationTotals({
+  total,
+  negative,
+  positive,
+}: {
+  total: number;
+  negative: number;
+  positive: number;
+}): {
+  total: number;
+  negative: number;
+  positive: number;
+  other: number;
+} {
+  const other = Math.max(0, total - negative - positive);
+  return { total, negative, positive, other };
+}
+
 function formatMonthName(label: string): string {
   if (!label) return "Sin mes";
   const monthNames: Record<string, string> = {

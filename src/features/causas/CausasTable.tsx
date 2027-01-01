@@ -5,6 +5,7 @@ import { ChevronRight, Clock, Shield } from "lucide-react";
 import type { Causa, TipoInfraccion } from "../../shared/lib/types";
 import { getCausaDeadline, getCausaStatus } from "./causaPresentation";
 import { getCausaOperationalPhase } from "./causaOperationalSummary";
+import { formatChileDate } from "../../shared/lib/dateTime";
 
 interface CausasTableProps {
   causas: Causa[];
@@ -119,7 +120,9 @@ export default memo(function CausasTable({
                 "Expediente",
                 "Tipificación",
                 "Fase actual",
-                "Días para cierre",
+                "Responsable",
+                "Próximo plazo",
+                "Última actuación",
                 "Estado",
                 "Acción",
               ].map((heading) => (
@@ -174,8 +177,16 @@ export default memo(function CausasTable({
                 <td className="whitespace-nowrap px-4 py-3 text-sm">
                   {getCausaOperationalPhase(causa)}
                 </td>
+                <td className="whitespace-nowrap px-4 py-3 text-neutral-600 text-sm">
+                  {causa.responsable || "—"}
+                </td>
                 <td className="whitespace-nowrap px-4 py-3 text-sm">
                   <Deadline causa={causa} />
+                </td>
+                <td className="whitespace-nowrap px-4 py-3 text-neutral-600 text-sm font-mono">
+                  {causa.fechaUltimaActualizacion
+                    ? formatChileDate(causa.fechaUltimaActualizacion)
+                    : "—"}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-sm">
                   <span className="rounded-full bg-leve-100 px-2.5 py-0.5 font-medium text-leve-700 text-xs">
