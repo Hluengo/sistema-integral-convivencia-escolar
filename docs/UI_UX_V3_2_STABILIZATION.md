@@ -32,12 +32,23 @@ migraciones remotas ni se realizaron operaciones de push, merge o deploy.
 - `npm run build:web` — correcto tras la fase de filtros.
 - `npx playwright test tests/annotation-filter-regression.spec.ts --reporter=line`
   — correcto.
-- Las pruebas de Drawer y regresiones visuales del commit previo pasan en los
-  tamaños y flujos descritos en sus suites.
+- `npm test` — correcto: 1.130 pruebas, 230 suites, sin fallos.
+- `npx playwright test tests/drawer-responsive.spec.ts tests/v3.2-visual-regressions.spec.ts tests/annotation-filter-regression.spec.ts --reporter=line`
+  — correcto: 4 pruebas, sin fallos.
+- Playwright ejecutó `npm run build && npm run start` para el servidor E2E; el
+  build web también terminó correctamente.
 - `git diff --check` — correcto para la fase de filtros.
+- `http://localhost:3000` respondió HTTP 200. Un intento adicional de iniciar
+  `npm run dev` encontró los puertos 3000 y 3002 ocupados; no se detuvo ni
+  reemplazó el proceso existente.
+- `npm run test:a11y` con el URL predeterminado falló porque intentó usar
+  `localhost:3001`. Repetido contra `localhost:3000`, pasaron 5 pruebas; 4
+  fallaron antes de evaluar accesibilidad porque los flujos autenticados no
+  encontraron controles/cuentas de prueba esperados y 2 se omitieron. Esto
+  queda como bloqueo de fixture/entorno, no como aprobación de toda la suite.
 
-La suite completa, auditoría de accesibilidad integrada y comprobación final
-del servidor local quedan pendientes.
+La suite integral de accesibilidad no queda aprobada; requiere resolver los
+fixtures/flujo de autenticación E2E antes de interpretar esos cuatro casos.
 
 ## Historial local
 
