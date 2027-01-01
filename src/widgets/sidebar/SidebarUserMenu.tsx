@@ -60,7 +60,9 @@ function getInitials(name: string): string {
 
 function roleLabel(role: string): string {
   const normalized = role.replace(/[_-]+/g, " ").trim();
-  return normalized ? normalized[0]!.toLocaleUpperCase("es-CL") + normalized.slice(1) : "";
+  return normalized
+    ? normalized[0]!.toLocaleUpperCase("es-CL") + normalized.slice(1)
+    : "";
 }
 
 export function SidebarUserMenu({
@@ -158,11 +160,7 @@ export function SidebarUserMenu({
     <div
       ref={rootRef}
       className={`relative ${
-        mobileHeader
-          ? "lg:hidden"
-          : compact
-            ? "px-2 py-3"
-            : "px-3 py-3"
+        mobileHeader ? "lg:hidden" : compact ? "px-2 py-3" : "px-3 py-3"
       }`}
     >
       <button
@@ -187,12 +185,14 @@ export function SidebarUserMenu({
             <span className="min-w-0 flex-1">
               <span
                 title={privacyMode ? undefined : name}
-                className={`block truncate text-sm font-semibold leading-5 ${mobileHeader ? "text-neutral-800" : "text-white"}`}
+                className={`block min-w-0 whitespace-normal break-words text-sm font-semibold leading-5 ${mobileHeader ? "text-neutral-800" : "text-white"}`}
               >
                 {name}
               </span>
               {role && (
-                <span className={`mt-0.5 block truncate text-[13px] leading-4 ${mobileHeader ? "text-neutral-600" : "text-slate-300"}`}>
+                <span
+                  className={`mt-0.5 block min-w-0 whitespace-normal break-words text-[13px] leading-4 ${mobileHeader ? "text-neutral-600" : "text-slate-300"}`}
+                >
                   {role}
                 </span>
               )}
@@ -224,7 +224,9 @@ export function SidebarUserMenu({
               {name}
             </p>
             {role && (
-              <p className="mt-0.5 break-words text-neutral-600 text-[13px]">{role}</p>
+              <p className="mt-0.5 break-words text-neutral-600 text-[13px]">
+                {role}
+              </p>
             )}
             {!privacyMode && user.email && (
               <p
@@ -245,7 +247,10 @@ export function SidebarUserMenu({
               }}
               className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm text-neutral-700 transition-colors hover:bg-neutral-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
-              <Settings className="size-4 text-neutral-500" aria-hidden="true" />
+              <Settings
+                className="size-4 text-neutral-500"
+                aria-hidden="true"
+              />
               Configuración
             </button>
           )}

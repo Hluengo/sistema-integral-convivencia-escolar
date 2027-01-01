@@ -53,7 +53,7 @@ export default function StatCard({
   return (
     <Comp
       {...interactionProps}
-      className={`group relative grid h-full w-full grid-rows-[minmax(32px,auto)_minmax(36px,auto)_minmax(30px,auto)_auto] gap-y-1 rounded-xl border border-border-default bg-white p-4 shadow-xs transition-colors duration-150 ${onClick ? "cursor-pointer hover:border-brand-200 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-500" : ""}`}
+      className={`group relative grid h-full w-full grid-rows-[2.5rem_2.5rem_2.5rem_minmax(2rem,1fr)] gap-y-1 rounded-xl border border-border-default bg-white p-4 shadow-xs transition-colors duration-150 ${onClick ? "cursor-pointer hover:border-brand-200 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-500" : ""}`}
     >
       <div className="flex min-w-0 items-center justify-between gap-2">
         <span className="line-clamp-2 min-w-0 font-medium text-neutral-700 text-sm leading-4">
@@ -88,7 +88,8 @@ export default function StatCard({
 
       <div className="flex min-w-0 items-center justify-between gap-2">
         <span
-          className={`font-semibold tabular-nums text-[30px] leading-none tracking-tight ${isAlert ? "text-danger-700" : "text-neutral-900"}`}
+          data-testid="stat-card-value"
+          className={`min-w-0 font-semibold tabular-nums text-[30px] leading-none tracking-tight ${isAlert ? "text-danger-700" : "text-neutral-900"}`}
         >
           {displayValue}
         </span>
