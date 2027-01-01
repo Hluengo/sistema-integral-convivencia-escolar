@@ -6,7 +6,6 @@
 import { useReducer, useMemo, useState, useCallback } from "react";
 import {
   Users,
-  Search,
   GraduationCap,
   AlertCircle,
   BookOpen,
@@ -16,6 +15,7 @@ import {
 } from "lucide-react";
 import Button from "@/shared/ui/Button";
 import PageHeader from "@/shared/ui/PageHeader";
+import FilterBar from "@/shared/ui/FilterBar";
 import type {
   Course,
   StudentActivitySummary,
@@ -119,6 +119,8 @@ export default function StudentsPanel({ privacyMode }: StudentsPanelProps) {
       return true;
     });
   }, [students, selectedCourseId, searchQuery]);
+
+  const selectedCourse = courses.find((c) => c.id === selectedCourseId);
 
   const basicCourses = useMemo(
     () => courses.filter((c) => c.level === "BASICA"),
@@ -252,67 +254,79 @@ export default function StudentsPanel({ privacyMode }: StudentsPanelProps) {
       />
 
       <section aria-label="Filtros de estudiantes" className="card p-4">
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <div className="relative flex-1">
-            <Search
-              className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-neutral-400"
-              aria-hidden="true"
-            />
-            <input
-              type="text"
-              spellCheck={false}
-              value={searchQuery}
+        <FilterBar
+          onSearchChange={(q) =>
+            dispatch({ type: "SET_SEARCH", query: q })
+          }
+          searchValue={searchQuery}
+          activeFilters={
+            selectedCourse && selectedCourseId !== "all"
+              ? [
+                  {
+                    key: "curso",
+                    label: selectedCourse.name,
+                    onRemove: () =>
+                      dispatch({ type: "SET_COURSE", courseId: "all" }),
+                  },
+                ]
+              : []
+          }
+          onClearAll={() => {
+            dispatch({ type: "SET_SEARCH", query: "" });
+            dispatch({ type: "SET_COURSE", courseId: "all" });
+          }}
+          labelBusqueda="Buscar estudiantes"
+          placeholder="Buscar por nombre, RUN o curso…"
+        />
+        <div className="mt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p className="text-xs font-medium text-neutral-500">
+            {filteredStudents.length} de {students.length} estudiante{filteredStudents.length !== 1 ? "s" : ""}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={selectedCourseId}
               onChange={(e) =>
-                dispatch({ type: "SET_SEARCH", query: e.target.value })
+                dispatch({ type: "SET_COURSE", courseId: e.target.value })
               }
-              placeholder="Buscar por nombre, RUN o curso..."
-              className="min-h-11 w-full rounded-lg border border-neutral-200 bg-neutral-50 py-2 pr-4 pl-10 font-medium text-neutral-800 text-sm transition-colors placeholder:text-neutral-500 hover:border-neutral-300 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-              aria-label="Buscar estudiantes"
-            />
-          </div>
-          <select
-            value={selectedCourseId}
-            onChange={(e) =>
-              dispatch({ type: "SET_COURSE", courseId: e.target.value })
-            }
-            className="min-h-11 rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-2 font-medium text-neutral-800 text-sm transition-colors hover:border-neutral-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 sm:w-56"
-            aria-label="Filtrar por curso"
-          >
-            <option value="all">Todos los cursos</option>
-            {basicCourses.length > 0 && (
-              <optgroup label="Enseñanza Básica">
-                {basicCourses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            {mediaCourses.length > 0 && (
-              <optgroup label="Enseñanza Media">
-                {mediaCourses.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-          </select>
-          {groupedByCourse.length > 0 && (
-            <Button
-              variant="secondary"
-              aria-label={
-                allExpanded
-                  ? "Colapsar todos los cursos"
-                  : "Expandir todos los cursos"
-              }
-              onClick={allExpanded ? collapseAll : expandAll}
-              className="min-h-11 rounded-lg px-3.5 py-2 text-xs"
+              className="min-h-10 rounded-lg border border-neutral-200 bg-white px-3 py-2 font-medium text-neutral-800 text-xs sm:text-sm transition-colors hover:border-neutral-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 sm:w-64"
+              aria-label="Filtrar por curso"
             >
-              <ChevronsUpDown className="h-3.5 w-3.5" />
-              {allExpanded ? "Colapsar todos" : "Expandir todos"}
-            </Button>
-          )}
+              <option value="all">Todos los cursos</option>
+              {basicCourses.length > 0 && (
+                <optgroup label="Enseñanza Básica">
+                  {basicCourses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+              {mediaCourses.length > 0 && (
+                <optgroup label="Enseñanza Media">
+                  {mediaCourses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
+            {groupedByCourse.length > 0 && (
+              <Button
+                variant="secondary"
+                aria-label={
+                  allExpanded
+                    ? "Colapsar todos los cursos"
+                    : "Expandir todos los cursos"
+                }
+                onClick={allExpanded ? collapseAll : expandAll}
+                className="min-h-10 rounded-lg px-3 py-2 text-xs"
+              >
+                <ChevronsUpDown className="h-3.5 w-3.5" />
+                {allExpanded ? "Colapsar todos" : "Expandir todos"}
+              </Button>
+            )}
+          </div>
         </div>
       </section>
 

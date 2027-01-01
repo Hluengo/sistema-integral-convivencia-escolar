@@ -21,6 +21,7 @@ import { AnnotationsSkeleton, ModalSkeleton } from "../../shared/Skeleton";
 import type { ActiveTab } from "./AnotacionesStudentDetailModal/constants";
 import Button from "@/shared/ui/Button";
 import PageHeader from "@/shared/ui/PageHeader";
+import FilterBar from "@/shared/ui/FilterBar";
 import { useAuthStore } from "../../shared/lib/stores/authStore";
 import {
   applyCartaStatesToStudents,
@@ -144,6 +145,16 @@ export default function AnotacionesView({ privacyMode }: AnotacionesViewProps) {
   }, [queryClient, tenantId]);
   const refreshStudentTable = loadData;
 
+  const FILTER_LABELS: Record<string, string> = {
+    con_registro: "Con registro",
+    sin_carta: "Sin carta",
+    amonestacion: "Amonestación",
+    compromiso: "Compromiso",
+    derivacion: "Derivación",
+  };
+
+  const activeFilterLabel = FILTER_LABELS[activeFilter] ?? activeFilter;
+
   if (isLoading) {
     return <AnnotationsSkeleton />;
   }
@@ -180,6 +191,28 @@ export default function AnotacionesView({ privacyMode }: AnotacionesViewProps) {
           </div>
         }
       />
+
+      <FilterBar
+        onSearchChange={setSearchQuery}
+        searchValue={searchQuery}
+        activeFilters={
+          activeFilter !== "con_registro"
+            ? [
+                {
+                  key: activeFilter,
+                  label: activeFilterLabel,
+                  onRemove: () => setActiveFilter("con_registro"),
+                },
+              ]
+            : []
+        }
+        onClearAll={() => setActiveFilter("con_registro")}
+        labelBusqueda="Buscar estudiantes"
+        placeholder="Buscar por nombre, RUN o curso…"
+      />
+      <p className="text-xs font-medium text-neutral-500">
+        {students.length} estudiante{students.length !== 1 ? "s" : ""} cargado{students.length !== 1 ? "s" : ""}
+      </p>
 
       {/* DB Error Alert */}
       {dbError && (
