@@ -5,10 +5,7 @@
 import { memo, useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
-  Download,
   FileSpreadsheet,
-  FileCheck2,
-  GraduationCap,
   SlidersHorizontal,
   X,
 } from "lucide-react";
@@ -282,113 +279,8 @@ export default memo(function AnotacionesStudentTable({
             <span className="text-neutral-500 text-xs">{periodLabel}</span>
           ) : null}
         </div>
-        <div className="hidden flex-col gap-3 sm:flex sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative sm:w-56">
-            <GraduationCap
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400"
-              aria-hidden="true"
-            />
-            <select
-              id="annotation-course-filter"
-              value={selectedCourseId}
-              onChange={(event) => setSelectedCourseId(event.target.value)}
-              aria-label="Filtrar estudiantes por curso"
-              className="min-h-11 w-full appearance-none rounded-lg border border-neutral-200 bg-neutral-50 py-2 pr-9 pl-10 font-medium text-neutral-800 text-sm transition-colors hover:border-neutral-300 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-            >
-              <option value="">Todos los cursos</option>
-              {courseOptions.map((course) => (
-                <option key={course.value} value={course.value}>
-                  {course.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-neutral-400"
-              aria-hidden="true"
-            />
-          </div>
-          <div className="relative sm:w-52">
-            <FileCheck2
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400"
-              aria-hidden="true"
-            />
-            <select
-              id="annotation-carta-status-filter"
-              value={selectedCartaStatus}
-              onChange={(event) => setSelectedCartaStatus(event.target.value)}
-              aria-label="Filtrar estudiantes por estado de carta"
-              className="min-h-11 w-full appearance-none rounded-lg border border-neutral-200 bg-neutral-50 py-2 pr-9 pl-10 font-medium text-neutral-800 text-sm transition-colors hover:border-neutral-300 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
-            >
-              <option value="">Todos los estados</option>
-              <option value="Procesada">Procesada</option>
-              <option value="Pendiente">Pendiente</option>
-              <option value="Archivada">Archivada</option>
-            </select>
-            <ChevronDown
-              className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-neutral-400"
-              aria-hidden="true"
-            />
-          </div>
-          <details ref={exportMenuRef} className="group relative shrink-0">
-            <summary className="inline-flex min-h-11 w-full cursor-pointer list-none items-center justify-center gap-2 rounded-lg border border-leve-200 bg-leve-50 px-4 py-2 font-semibold text-neutral-800 text-sm transition-colors hover:bg-leve-100 focus:outline-none focus:ring-2 focus:ring-leve-500/30 sm:w-auto">
-              <Download className="size-4" aria-hidden="true" />
-              {isExporting ? "Generando Excel…" : "Exportar Excel"}
-              <ChevronDown
-                className="size-4 transition-transform group-open:rotate-180"
-                aria-hidden="true"
-              />
-            </summary>
-            <div className="absolute right-0 z-30 mt-2 w-72 overflow-hidden rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
-              {ANNOTATION_EXPORT_OPTIONS.map((option) => {
-                const count = getStudentsForAnnotationExport(
-                  students,
-                  filteredStudents,
-                  option.scope,
-                ).length;
-                return (
-                  <button
-                    key={option.scope}
-                    type="button"
-                    onClick={() => void handleExport(option.scope)}
-                    disabled={isExporting || count === 0}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-neutral-700 text-sm transition-colors hover:bg-leve-50 hover:text-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <span className="flex items-center gap-2">
-                      <FileSpreadsheet
-                        className="size-4 shrink-0"
-                        aria-hidden="true"
-                      />
-                      {option.label}
-                    </span>
-                    <span className="rounded-full bg-neutral-100 px-2 py-0.5 font-semibold text-neutral-600 text-xs">
-                      {count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </details>
-        </div>
-
-        <div className="hidden flex-wrap gap-1 rounded-xl bg-neutral-100 p-1 sm:inline-flex">
-          {ANNOTATION_FILTER_OPTIONS.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setActiveFilter(tab.key)}
-              aria-pressed={activeFilter === tab.key}
-              className={`min-h-11 rounded-lg px-3.5 py-1.5 font-semibold text-sm transition-colors duration-150 ${
-                activeFilter === tab.key
-                  ? "bg-white text-neutral-900 shadow-sm"
-                  : "text-neutral-600 hover:text-neutral-800"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-        <div className="flex items-center justify-between gap-2 sm:hidden">
-          <details className="relative">
+        <div className="flex items-center justify-end gap-2">
+          <details ref={exportMenuRef} className="relative">
             <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg border border-border-default bg-white px-3 text-[13px] font-semibold text-neutral-700 hover:bg-surface-hover">
               Exportar
               <ChevronDown className="size-4" aria-hidden="true" />
@@ -441,11 +333,21 @@ export default memo(function AnotacionesStudentTable({
             </button>
           ) : null}
         </div>
-        {activeFilterCount > 0 ? (
+        {hasActiveFilters ? (
           <div
-            className="flex flex-wrap gap-1.5 sm:hidden"
+            className="flex flex-wrap items-center gap-1.5"
             aria-label="Filtros aplicados"
           >
+            {searchQuery.trim() ? (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="inline-flex min-h-8 items-center gap-1 rounded-full border border-border-default bg-surface-secondary px-2.5 text-xs font-medium text-neutral-700"
+              >
+                Búsqueda: {searchQuery.trim()}
+                <X className="size-3" aria-hidden="true" />
+              </button>
+            ) : null}
             {activeFilter !== "todos" ? (
               <button
                 type="button"
@@ -549,10 +451,14 @@ export default memo(function AnotacionesStudentTable({
           <div className="flex gap-2 border-t border-border-default pt-4">
             <Button
               variant="secondary"
-              onClick={clearFilters}
+              onClick={() => {
+                setDraftActiveFilter("todos");
+                setDraftCourseId("");
+                setDraftCartaStatus("");
+              }}
               className="flex-1"
             >
-              Limpiar
+              Restablecer
             </Button>
             <Button
               variant="ghost"
@@ -599,15 +505,6 @@ export default memo(function AnotacionesStudentTable({
           {filteredStudents.length === 0 ? (
             <div className="rounded-xl border border-border-default bg-white px-4 py-5 text-center">
               <p className="text-neutral-600 text-sm">{emptyMessage}</p>
-              {hasActiveFilters ? (
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="mt-2 min-h-10 rounded-lg px-3 font-semibold text-brand-700 hover:bg-brand-50"
-                >
-                  Limpiar filtros
-                </button>
-              ) : null}
             </div>
           ) : (
             filteredStudents.map((student, index) => {
@@ -728,15 +625,6 @@ export default memo(function AnotacionesStudentTable({
                   <tr aria-label="Sin resultados">
                     <td colSpan={7} className="px-4 py-12 text-center">
                       <p className="text-neutral-600 text-sm">{emptyMessage}</p>
-                      {hasActiveFilters && (
-                        <button
-                          type="button"
-                          onClick={clearFilters}
-                          className="mt-3 rounded-lg border border-brand-200 bg-white px-3 py-2 font-semibold text-brand-700 text-sm transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                        >
-                          Limpiar filtros
-                        </button>
-                      )}
                     </td>
                   </tr>
                 ) : (

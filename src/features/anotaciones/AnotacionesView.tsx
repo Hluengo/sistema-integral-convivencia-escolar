@@ -144,16 +144,6 @@ export default function AnotacionesView({ privacyMode }: AnotacionesViewProps) {
   }, [queryClient, tenantId]);
   const refreshStudentTable = loadData;
 
-  const FILTER_LABELS: Record<string, string> = {
-    con_registro: "Con registro disciplinario",
-    sin_carta: "Sin carta",
-    amonestacion: "Amonestación",
-    compromiso: "Compromiso",
-    derivacion: "Derivación",
-  };
-
-  const activeFilterLabel = FILTER_LABELS[activeFilter] ?? activeFilter;
-
   if (isLoading) {
     return <AnnotationsSkeleton />;
   }
@@ -227,18 +217,6 @@ export default function AnotacionesView({ privacyMode }: AnotacionesViewProps) {
       <FilterBar
         onSearchChange={setSearchQuery}
         searchValue={searchQuery}
-        activeFilters={
-          activeFilter !== "todos"
-            ? [
-                {
-                  key: activeFilter,
-                  label: activeFilterLabel,
-                  onRemove: () => setActiveFilter("todos"),
-                },
-              ]
-            : []
-        }
-        onClearAll={() => setActiveFilter("todos")}
         labelBusqueda="Buscar estudiantes"
         placeholder="Buscar por nombre, RUN o curso…"
       />
