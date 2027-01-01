@@ -60,3 +60,22 @@ un plazo calculado o un archivo adjunto no son por sí solos una conclusión de
 cumplimiento jurídico. La conservación, valoración y comunicación de
 documentos siguen sujetas a permisos, privacidad y procedimientos del
 establecimiento.
+
+### Plazos mostrados por el software
+
+La configuración que aún existe en el código (60 días corridos para la ruta
+estándar y 10 días hábiles para la ruta de alta complejidad, con un tramo
+adicional de 5 días hábiles para informe concluyente) se conserva como
+referencia operativa heredada; **no se ha revalidado como regla vigente de la
+REX 852**. La clasificación preliminar de gravedad/Aula Segura no basta para
+determinar el procedimiento, el acto que inicia el cómputo, su dies a quo ni la
+regla del Reglamento Interno aplicable. Por eso la interfaz presenta el inicio
+y vencimiento que calcula la configuración, pero pide confirmar procedimiento,
+fundamento y antecedentes; una fecha vencida se presenta como revisión del
+plazo y no como incumplimiento legal confirmado.
+
+Pendiente de verificación primaria: localizar el texto íntegro y publicación
+oficial de la REX 852, revisar sus disposiciones transitorias y contrastar las
+reglas de cómputo aplicables por tipo de procedimiento y Reglamento Interno.
+Hasta completar esa revisión no se modifican las fórmulas existentes ni se
+deben usar para emitir conclusiones jurídicas sobre casos individuales.

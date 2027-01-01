@@ -77,7 +77,7 @@ export function computeBreaches(causa: Causa, today?: string): string[] {
         ? "corridos"
         : "hábiles";
     result.push(
-      `INCUMPLIMIENTO LEGAL: ${plazoInvestigacion.mensaje}. Máximo permitido: ${maxPlazoInvestigacionDias} días ${unidadPlazo} (Ley 21809, Art. 16E, letra g).`,
+      `REVISIÓN DE PLAZO: ${plazoInvestigacion.mensaje}. Referencia configurada: ${maxPlazoInvestigacionDias} días ${unidadPlazo}; confirme el procedimiento aplicable, el hito de inicio y el fundamento antes de calificarlo como incumplimiento (Ley 21.809, Art. 16E, letra g; aplicabilidad pendiente de verificación para el caso).`,
     );
   } else if (plazoInvestigacion.estado === "alerta") {
     result.push(legalAlert(plazoInvestigacion.mensaje));
@@ -85,7 +85,9 @@ export function computeBreaches(causa: Causa, today?: string): string[] {
 
   const plazoInformeConcluyente = verificarPlazoInformeConcluyente(causa);
   if (plazoInformeConcluyente.estado === "vencido") {
-    result.push(`INCUMPLIMIENTO LEGAL: ${plazoInformeConcluyente.mensaje}.`);
+    result.push(
+      `REVISIÓN DE PLAZO: ${plazoInformeConcluyente.mensaje}. Confirme que corresponde el procedimiento de alta complejidad y su fecha de inicio antes de calificarlo como incumplimiento.`,
+    );
   } else if (plazoInformeConcluyente.estado === "alerta") {
     result.push(legalAlert(plazoInformeConcluyente.mensaje));
   }

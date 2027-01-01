@@ -70,6 +70,10 @@ export default function DashboardExecutiveSummary({
             <span className="rounded-md bg-slate-50 px-2 py-1.5">
               Tasa cierre:{" "}
               <strong className="text-neutral-900">{closureRate}%</strong>
+              <span className="mt-1 block text-neutral-500">
+                Cierres ÷ total de expedientes registrados; esta tasa no supera
+                100%.
+              </span>
             </span>
           </div>
         }
@@ -106,7 +110,7 @@ export default function DashboardExecutiveSummary({
         accentColor="#108981"
         valueAside={
           <span className="rounded-full bg-leve-50 px-2 py-1 font-bold text-xs text-leve-700">
-            {closureRate}% del total
+            {closureRate}% del total registrado
           </span>
         }
         footer={

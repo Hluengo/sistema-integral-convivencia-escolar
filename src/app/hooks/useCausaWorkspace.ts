@@ -15,6 +15,7 @@ import {
 import { causasQueryKeys } from "../../shared/lib/queries/causasQueryKeys";
 import { getCausaOperationalPhase } from "../../features/causas/causaOperationalSummary";
 import { useCausasStore } from "../../shared/lib/stores/causasStore";
+import { useUIStore } from "../../shared/lib/stores/uiStore";
 import { EstadoCausa } from "../../shared/lib/types";
 
 interface UseCausaWorkspaceArgs {
@@ -38,6 +39,7 @@ export function useCausaWorkspace({
   const selectedFaseFilter = useCausasStore((s) => s.selectedFaseFilter);
   const searchQuery = useCausasStore((s) => s.searchQuery);
   const setCausas = useCausasStore((s) => s.setCausas);
+  const privacyMode = useUIStore((s) => s.privacyMode);
 
   const causasQuery = useCausasQuery();
   // El detalle se habilita con el id directamente (deep-link a causas que aún
@@ -77,13 +79,14 @@ export function useCausaWorkspace({
       }
       if (!trimmedQuery) return true;
       return (
-        causa.estudianteNombre.toLowerCase().includes(trimmedQuery) ||
-        causa.nnaProtectedName.toLowerCase().includes(trimmedQuery) ||
+        (!privacyMode &&
+          (causa.estudianteNombre.toLowerCase().includes(trimmedQuery) ||
+            causa.nnaProtectedName.toLowerCase().includes(trimmedQuery))) ||
         causa.id.toLowerCase().includes(trimmedQuery) ||
         causa.estudianteCurso.toLowerCase().includes(trimmedQuery)
       );
     });
-  }, [causas, selectedFaseFilter, searchQuery]);
+  }, [causas, privacyMode, selectedFaseFilter, searchQuery]);
 
   const handlePersistedCausas = useCallback(
     (persistedCausas: typeof causas) => {

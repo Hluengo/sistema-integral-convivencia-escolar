@@ -5,9 +5,11 @@
 
 import { Suspense, lazy, useCallback, useMemo, useState } from "react";
 import {
+  AlertCircle,
   BookOpen,
   ChevronDown,
   GraduationCap,
+  RefreshCw,
   Scale,
   Search,
   Users,
@@ -83,13 +85,27 @@ export default function CausasView({
   const closedCausasCount = useMemo(
     () =>
       workspace.causas.filter(
-        (causa) => causa.estadoActual === EstadoCausa.CAUSA_CERRADA,
+        (causa) =>
+          causa.estadoActual === EstadoCausa.CAUSA_CERRADA ||
+          causa.estadoActual === EstadoCausa.RESOLUCION_EJECUTORIADA,
       ).length,
     [workspace.causas],
   );
   const hasActiveFilters = Boolean(
     selectedCourse || searchQuery || selectedFaseFilter !== "Todas",
   );
+  const hasAnyActiveCausa = useMemo(
+    () =>
+      workspace.causas.some(
+        (causa) =>
+          causa.estadoActual !== EstadoCausa.CAUSA_CERRADA &&
+          causa.estadoActual !== EstadoCausa.RESOLUCION_EJECUTORIADA,
+      ),
+    [workspace.causas],
+  );
+  const hasLoadError = Boolean(workspace.loadError);
+  const noActiveCasesConfirmed =
+    !hasAnyActiveCausa && !workspace.hasMoreCausas;
 
   const handleSelectCausa = useCallback(
     (cause: Causa) => {
@@ -108,9 +124,11 @@ export default function CausasView({
         eyebrow="Expedientes"
         title={showClosedCases ? "Expedientes cerrados" : "Expedientes activos"}
         description={
-          showClosedCases
-            ? `${closedCausasCount} registro${closedCausasCount !== 1 ? "s" : ""} cerrado${closedCausasCount !== 1 ? "s" : ""}`
-            : `${visibleCausas.length} registro${visibleCausas.length !== 1 ? "s" : ""} activo${visibleCausas.length !== 1 ? "s" : ""}`
+          workspace.isCausasLoading
+            ? "Cargando expedientes…"
+            : showClosedCases
+              ? `${closedCausasCount} registro${closedCausasCount !== 1 ? "s" : ""} cerrado${closedCausasCount !== 1 ? "s" : ""}`
+              : `${visibleCausas.length} registro${visibleCausas.length !== 1 ? "s" : ""} activo${visibleCausas.length !== 1 ? "s" : ""}`
         }
         metric={
           visibleAulaSeguraCount > 0 ? (
@@ -156,7 +174,11 @@ export default function CausasView({
               <input
                 type="search"
                 id="search-active-causes"
-                placeholder="Buscar estudiante, RUT o curso..."
+                placeholder={
+                  privacyMode
+                    ? "Buscar por expediente o curso..."
+                    : "Buscar estudiante, RUT o curso..."
+                }
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 aria-label="Buscar expedientes"
@@ -232,85 +254,123 @@ export default function CausasView({
       {/* Table follows the same hierarchy as Anotaciones. */}
       {workspace.isCausasLoading ? (
         <ViewLoader view="causas" compact />
-      ) : showClosedCases ? (
-        <Suspense fallback={<ViewLoader view="causas" compact />}>
-          <ClosedCases
-            causas={workspace.causas}
-            privacyMode={privacyMode}
-            onReopenCausa={navigation.onReopenCausa}
-            onSelectCausa={handleSelectCausa}
-          />
-        </Suspense>
-      ) : visibleCausas.length > 0 ? (
-        <div className="space-y-3">
-          <CausasTable
-            causas={visibleCausas}
-            privacyMode={privacyMode}
-            onSelectCausa={handleSelectCausa}
-          />
-          {workspace.hasMoreCausas && (
-            <div className="flex justify-center">
-              <button
-                type="button"
-                onClick={workspace.onLoadMoreCausas}
-                disabled={workspace.isLoadingMoreCausas}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-brand-200 bg-white px-4 py-2 font-semibold text-brand-700 text-sm shadow-sm transition-colors hover:bg-brand-50 disabled:cursor-wait disabled:opacity-60"
-              >
-                {workspace.isLoadingMoreCausas
-                  ? "Cargando expedientes…"
-                  : "Cargar más expedientes"}
-              </button>
-            </div>
-          )}
-        </div>
       ) : (
         <div className="space-y-3">
-          <div className="card p-8">
-            <EmptyState
-              icon={Scale}
-              title={
-                workspace.causas.length === 0
-                  ? "No existen expedientes activos"
-                  : "Ningún expediente coincide"
-              }
-              description={
-                workspace.hasMoreCausas
-                  ? "Puede cargar más expedientes o intentar con otros filtros."
-                  : "Intente con otros filtros o cree un nuevo expediente."
-              }
-              action={
-                workspace.causas.length === 0
-                  ? {
-                      label: "Crear primera causa",
-                      onClick: createCausa.onOpen,
-                    }
-                  : hasActiveFilters
-                    ? {
-                        label: "Limpiar filtros",
-                        onClick: () => {
-                          setSearchQuery("");
-                          setSelectedCourse("");
-                          setSelectedFaseFilter("Todas");
-                          clearSelectedCausa();
-                        },
-                      }
-                    : undefined
-              }
-            />
-          </div>
-          {workspace.hasMoreCausas && (
-            <div className="flex justify-center">
-              <button
-                type="button"
-                onClick={workspace.onLoadMoreCausas}
-                disabled={workspace.isLoadingMoreCausas}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-brand-200 bg-white px-4 py-2 font-semibold text-brand-700 text-sm shadow-sm transition-colors hover:bg-brand-50 disabled:cursor-wait disabled:opacity-60"
-              >
-                {workspace.isLoadingMoreCausas
-                  ? "Cargando expedientes…"
-                  : "Cargar más expedientes"}
-              </button>
+          {hasLoadError && (
+            <div
+              role="alert"
+              className="card flex flex-col gap-3 border border-grave-200 bg-grave-50 p-4 text-grave-900 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex items-start gap-2">
+                <AlertCircle
+                  className="mt-0.5 size-4 shrink-0 text-grave-600"
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="font-semibold text-sm">
+                    No se pudieron cargar los expedientes
+                  </p>
+                  <p className="mt-0.5 text-xs">{workspace.loadError}</p>
+                </div>
+              </div>
+              {workspace.retryLoad && (
+                <button
+                  type="button"
+                  onClick={workspace.retryLoad}
+                  className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-grave-300 bg-white px-3 py-2 font-semibold text-grave-800 text-sm transition-colors hover:bg-grave-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-grave-500"
+                >
+                  <RefreshCw className="size-4" aria-hidden="true" />
+                  Reintentar carga
+                </button>
+              )}
             </div>
+          )}
+
+          {hasLoadError && visibleCausas.length === 0 ? null : showClosedCases ? (
+            <Suspense fallback={<ViewLoader view="causas" compact />}>
+              <ClosedCases
+                causas={workspace.causas}
+                privacyMode={privacyMode}
+                onReopenCausa={navigation.onReopenCausa}
+                onSelectCausa={handleSelectCausa}
+              />
+            </Suspense>
+          ) : visibleCausas.length > 0 ? (
+            <>
+              <CausasTable
+                causas={visibleCausas}
+                privacyMode={privacyMode}
+                onSelectCausa={handleSelectCausa}
+              />
+              {workspace.hasMoreCausas && (
+                <div className="flex justify-center">
+                  <button
+                    type="button"
+                    onClick={workspace.onLoadMoreCausas}
+                    disabled={workspace.isLoadingMoreCausas}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-brand-200 bg-white px-4 py-2 font-semibold text-brand-700 text-sm shadow-sm transition-colors hover:bg-brand-50 disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {workspace.isLoadingMoreCausas
+                      ? "Cargando expedientes…"
+                      : "Cargar más expedientes"}
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <div className="card p-8">
+                <EmptyState
+                  icon={Scale}
+                  title={
+                    noActiveCasesConfirmed
+                      ? "No hay expedientes activos"
+                      : hasAnyActiveCausa
+                        ? "No se encontraron expedientes con los filtros seleccionados"
+                        : "Aún no se han cargado expedientes activos"
+                  }
+                  description={
+                    noActiveCasesConfirmed
+                      ? "Aún no hay expedientes activos. Cree un nuevo expediente para comenzar."
+                      : hasAnyActiveCausa
+                        ? "Ajuste la búsqueda o limpie los filtros para ver todos los expedientes activos."
+                        : "Hay más registros por cargar; continúe la carga para confirmar si existen expedientes activos."
+                  }
+                  action={
+                    noActiveCasesConfirmed
+                      ? {
+                          label: "Crear expediente",
+                          onClick: createCausa.onOpen,
+                        }
+                      : hasActiveFilters
+                        ? {
+                            label: "Limpiar filtros",
+                            onClick: () => {
+                              setSearchQuery("");
+                              setSelectedCourse("");
+                              setSelectedFaseFilter("Todas");
+                              clearSelectedCausa();
+                            },
+                          }
+                        : undefined
+                  }
+                />
+              </div>
+              {workspace.hasMoreCausas && (
+                <div className="flex justify-center">
+                  <button
+                    type="button"
+                    onClick={workspace.onLoadMoreCausas}
+                    disabled={workspace.isLoadingMoreCausas}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-brand-200 bg-white px-4 py-2 font-semibold text-brand-700 text-sm shadow-sm transition-colors hover:bg-brand-50 disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {workspace.isLoadingMoreCausas
+                      ? "Cargando expedientes…"
+                      : "Cargar más expedientes"}
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       )}

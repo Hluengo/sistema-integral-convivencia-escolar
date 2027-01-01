@@ -28,6 +28,7 @@ import { getBaseChecklist } from "../../../shared/lib/data";
 import { nowDateOnly } from "../../../shared/lib/dateUtils";
 import type { Causa, ExpedienteHistoryEntry } from "../../../shared/lib/types";
 import { useTimelineContext } from "../../../shared/lib/useTimelineContext";
+import { validateActuacionResult } from "../../../shared/lib/actuacionEvidence";
 
 const ACTUATION_TYPES = [
   ["recepcion", "Recepción de denuncia o antecedentes"],
@@ -84,6 +85,10 @@ export default function ExpedienteHistoryPanel({
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<{
+    field: "eventType" | "result" | "observations";
+    message: string;
+  } | null>(null);
   const [eventType, setEventType] =
     useState<(typeof ACTUATION_TYPES)[number][0]>("recepcion");
   const [result, setResult] =
@@ -121,22 +126,13 @@ export default function ExpedienteHistoryPanel({
   async function saveActuacion(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isSaving) return;
-    if (
-      ["medida_adoptada", "medida_no_adoptada"].includes(result) &&
-      eventType !== "resguardo"
-    ) {
-      setFormError(
-        "Los resultados de medidas de resguardo requieren ese tipo de actuación.",
-      );
-      return;
-    }
-    if (
-      ["plazo_vencido_sin_recurso", "recurso_resuelto"].includes(result) &&
-      eventType !== "reconsideracion"
-    ) {
-      setFormError(
-        "Registra el vencimiento o la resolución dentro de Reconsideración o apelación.",
-      );
+    const compatibilityError = validateActuacionResult(
+      eventType,
+      result as "realizada" | (typeof ACTUATION_RESULTS)[number][0],
+    );
+    if (compatibilityError) {
+      setFieldError({ field: "result", message: compatibilityError });
+      setFormError(compatibilityError);
       return;
     }
     if (
@@ -144,12 +140,14 @@ export default function ExpedienteHistoryPanel({
       result === "medida_no_adoptada" &&
       !observations.trim()
     ) {
-      setFormError(
-        "Describe la justificación de por qué se evaluó y no se adoptó la medida.",
-      );
+      const message =
+        "Describe la justificación de por qué se evaluó y no se adoptó la medida.";
+      setFieldError({ field: "observations", message });
+      setFormError(message);
       return;
     }
     setIsSaving(true);
+    setFieldError(null);
     setFormError(null);
     let storagePath: string | undefined;
     try {
@@ -238,7 +236,9 @@ export default function ExpedienteHistoryPanel({
           </h3>
           <p className="mt-0.5 text-neutral-600 text-xs">
             Actuaciones, avances y registros compartidos ordenados por fecha del
-            hecho. {privacyMode && "Los textos libres y participantes se ocultan en pantalla."}
+            hecho.{" "}
+            {privacyMode &&
+              "Los textos libres y participantes se ocultan en pantalla; este modo protege la visualización y no sustituye los permisos de acceso."}
           </p>
         </div>
       </div>
@@ -274,8 +274,16 @@ export default function ExpedienteHistoryPanel({
                 Actuación
                 <select
                   value={eventType}
-                  onChange={(event) =>
-                    setEventType(event.target.value as typeof eventType)
+                  onChange={(event) => {
+                    setEventType(event.target.value as typeof eventType);
+                    setFieldError(null);
+                    setFormError(null);
+                  }}
+                  aria-invalid={fieldError?.field === "eventType"}
+                  aria-describedby={
+                    fieldError?.field === "eventType"
+                      ? "actuation-type-error"
+                      : undefined
                   }
                   className="min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm"
                 >
@@ -285,14 +293,31 @@ export default function ExpedienteHistoryPanel({
                     </option>
                   ))}
                 </select>
+                {fieldError?.field === "eventType" && (
+                  <span
+                    id="actuation-type-error"
+                    role="alert"
+                    className="block font-medium text-red-700"
+                  >
+                    {fieldError.message}
+                  </span>
+                )}
               </label>
               <label className="space-y-1 text-xs font-semibold text-neutral-700">
                 Resultado registrado
                 <select
                   value={result}
-                  onChange={(event) =>
-                    setResult(event.target.value as typeof result)
+                  aria-invalid={fieldError?.field === "result"}
+                  aria-describedby={
+                    fieldError?.field === "result"
+                      ? "actuation-result-error"
+                      : undefined
                   }
+                  onChange={(event) => {
+                    setResult(event.target.value as typeof result);
+                    setFieldError(null);
+                    setFormError(null);
+                  }}
                   className="min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm"
                 >
                   {ACTUATION_RESULTS.map(([value, label]) => (
@@ -301,6 +326,15 @@ export default function ExpedienteHistoryPanel({
                     </option>
                   ))}
                 </select>
+                {fieldError?.field === "result" && (
+                  <span
+                    id="actuation-result-error"
+                    role="alert"
+                    className="block font-medium text-red-700"
+                  >
+                    {fieldError.message}
+                  </span>
+                )}
               </label>
               <label className="space-y-1 text-xs font-semibold text-neutral-700">
                 Fecha de la actuación
@@ -341,12 +375,33 @@ export default function ExpedienteHistoryPanel({
                 <textarea
                   aria-label="Observaciones y antecedentes"
                   value={observations}
-                  onChange={(event) => setObservations(event.target.value)}
+                  onChange={(event) => {
+                    setObservations(event.target.value);
+                    if (fieldError?.field === "observations") {
+                      setFieldError(null);
+                      setFormError(null);
+                    }
+                  }}
+                  aria-invalid={fieldError?.field === "observations"}
+                  aria-describedby={
+                    fieldError?.field === "observations"
+                      ? "actuation-observations-error"
+                      : undefined
+                  }
                   maxLength={4000}
                   rows={3}
                   className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm"
                   placeholder="Describe brevemente lo realizado y su resultado. No marques como realizada una actuación que no ocurrió."
                 />
+                {fieldError?.field === "observations" && (
+                  <span
+                    id="actuation-observations-error"
+                    role="alert"
+                    className="block font-medium text-red-700"
+                  >
+                    {fieldError.message}
+                  </span>
+                )}
               </label>
               <label className="space-y-1 text-xs font-semibold text-neutral-700 sm:col-span-2">
                 Respaldo disponible (opcional)
@@ -528,8 +583,9 @@ export default function ExpedienteHistoryPanel({
                       {entry.source === "event" &&
                         entry.documentNames.length === 0 && (
                           <p className="mt-2 text-11px font-medium text-amber-800">
-                            Sin respaldo adjunto; revisar antecedentes
-                            disponibles.
+                            Este registro no incluye un adjunto digital. Revisa
+                            los antecedentes disponibles antes de concluir que
+                            no existe respaldo.
                           </p>
                         )}
                       {entry.correctionReason && (

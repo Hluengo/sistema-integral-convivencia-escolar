@@ -11,6 +11,10 @@ export interface CausaWorkspaceViewModel {
   isCausaDetailLoading: boolean;
   /** true mientras la primera página de la lista de expedientes se carga. */
   isCausasLoading: boolean;
+  /** Error de carga de la lista o del detalle; null si no hay error. */
+  loadError?: string | null;
+  /** Reintenta la carga fallida de la lista/detalle. */
+  retryLoad?: () => void;
   filteredCausas: Causa[];
   hasMoreCausas: boolean;
   isLoadingMoreCausas: boolean;

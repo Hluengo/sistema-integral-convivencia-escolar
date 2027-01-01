@@ -10,6 +10,57 @@ export type ActuacionResult =
   | "medida_adoptada"
   | "medida_no_adoptada";
 
+export type ActuacionEventType =
+  | "recepcion"
+  | "resguardo"
+  | "notificacion_inicio"
+  | "citacion"
+  | "entrevista_descargos"
+  | "diligencia"
+  | "evidencia"
+  | "informe_investigacion"
+  | "resolucion"
+  | "comunicacion_decision"
+  | "reconsideracion"
+  | "seguimiento"
+  | "cierre";
+
+const RESULT_EVENT_TYPES: Record<ActuacionResult, readonly ActuacionEventType[]> =
+  {
+    sin_comparecencia: ["citacion"],
+    descargos_escritos: ["recepcion", "entrevista_descargos", "diligencia"],
+    plazo_vencido_sin_recurso: ["reconsideracion"],
+    recurso_resuelto: ["reconsideracion"],
+    hecho_no_acreditado: ["diligencia", "informe_investigacion"],
+    documento_no_corresponde: ["evidencia", "diligencia"],
+    medida_adoptada: ["resguardo"],
+    medida_no_adoptada: ["resguardo"],
+  };
+
+/**
+ * Valida únicamente resultados que afirman un desenlace específico.
+ * `realizada` y los tipos genéricos conservan flexibilidad: la descripción
+ * concreta de una actuación puede variar según el procedimiento.
+ */
+export function validateActuacionResult(
+  eventType: ActuacionEventType,
+  result: "realizada" | ActuacionResult,
+): string | null {
+  if (result === "realizada") return null;
+  if (RESULT_EVENT_TYPES[result].includes(eventType)) return null;
+  const resultLabels: Record<ActuacionResult, string> = {
+    sin_comparecencia: "sin comparecencia",
+    descargos_escritos: "descargos presentados por escrito",
+    plazo_vencido_sin_recurso: "plazo vencido sin recurso",
+    recurso_resuelto: "recurso presentado y resuelto",
+    hecho_no_acreditado: "hecho no acreditado",
+    documento_no_corresponde: "documento no correspondiente",
+    medida_adoptada: "medida adoptada",
+    medida_no_adoptada: "medida evaluada y no adoptada",
+  };
+  return `El resultado «${resultLabels[result]}» no corresponde a esta actuación. Selecciona un tipo compatible o cambia el resultado.`;
+}
+
 export interface ActuacionEvidenceInput {
   registered: boolean;
   hasAttachment: boolean;

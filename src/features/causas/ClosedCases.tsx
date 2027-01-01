@@ -44,7 +44,12 @@ function ClosedCases({
   const canReopen = canReopenCausaForRoles(profileRole, appRole);
 
   const closedCausas = useMemo(
-    () => causas.filter((c) => c.estadoActual === EstadoCausa.CAUSA_CERRADA),
+    () =>
+      causas.filter(
+        (c) =>
+          c.estadoActual === EstadoCausa.CAUSA_CERRADA ||
+          c.estadoActual === EstadoCausa.RESOLUCION_EJECUTORIADA,
+      ),
     [causas],
   );
 
@@ -57,8 +62,9 @@ function ClosedCases({
           }
           const query = searchQuery.toLowerCase();
           return (
-            c.estudianteNombre.toLowerCase().includes(query) ||
-            c.nnaProtectedName.toLowerCase().includes(query) ||
+            (!privacyMode &&
+              (c.estudianteNombre.toLowerCase().includes(query) ||
+                c.nnaProtectedName.toLowerCase().includes(query))) ||
             c.id.toLowerCase().includes(query) ||
             c.estudianteCurso.toLowerCase().includes(query)
           );
@@ -72,7 +78,7 @@ function ClosedCases({
           }
           return a.estudianteNombre.localeCompare(b.estudianteNombre);
         }),
-    [closedCausas, searchQuery, sortBy],
+    [closedCausas, privacyMode, searchQuery, sortBy],
   );
 
   if (closedCausas.length === 0) {
@@ -158,7 +164,11 @@ function ClosedCases({
           spellCheck={false}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Buscar en casos cerrados..."
+          placeholder={
+            privacyMode
+              ? "Buscar por expediente o curso..."
+              : "Buscar en casos cerrados..."
+          }
           className="w-full bg-white py-2 pr-4 pl-9 font-medium text-neutral-800 text-xs placeholder:text-neutral-500 focus:outline-none"
           aria-label="Buscar casos cerrados"
         />

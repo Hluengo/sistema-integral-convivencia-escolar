@@ -164,7 +164,7 @@ export default function RutaYoloView({
     setDocumentPreviewUrl(null);
     setIsLoadingDocument(false);
     const path = selectedItem?.documentoUrl;
-    if (!path || getDocumentPreviewKind(path) === "none") {
+    if (privacyMode || !path || getDocumentPreviewKind(path) === "none") {
       return;
     }
     setIsLoadingDocument(true);
@@ -177,7 +177,7 @@ export default function RutaYoloView({
     return () => {
       cancelled = true;
     };
-  }, [selectedItem?.documentoUrl]);
+  }, [privacyMode, selectedItem?.documentoUrl]);
 
   const selectPhase = (phase: FaseProcedimental) => {
     onSelectPhase(phase);
@@ -586,7 +586,7 @@ export default function RutaYoloView({
                       )}
 
                     <div className="flex flex-wrap justify-end gap-2">
-                      {selectedItem.documentoUrl && (
+                      {selectedItem.documentoUrl && !privacyMode && (
                         <button
                           type="button"
                           onClick={() =>

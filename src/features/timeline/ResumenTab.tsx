@@ -19,6 +19,7 @@ import { getCausaDeadline } from "../causas/causaPresentation";
 import { getCausaOperationalSummary } from "../causas/causaOperationalSummary";
 import { formatChileDate } from "../../shared/lib/dateTime";
 import { canSendClosureCommunication } from "../../shared/lib/domain/proceduralTransitions";
+import { getInvestigationStartDate } from "../../shared/lib/legalCompliance/deadlineValidators";
 
 interface ResumenTabProps {
   causa: Causa;
@@ -51,6 +52,8 @@ export default memo(function ResumenTab({
   );
   const deadlineUnit = maxDays === 10 ? "hábiles" : "corridos";
   const unidadPlazo = deadlineUnit;
+  const investigationStartDate =
+    getInvestigationStartDate(causa) || causa.fechaApertura;
   const conductDescription = privacyMode
     ? "Descripción protegida"
     : getConductaReglamentada(causa.conductaRiceId)?.conducta ||
@@ -66,6 +69,12 @@ export default memo(function ResumenTab({
     ) && canSendClosureCommunication(causa).allowed;
   return (
     <div className="space-y-3">
+      {privacyMode && (
+        <p className="rounded-lg border border-brand-200 bg-brand-50 px-3 py-2 text-xs text-brand-900">
+          Modo de privacidad: protege lo que se muestra en pantalla; no
+          sustituye los permisos de acceso al expediente.
+        </p>
+      )}
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.85fr)]">
         <div className="space-y-3">
           <section
@@ -208,6 +217,10 @@ export default memo(function ResumenTab({
                 <div className="mt-1 text-base font-bold text-neutral-950">
                   {maxDays} días {unidadPlazo}
                 </div>
+                <p className="mt-1 text-xs text-neutral-600">
+                  Referencia operativa preliminar; confirme el procedimiento
+                  aplicable y su fundamento en el Reglamento Interno.
+                </p>
               </div>
             </div>
             <div className="space-y-2">
@@ -339,8 +352,17 @@ export default memo(function ResumenTab({
               </div>
             </div>
             <p className="flex items-center justify-end gap-1 pt-1 text-11px text-neutral-600">
-              <Calendar className="size-3" aria-hidden="true" /> Cierre
-              proyectado el {formatChileDate(deadline.deadlineDate)}
+              <Calendar className="size-3" aria-hidden="true" /> Vencimiento
+              calculado el {formatChileDate(deadline.deadlineDate)}
+            </p>
+            <p className="text-11px text-neutral-600">
+              Inicio usado:{" "}
+              {investigationStartDate
+                ? formatChileDate(investigationStartDate)
+                : "no informado"}
+              {" · "}Cómputo configurado: días {unidadPlazo}. La clasificación
+              preliminar no determina por sí sola el procedimiento ni confirma
+              un incumplimiento legal.
             </p>
           </section>
           {breaches.length > 0 && (

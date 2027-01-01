@@ -5,6 +5,7 @@ import test from "node:test";
 import {
   assessActuacionEvidence,
   assessResguardoEvidence,
+  validateActuacionResult,
   type ActuacionEvidenceInput,
 } from "./actuacionEvidence";
 
@@ -115,5 +116,28 @@ test("a check mark without a record is not proof of a procedural guarantee", asy
       hasTextRecord: false,
     }).state,
     "registrada_sin_respaldo",
+  );
+});
+
+test("validates result and event combinations while retaining generic outcomes", () => {
+  assert.equal(validateActuacionResult("citacion", "sin_comparecencia"), null);
+  assert.equal(
+    validateActuacionResult("entrevista_descargos", "descargos_escritos"),
+    null,
+  );
+  assert.equal(
+    validateActuacionResult("reconsideracion", "recurso_resuelto"),
+    null,
+  );
+  assert.equal(validateActuacionResult("resguardo", "medida_adoptada"), null);
+  assert.equal(validateActuacionResult("diligencia", "hecho_no_acreditado"), null);
+  assert.equal(validateActuacionResult("evidencia", "realizada"), null);
+  assert.match(
+    validateActuacionResult("recepcion", "sin_comparecencia") ?? "",
+    /no corresponde a esta actuación/,
+  );
+  assert.match(
+    validateActuacionResult("resolucion", "recurso_resuelto") ?? "",
+    /no corresponde a esta actuación/,
   );
 });

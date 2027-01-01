@@ -11,6 +11,7 @@ import {
   getCausaDeadlineStages,
 } from "../causas/causaPresentation";
 import { getPhaseTone } from "../../shared/lib/domain/phaseTones";
+import { getMilestoneEvidencePresentation } from "../../shared/lib/domain/milestoneEvidence";
 
 type PhaseProgress = {
   phase: string;
@@ -140,6 +141,10 @@ export default function RutaYoloPhaseRail({
                     {items.map((item) => {
                       const isSelected = item.id === selectedItemId;
                       const deadline = getItemDeadline(item, causa);
+                      const evidence = getMilestoneEvidencePresentation(
+                        item,
+                        causa,
+                      );
                       return (
                         <div key={item.id}>
                           <div
@@ -178,14 +183,24 @@ export default function RutaYoloPhaseRail({
                                       </span>
                                     )}
                                     <span
-                                      className={`rounded px-1.5 py-0.5 ${item.completado ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}
+                                      className={`rounded px-1.5 py-0.5 ${
+                                        evidence.status === "registrada_con_respaldo"
+                                          ? "bg-emerald-50 text-emerald-700"
+                                          : evidence.status === "requiere_revision" ||
+                                              evidence.status === "registrada_sin_respaldo"
+                                            ? "bg-amber-50 text-amber-900"
+                                            : evidence.status === "no_aplica"
+                                              ? "bg-neutral-100 text-neutral-700"
+                                              : "bg-amber-50 text-amber-700"
+                                      }`}
                                     >
-                                      {item.completado
-                                        ? `Folio · ${item.fechaCompletado || "registrado"}`
-                                        : deadline
-                                          ? "Pendiente"
-                                          : "Sin fecha registrada"}
+                                      {evidence.label}
                                     </span>
+                                    {evidence.detail && (
+                                      <span className="mt-1 block rounded bg-amber-50 px-1.5 py-1 text-11px text-amber-900">
+                                        {evidence.detail}
+                                      </span>
+                                    )}
                                   </span>
                                   {item.completado && (
                                     <span className="mt-1 block text-11px text-neutral-500">
