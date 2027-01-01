@@ -18,27 +18,24 @@ instrucciones nuevas de 2025-2026 es:
   confirma que la REX fue dictada el 23-dic-2025 y que entra en vigor a contar
   del año escolar 2026.
 
-La REX N.º 852, de diciembre de 2026, es el marco vigente; derogó las REX
-N.º 781 y N.º 782. La Circular aprobada por la REX 782 fue la instrucción
-específica sobre medidas formativas y disciplinarias durante el marco 2026,
-pero no debe presentarse como actualmente vigente.
-
-El PR #28 aporta un PDF secundario que atribuye a la REX N.º 852 fecha
-18-dic-2026, vigencia desde su publicación y plazo de adecuación al 1-abr-2027.
-La búsqueda localizó fuentes oficiales para las REX 781/782, pero no el texto
-íntegro ni la publicación oficial de la REX 852. Se refleja la vigencia y
-derogación indicadas arriba; faltan el enlace primario y el contraste de sus
-reglas transitorias para citar con precisión la publicación, el dies a quo y
-los requisitos aplicables a casos concretos.
+La copia escaneada de la REX N.º 852 disponible en
+`docs/leyes/REX-No-0852-APRUEBA-CIRCULAR-QUE-IMPARTE-INSTRUCCIONES-SOBRE-REGLAMENTOS-INTERNOS-DE-ENSENANZA-BASICA-Y-MEDIA (1).pdf`
+está fechada el 18-dic-2026 y contiene la resolución firmada y la Circular
+aprobada. Su resuelvo 4 deja sin efecto la Circular aprobada por la REX N.º 482
+de 2018; no atribuir a este documento la derogación de otras resoluciones que
+no menciona. La Circular dispone que entra en vigor desde su publicación en el
+sitio web de la Superintendencia y da a los establecimientos plazo hasta el
+1-abr-2027 para adecuar sus reglamentos internos. La fecha efectiva de esa
+publicación no queda acreditada por la copia local.
 
 ## Fuentes y estado de verificación
 
 | Fuente                                               | Referencia consultada                                                                                                                                                                                                                                                          | Estado                                                                                                                                                                                                 |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Ley 21.809 sobre convivencia, buen trato y bienestar | [LeyChile/BCN](https://www.bcn.cl/leychile/navegar?idNorma=1222799); copia local `docs/leyes/Ley-21809_01-ABR-2026.md`                                                                                                                                                         | BCN identifica publicación el 1-abr-2026 y la búsqueda muestra versión desde 1-jul-2026. Revalidar texto consolidado actual y disposiciones transitorias antes de aplicarla a un caso concreto.        |
-| Reglamentos internos, básica y media                 | [REX 781, Supereduc](https://www.supereduc.cl/wp-content/uploads/2025/12/REX-N%C2%B0-781-Circular-Reglamentos-Internos.pdf)                                                                                                                                                    | Antecedente oficial del marco 2026; derogada por la REX 852.                                                                                                                                           |
-| Medidas formativas y disciplinarias                  | [REX 782, Supereduc](https://www.supereduc.cl/wp-content/uploads/2025/12/REX-N%C2%B0-782-Circular-de-medidas-formativas-y-disciplinarias.pdf); [extracto Diario Oficial, CVE 2748856](https://www.diariooficial.interior.gob.cl/publicaciones/2026/01/10/44345/01/2748856.pdf) | Antecedente oficial del marco 2026; derogada por la REX 852.                                                                                                                                           |
-| REX 852, diciembre de 2026                           | PDF secundario citado en el PR #28                                                                                                                                                                                                                                             | Marco vigente; deroga las REX 781 y 782. Falta enlazar y contrastar el texto íntegro y la publicación primaria oficial para documentar con precisión disposiciones transitorias y cómputo de vigencia. |
+| Reglamentos internos, básica y media                 | [REX 781, Supereduc](https://www.supereduc.cl/wp-content/uploads/2025/12/REX-N%C2%B0-781-Circular-Reglamentos-Internos.pdf)                                                                                                                                                    | Antecedente oficial del marco 2026. La copia revisada de la REX 852 deja sin efecto expresamente la Circular 482; el estado de esta resolución requiere revisión de su acto y publicación propios. |
+| Medidas formativas y disciplinarias                  | [REX 782, Supereduc](https://www.supereduc.cl/wp-content/uploads/2025/12/REX-N%C2%B0-782-Circular-de-medidas-formativas-y-disciplinarias.pdf); [extracto Diario Oficial, CVE 2748856](https://www.diariooficial.interior.gob.cl/publicaciones/2026/01/10/44345/01/2748856.pdf) | Antecedente oficial del marco 2026. La copia revisada de la REX 852 no menciona expresamente esta resolución; su estado requiere revisión de su acto y publicación propios. |
+| REX 852, 18-dic-2026                                 | Copia escaneada de resolución y Circular firmadas en `docs/leyes/REX-No-0852-APRUEBA-CIRCULAR-QUE-IMPARTE-INSTRUCCIONES-SOBRE-REGLAMENTOS-INTERNOS-DE-ENSENANZA-BASICA-Y-MEDIA (1).pdf`                                                                                   | Texto del documento revisado. Deja sin efecto la Circular 482; vigencia desde publicación web (fecha efectiva pendiente de constatar); adecuación hasta 1-abr-2027. Falta URL/publicación primaria autenticable. |
 | Ley General de Educación, DFL N.º 2 de 2009          | [LeyChile, BCN](https://www.bcn.cl/leychile/navegar?idNorma=1014974); copia local identificada como versión consultada 30-jul-2026                                                                                                                                             | Revalidar texto consolidado y artículos aplicables a cada procedimiento.                                                                                                                               |
 | Ley de Subvenciones, DFL N.º 2 de 1998               | [LeyChile, BCN](https://www.bcn.cl/leychile/navegar?idNorma=127911); copia local identificada como versión consultada 30-jul-2026                                                                                                                                              | Revalidar texto consolidado y aplicabilidad por tipo de establecimiento/medida.                                                                                                                        |
 | Aula Segura (Ley 21.128)                             | `docs/leyes/Ley-21128-Aula-Segura-vigente.md`                                                                                                                                                                                                                                  | Revisar solo cuando el procedimiento concreto y los hechos lo hagan aplicable; no generalizar sus plazos a todos los expedientes.                                                                      |
@@ -60,3 +57,27 @@ un plazo calculado o un archivo adjunto no son por sí solos una conclusión de
 cumplimiento jurídico. La conservación, valoración y comunicación de
 documentos siguen sujetas a permisos, privacidad y procedimientos del
 establecimiento.
+
+### Plazos mostrados por el software
+
+La Circular aprobada por la REX 852, numeral V.9.8, establece que cuando las
+investigaciones involucren estudiantes, su plazo máximo es de **dos meses**.
+Esto coincide con el artículo 16 E, letra g), de la Ley 21.809. El texto
+revisado no define en ese pasaje el hecho inicial del cómputo ni establece que
+dos meses equivalgan siempre a 60 días corridos.
+
+El código conserva cálculos heredados de 60 días corridos para la ruta estándar
+y de 10 días hábiles más un tramo de 5 días hábiles para la ruta de alta
+complejidad. No hay base en la REX 852 revisada para tratar esas duraciones como
+la regla general vigente ni para afirmar que la clasificación preliminar de
+gravedad determina por sí sola el procedimiento. No se cambian esas fórmulas
+sin resolver antes qué procedimiento corresponde, qué hecho o notificación
+inicia el plazo y cómo se computan los meses conforme a la normativa y al
+Reglamento Interno aplicables. La interfaz debe presentar esos cálculos como
+referencias operativas sujetas a confirmación; una fecha vencida no confirma
+por sí sola un incumplimiento legal.
+
+Pendiente: obtener/verificar la URL y fecha de publicación web de la
+Superintendencia, contrastar el Reglamento Interno aplicable y definir con
+revisión jurídica el hito inicial y la forma de cómputo para cada procedimiento
+antes de reemplazar la configuración heredada.

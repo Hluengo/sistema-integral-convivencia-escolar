@@ -268,6 +268,11 @@ export default function DashboardTrendsPanel({
             </span>
           </div>
         </div>
+        <p className="mt-2 text-neutral-600 text-xs">
+          Tasa de cierre = cierres registrados ÷ aperturas registradas en los
+          meses observados de esta ventana. Puede superar 100% si se cerraron
+          expedientes abiertos antes de la ventana.
+        </p>
 
         <div className="hidden">
           <SummaryMetric

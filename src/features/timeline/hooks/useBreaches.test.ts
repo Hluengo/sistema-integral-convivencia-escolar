@@ -127,13 +127,18 @@ describe("computeBreaches", () => {
     );
   });
 
-  it("detecta plazo de investigación vencido", () => {
+  it("marca plazo de investigación vencido como revisión, no incumplimiento confirmado", () => {
     const causa = makeCausa({
       fechaApertura: "2026-01-01", // más de 60 días hábiles atrás
       estadoActual: "En Proceso de Indagación" as EstadoCausa,
     });
     const breaches = computeTestBreaches(causa);
-    assert.ok(breaches.some((b) => b.includes("INCUMPLIMIENTO LEGAL")));
+    assert.ok(breaches.some((b) => b.includes("REVISIÓN DE PLAZO")));
+    assert.ok(
+      breaches.some((b) =>
+        b.includes("confirme el procedimiento aplicable"),
+      ),
+    );
     assert.ok(breaches.some((b) => b.includes("Art. 16E, letra g")));
   });
 

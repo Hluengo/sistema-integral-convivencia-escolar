@@ -69,6 +69,26 @@ describe("Listado de causas activas", () => {
     assert.match(view, /<ClosedCases/);
   });
 
+  it("distingue vacío real, filtros sin coincidencias, carga y error recuperable", () => {
+    const view = read("MainContent/CausasView.tsx");
+    assert.match(view, /No hay expedientes activos/);
+    assert.match(
+      view,
+      /No se encontraron expedientes con los filtros seleccionados/,
+    );
+    assert.match(view, /workspace\.isCausasLoading/);
+    assert.match(view, /No se pudieron cargar los expedientes/);
+    assert.match(view, /Reintentar carga/);
+    assert.match(view, /noActiveCasesConfirmed/);
+  });
+
+  it("limita la búsqueda en modo privacidad a expediente o curso", () => {
+    const workspace = read("../../app/hooks/useCausaWorkspace.ts");
+    const closed = read("ClosedCases.tsx");
+    assert.match(workspace, /!privacyMode[\s\S]{0,140}estudianteNombre/);
+    assert.match(closed, /!privacyMode[\s\S]{0,140}estudianteNombre/);
+  });
+
   it("incluye las columnas esenciales, privacidad y acción de gestión", () => {
     const table = read("CausasTable.tsx");
     for (const heading of [

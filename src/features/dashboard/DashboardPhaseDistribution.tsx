@@ -4,6 +4,7 @@ import type { Causa, FaseProcedimental } from "../../shared/lib/types";
 import type { SidebarView } from "../../widgets/sidebar/Sidebar";
 import { PHASE_STAGE_TONES as PHASE_CARDS } from "../../shared/lib/domain/phaseTones";
 import { Archive, FileText } from "lucide-react";
+import { buildPhaseDistributionMetrics } from "./phaseDistributionMetrics";
 
 type ActivePhase = { causa: Causa; phase: FaseProcedimental };
 type PhaseFilter = "all" | "onTime" | "toResolve";
@@ -31,8 +32,16 @@ export default function DashboardPhaseDistribution({
   onFaseSelect,
   onNavigate,
 }: DashboardPhaseDistributionProps) {
-  const totalCases = activePhases.length + closedCount;
-  const visibleTotal = visiblePhases.length + closedCount;
+  const metrics = buildPhaseDistributionMetrics({
+    activePhases,
+    closedCount,
+    visiblePhases,
+    onTimeCount,
+    toResolveCount,
+  });
+  const rowByPhase = new Map(
+    metrics.rows.map((row) => [row.phase, row] as const),
+  );
   return (
     <section
       aria-labelledby="dashboard-phases-title"
@@ -51,24 +60,28 @@ export default function DashboardPhaseDistribution({
               Distribución de Casos por Etapa Procesal
             </h2>
             <span className="rounded-full bg-slate-100 px-2 py-1 font-semibold text-neutral-700 text-xs">
-              {totalCases} casos
+              {metrics.totalCases} casos en total
             </span>
           </div>
           <p className="mt-1 text-neutral-500 text-xs">
-            Cada expediente se ubica en la etapa procesal que corresponde.
+            Universo: {metrics.activeCount} activos y {metrics.closedCount}{" "}
+            cerrados. Los filtros y porcentajes de etapas se calculan solo sobre
+            expedientes activos; los cerrados se informan aparte.
           </p>
         </div>
         <div
           className="flex flex-wrap items-center gap-1.5"
           role="group"
-          aria-label="Filtrar etapas procesales"
+          aria-label="Filtrar etapas procesales de casos activos"
         >
-          <span className="mr-1 text-neutral-500 text-xs">Filtrar vista:</span>
+          <span className="mr-1 text-neutral-500 text-xs">
+            Filtrar activos:
+          </span>
           {(
             [
-              ["all", "Todos", activePhases.length],
-              ["onTime", "Investigación en plazo", onTimeCount],
-              ["toResolve", "Resolución / apelación", toResolveCount],
+              ["all", "Todos", metrics.filterCounts.all],
+              ["onTime", "Investigación en plazo", metrics.filterCounts.onTime],
+              ["toResolve", "Resolución / apelación", metrics.filterCounts.toResolve],
             ] as const
           ).map(([value, label, count]) => (
             <button
@@ -76,6 +89,7 @@ export default function DashboardPhaseDistribution({
               type="button"
               onClick={() => setPhaseFilter(value)}
               aria-pressed={phaseFilter === value}
+              title={`${label}: ${count} expediente${count === 1 ? "" : "s"} activo${count === 1 ? "" : "s"}`}
               className={`min-h-9 rounded-lg px-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${phaseFilter === value ? "bg-brand-600 text-white" : "bg-slate-100 text-neutral-700 hover:bg-slate-200"}`}
             >
               {label} ({count})
@@ -83,46 +97,45 @@ export default function DashboardPhaseDistribution({
           ))}
         </div>
       </div>
-      <div className="mt-4 flex items-center justify-between gap-3 text-neutral-600 text-xs">
-        <span>Secuencia procesal</span>
-        <span>{visibleTotal} casos en la vista</span>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-neutral-600 text-xs">
+        <span>
+          Secuencia procesal: {metrics.visibleActiveCount} activos en la vista
+        </span>
+        <span>{metrics.closedCount} cerrados fuera de la secuencia activa</span>
       </div>
       <div
         className="mt-2 flex h-2 overflow-hidden rounded-full bg-slate-100"
         role="img"
-        aria-label={`Distribución de ${visibleTotal} casos por fase`}
+        aria-label={
+          metrics.visibleActiveCount > 0
+            ? `Distribución de ${metrics.visibleActiveCount} casos activos por fase`
+            : "Sin casos activos para graficar"
+        }
       >
-        {PHASE_CARDS.map(({ phase, color }) => {
-          const count = visiblePhases.filter(
-            (item) => item.phase === phase,
-          ).length;
-          return count > 0 ? (
-            <span
-              key={phase}
-              className={color}
-              style={{ width: `${(count / visibleTotal) * 100}%` }}
-              aria-hidden="true"
-            />
-          ) : null;
-        })}
-        {closedCount > 0 ? (
-          <span
-            className="bg-leve-500"
-            style={{ width: `${(closedCount / visibleTotal) * 100}%` }}
-            aria-hidden="true"
-          />
-        ) : null}
+        {metrics.visibleActiveCount > 0
+          ? PHASE_CARDS.map(({ phase, color }) => {
+              const count = rowByPhase.get(phase)?.count ?? 0;
+              return count > 0 ? (
+                <span
+                  key={phase}
+                  className={color}
+                  style={{
+                    width: `${(count / metrics.visibleActiveCount) * 100}%`,
+                  }}
+                  aria-hidden="true"
+                />
+              ) : null;
+            })
+          : null}
       </div>
       <div className="mt-5">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
           {PHASE_CARDS.map(
             ({ phase, description, tone, badge, badgeTone }, index) => {
-              const count = visiblePhases.filter(
-                (item) => item.phase === phase,
-              ).length;
-              const percentage = visibleTotal
-                ? Math.round((count / visibleTotal) * 100)
-                : 0;
+              const row = rowByPhase.get(phase) ?? {
+                count: 0,
+                percentage: 0,
+              };
               return (
                 <button
                   key={phase}
@@ -131,7 +144,7 @@ export default function DashboardPhaseDistribution({
                     onFaseSelect(phase);
                     onNavigate?.("causas");
                   }}
-                  aria-label={`Ver expedientes en etapa ${phase}`}
+                  aria-label={`Ver expedientes activos en etapa ${phase} (${row.count})`}
                   className="flex min-h-32 flex-col rounded-xl border border-neutral-200 bg-neutral-50/60 p-2.5 text-left transition-colors sm:min-h-36 sm:p-3 hover:border-brand-300 hover:bg-brand-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -155,14 +168,14 @@ export default function DashboardPhaseDistribution({
                   <div className="mt-3 flex items-end justify-between gap-2 border-t border-neutral-200 pt-2">
                     <span className="text-neutral-500 text-xs">
                       <strong className="mr-1 text-lg text-neutral-950 tabular-nums">
-                        {count}
+                        {row.count}
                       </strong>
-                      casos
+                      activos
                     </span>
                     <span
                       className={`rounded-md px-2 py-1 font-semibold text-xs tabular-nums ${tone}`}
                     >
-                      {percentage}%
+                      {row.percentage}%
                     </span>
                   </div>
                 </button>
@@ -175,7 +188,7 @@ export default function DashboardPhaseDistribution({
               onFaseSelect("Cerrados");
               onNavigate?.("causas");
             }}
-            aria-label="Ver expedientes cerrados"
+            aria-label={`Ver expedientes cerrados (${metrics.closedCount})`}
             className="flex min-h-32 flex-col rounded-xl border border-leve-200 bg-leve-50/30 p-2.5 text-left transition-colors hover:border-leve-300 hover:bg-leve-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leve-500 sm:min-h-36 sm:p-3"
           >
             <div className="flex items-center justify-between gap-2">
@@ -188,21 +201,33 @@ export default function DashboardPhaseDistribution({
               Cerrados
             </h3>
             <p className="mt-1 flex-1 text-neutral-600 text-xs leading-relaxed">
-              Expedientes finalizados y disponibles para consulta.
+              Expedientes finalizados y disponibles para consulta. Porcentaje
+              sobre el total de casos.
             </p>
             <div className="mt-3 flex items-end justify-between gap-2 border-t border-leve-200 pt-2">
               <span className="text-neutral-500 text-xs">
                 <strong className="mr-1 text-lg text-neutral-950 tabular-nums">
-                  {closedCount}
+                  {metrics.closedCount}
                 </strong>
-                casos
+                cerrados
               </span>
               <span className="rounded-md bg-leve-100 px-2 py-1 font-semibold text-leve-700 text-xs tabular-nums">
-                {totalCases ? Math.round((closedCount / totalCases) * 100) : 0}%
+                {metrics.closedPercentage}%
               </span>
             </div>
           </button>
         </div>
+        {!metrics.hasAnyCase && (
+          <p className="mt-3 text-neutral-600 text-xs">
+            No hay expedientes activos ni cerrados para distribuir.
+          </p>
+        )}
+        {metrics.hasAnyCase && metrics.activeCount === 0 && (
+          <p className="mt-3 text-neutral-600 text-xs">
+            No hay expedientes activos; los filtros de etapas muestran 0 y los
+            cerrados se contabilizan aparte.
+          </p>
+        )}
       </div>
     </section>
   );

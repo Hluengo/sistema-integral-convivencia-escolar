@@ -291,6 +291,8 @@ function AppSession() {
                   selectedCausa,
                   isCausaDetailLoading,
                   isCausasLoading,
+                  loadError,
+                  retryLoad,
                   filteredCausas,
                   hasMoreCausas,
                   isLoadingMoreCausas,
