@@ -5,6 +5,7 @@
  */
 
 import { Search, X } from "lucide-react";
+import { useId } from "react";
 import type React from "react";
 
 interface ActiveFilter {
@@ -36,6 +37,7 @@ export default function FilterBar({
   labelLimpiar = "Limpiar todo",
   className = "",
 }: FilterBarProps) {
+  const searchInputId = useId();
   const handleClearAll = () => {
     onClearAll?.();
   };
@@ -53,6 +55,8 @@ export default function FilterBar({
         />
         <input
           type="search"
+          id={searchInputId}
+          name={searchInputId}
           value={searchValue}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={placeholder}

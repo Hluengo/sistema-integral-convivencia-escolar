@@ -284,6 +284,8 @@ export default function StudentsPanel({ privacyMode }: StudentsPanelProps) {
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <select
+              id="students-course-filter"
+              name="students-course-filter"
               value={selectedCourseId}
               onChange={(e) =>
                 dispatch({ type: "SET_COURSE", courseId: e.target.value })

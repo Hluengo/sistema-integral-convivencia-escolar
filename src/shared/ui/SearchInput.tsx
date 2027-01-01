@@ -5,7 +5,7 @@
  */
 
 import { Search, X } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, useId } from "react";
 import type { InputHTMLAttributes } from "react";
 
 interface SearchInputProps
@@ -26,6 +26,7 @@ export default function SearchInput({
 }: SearchInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(props.defaultValue ?? "");
+  const searchInputId = useId();
 
   const handleChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -49,6 +50,8 @@ export default function SearchInput({
       <input
         ref={inputRef}
         type="search"
+        id={searchInputId}
+        name={searchInputId}
         value={value}
         onChange={handleChange}
         placeholder={placeholder}

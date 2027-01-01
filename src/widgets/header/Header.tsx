@@ -90,6 +90,8 @@ export default memo(function Header({
               />
               <input
                 type="search"
+                id="header-global-search"
+                name="header-global-search"
                 value={searchQuery}
                 onChange={(event) => setSearchQueryLocal(event.target.value)}
                 placeholder="Buscar expedientes, estudiantes o actuaciones…"
