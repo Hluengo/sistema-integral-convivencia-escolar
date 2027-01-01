@@ -3,6 +3,9 @@
 import { create } from "zustand";
 import type { SidebarView } from "../navigation";
 
+/** Clave única para recordar si el usuario prefiere el sidebar colapsado. */
+const SIDEBAR_COLLAPSED_KEY = "gestion-casos:sidebar-collapsed";
+
 interface UIState {
   currentView: SidebarView;
   isSidebarCollapsed: boolean;
@@ -18,15 +21,32 @@ interface UIState {
   setShowShortcuts: (v: boolean | ((prev: boolean) => boolean)) => void;
 }
 
+function readSidebarCollapsed(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const raw = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
+    return raw === "true";
+  } catch {
+    return false;
+  }
+}
+
 export const useUIStore = create<UIState>((set) => ({
   currentView: initialViewFromPathname(),
-  isSidebarCollapsed: false,
+  isSidebarCollapsed: readSidebarCollapsed(),
   mobileShowDetail: false,
   privacyMode: false,
   showShortcuts: false,
 
   setCurrentView: (view) => set({ currentView: view }),
-  setIsSidebarCollapsed: (v) => set({ isSidebarCollapsed: v }),
+  setIsSidebarCollapsed: (v) => {
+    set({ isSidebarCollapsed: v });
+    try {
+      localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(!!v));
+    } catch {
+      // localStorage no disponible o denegado; la preferencia solo dura la sesión.
+    }
+  },
   setMobileShowDetail: (v) => set({ mobileShowDetail: v }),
   setPrivacyMode: (v) => set({ privacyMode: v }),
   togglePrivacyMode: () =>

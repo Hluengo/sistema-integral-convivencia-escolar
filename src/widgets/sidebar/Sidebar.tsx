@@ -1,6 +1,12 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
+ *
+ * Barra de navegación principal rediseñada:
+ * - Expandida ~232 px; colapsada 68 px.
+ * - Recuerda la preferencia del usuario (localStorage).
+ * - Perfil en la parte inferior, separado de navegación y configuración.
+ * - Tooltip automático en modo colapsado.
  */
 
 import type React from "react";
@@ -67,10 +73,9 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "dashboard", label: "Dashboard", Icon: LayoutDashboard },
+  { id: "dashboard", label: "Panel ejecutivo", Icon: LayoutDashboard },
   { id: "causas", label: "Expedientes", Icon: Scale, badgeKey: "activeCount" },
   { id: "anotaciones", label: "Anotaciones", Icon: ClipboardList },
-  { id: "informes", label: "Asistente Legal", Icon: FileBarChart },
   { id: "alumnos", label: "Estudiantes", Icon: Users },
 ];
 
@@ -82,14 +87,12 @@ function SidebarBrand({ showText }: { showText: boolean }) {
     queryFn: fetchInstitutionDocumentSettings,
     enabled: Boolean(tenantId),
     staleTime: 300_000,
-    // ponytail: conserva el logo previo durante refetch; la URL firmada cambia
-    // en cada request y sin esto el <img> se desmonta y parpadea.
     placeholderData: (previous) => previous,
   });
   useEffect(() => setLogoError(false), [tenantId]);
   const logoUrl = logoError ? null : (institutionQuery.data?.logo_url ?? null);
   const tenantName =
-    institutionQuery.data?.official_name?.trim() || "Escolar Pro";
+    institutionQuery.data?.official_name?.trim() || "Gestión Integral";
 
   return (
     <>
@@ -98,11 +101,11 @@ function SidebarBrand({ showText }: { showText: boolean }) {
         <img
           src={logoUrl}
           alt={`Logo de ${tenantName}`}
-          className="size-10 shrink-0 rounded-full border border-neutral-200 bg-white p-0.5 object-contain shadow-sm"
+          className="size-10 shrink-0 rounded-md border border-neutral-200 bg-white p-0.5 object-contain"
           onError={() => setLogoError(true)}
         />
       ) : (
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white shadow-sm">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-brand-700 text-white shadow-sm">
           <ShieldCheck className="size-5" aria-hidden="true" />
         </div>
       )}
@@ -144,7 +147,7 @@ function SidebarContent({
       ? [
           {
             id: "reportes" as SidebarView,
-            label: "Reportes",
+            label: "Informes y estadísticas",
             Icon: FileBarChart,
           },
         ]
@@ -168,39 +171,36 @@ function SidebarContent({
         ]
       : []),
   ];
+
+  const groups: Array<[string, SidebarView[]]> = [
+    ["Trabajo", ["dashboard", "causas", "anotaciones", "alumnos"]],
+    ["Análisis", ["reportes", "informes"]],
+    ["Administración", ["platform", "admin"]],
+  ];
+
   return (
     <div className="flex h-full flex-col">
       <div
-        className={`flex items-center border-neutral-200 border-b bg-gradient-to-b from-white to-neutral-50/70 ${isCollapsed && !mobile ? "justify-center px-3 py-5" : "gap-3 px-5 py-5"}`}
+        className={`flex items-center border-neutral-200 border-b bg-white ${isCollapsed && !mobile ? "justify-center px-3 py-5" : "gap-3 px-5 py-5"}`}
       >
         <SidebarBrand showText={!isCollapsed || mobile} />
+        {isCollapsed && !mobile && (
+          <button
+            type="button"
+            className="ml-auto shrink-0 flex min-h-9 min-w-9 items-center justify-center rounded-md text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            aria-label="Menú"
+            title="Menú"
+          >
+            <Menu className="size-5" aria-hidden="true" />
+          </button>
+        )}
       </div>
-
-      <SidebarUserMenu
-        user={user}
-        isCollapsed={isCollapsed}
-        mobile={mobile}
-        onLogin={onLogin}
-        onLogout={onLogout}
-      />
-
-      <SidebarAulaSeguraAlert
-        count={aulaSeguraCount}
-        isCollapsed={isCollapsed}
-        mobile={mobile}
-      />
 
       <nav
         className="min-h-0 flex-1 space-y-3 overflow-y-auto px-2 py-3"
         aria-label="Secciones principales"
       >
-        {(
-          [
-            ["Trabajo", ["dashboard", "causas", "anotaciones", "alumnos"]],
-            ["Análisis", ["reportes", "informes"]],
-            ["Administración", ["platform", "admin"]],
-          ] as const
-        ).map(([label, ids]) => {
+        {groups.map(([label, ids]) => {
           const items = ids.flatMap((id) =>
             navigationItems.filter(
               (item) => item.id === id && (user || id === "dashboard"),
@@ -215,7 +215,7 @@ function SidebarContent({
               className="space-y-1"
             >
               {(!isCollapsed || mobile) && (
-                <p className="px-3 text-xs font-semibold text-neutral-600">
+                <p className="px-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider">
                   {label}
                 </p>
               )}
@@ -275,8 +275,15 @@ function SidebarContent({
       </nav>
 
       {(!isCollapsed || mobile) && (
-        <div className="mt-auto flex flex-col gap-2 border-neutral-100 border-t bg-gradient-to-t from-neutral-50/80 to-white p-4">
-          <div className="flex items-center gap-2 rounded-xl border border-neutral-200/80 bg-white p-2.5 shadow-xs">
+        <div className="mt-auto flex flex-col gap-2 border-neutral-100 border-t bg-white p-4">
+          <SidebarAulaSeguraAlert
+            count={aulaSeguraCount}
+            isCollapsed={isCollapsed}
+            mobile={mobile}
+          />
+          <div
+            className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 p-3"
+          >
             <ShieldCheck
               className="size-5 shrink-0 text-brand-600"
               aria-hidden="true"
@@ -290,6 +297,13 @@ function SidebarContent({
               </p>
             </div>
           </div>
+          <SidebarUserMenu
+            user={user}
+            isCollapsed={isCollapsed}
+            mobile={mobile}
+            onLogin={onLogin}
+            onLogout={onLogout}
+          />
         </div>
       )}
     </div>
@@ -416,7 +430,7 @@ export default memo(function Sidebar({
 
       <aside
         className={`relative hidden shrink-0 flex-col border-neutral-200 border-r bg-white shadow-[2px_0_12px_rgba(15,23,42,0.03)] transition-colors duration-300 ease-out-expo lg:flex ${
-          isCollapsed ? "w-[68px]" : "w-64"
+          isCollapsed ? "w-[68px]" : "w-[232px]"
         }`}
         aria-label="Barra de navegación principal"
       >
