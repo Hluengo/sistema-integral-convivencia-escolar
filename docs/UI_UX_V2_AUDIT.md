@@ -80,12 +80,21 @@ FASE 4 – Dashboard e indicadores:
   `src/features/dashboard/dashboardIndicators.test.ts` (coherencia de indicadores).
 FASE 5 – Listados expedientes:
   `src/features/causas/CausasTable.tsx` (columnas Responsable, Última actuación).
-FASE 6 – Expediente individual (encabezado):
-  `src/features/timeline/TimelineHeader.tsx` (etapa actual, responsable,
-  próximo vencimiento junto a código, clasificación y estado).
+FASE 6 – Expediente individual:
+  `src/features/timeline/CausaContextPanel.tsx` (nuevo: etapa, clasificación,
+  responsable, próximo vencimiento, próxima acción, documentos con respaldo,
+  acciones principales). Escritorio: panel fijo a la derecha (320px).
+  Móvil: drawer desplegable con botón flotante.
+  `src/features/timeline/InteractiveTimeline.tsx` (integra el panel lateral,
+  resumen operativo, estado de plazo en encabezado).
+FASE 7 – Anotaciones y estudiantes:
+  `src/features/students/StudentsPanel.tsx` (FilterBar: buscador visible,
+  filtros activos removibles, contador de resultados, curso como filtro).
+  `src/features/anotaciones/AnotacionesView.tsx` (FilterBar: buscador
+  principal, filtro activo removible, contador de estudiantes cargados).
 FASE 8 – Verificación responsive y accesibilidad:
   `tests/ui-v2.spec.ts`, `tests/ui-v2.config.ts` (9 viewports, axe WCAG,
-  navegación por teclado, capturas before/after).
+  navegación por teclado, capturas before/after en artifacts/ui-v2/).
 
 ## Resultado de pruebas
 
@@ -104,21 +113,17 @@ FASE 8 – Verificación responsive y accesibilidad:
   estado de respaldo por actuación; no se añadió para evitar consultas nuevas.
 - Ordenamiento visible de la tabla activa y preferencias de densidad no se
   implementaron en esta entrega.
-- FASE 6 (pestañas completas, panel lateral, acciones principales del
-  expediente individual) y FASE 7 (anotaciones y estudiantes con diseño
-  compartido) se ejecutaron parcialmente; el encabezado permanente del
-  expediente sí se implementó.
+- Las pestañas del expediente individual se mantienen en la arquitectura real
+  (Resumen, Ruta/Due proceso, Bitácora/Actuaciones) con el panel lateral
+  contextual cubriendo próximas acciones, plazos y documentos; no se crearon
+  módulos nuevos que no existan.
+- FASE 9 (revisión crítica final de accesibilidad y privacidad en vistas
+  nuevas) ejecutada parcialmente mediante pruebas axe; se recomienda revisión
+  manual de pantallas completas con datos sintéticos.
 
 ## Trabajo pendiente
 
-- FASE 6: pestañas completas (Resumen, Actuaciones, Evidencias, Debido
-  proceso, Medidas y apoyos, Resolución, Documentos, Auditoría), panel lateral
-  de próximas acciones y plazos, acciones principales (registrar actuación,
-  evidencia, documento, historial, exportar).
-- FASE 7: anotaciones y estudiantes con el sistema de diseño compartido,
-  buscador visible, filtros compactos, drawer de filtros secundarios.
-- FASE 9: revisión crítica final, capturas comparativas protegidas y cierre
-  del `docs/UI_UX_V2_AUDIT.md`.
+- Capturas comparativas protegidas finales revisadas manualmente.
+- Cierre del `docs/UI_UX_V2_AUDIT.md` con evidencia visual anotada.
 
-Estado: fases 1-5, 6 (encabezado) y 8 ejecutadas; sin push, merge ni
-despliegue.
+Estado: fases 1-7 y 8 ejecutadas; sin push, merge ni despliegue.
