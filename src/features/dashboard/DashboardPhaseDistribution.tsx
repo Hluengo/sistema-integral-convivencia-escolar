@@ -16,7 +16,7 @@ interface DashboardPhaseDistributionProps {
   toResolveCount: number;
   phaseFilter: PhaseFilter;
   setPhaseFilter: (value: PhaseFilter) => void;
-  onFaseSelect: (fase: FaseProcedimental | "Todas") => void;
+  onFaseSelect: (fase: FaseProcedimental | "Todas" | "Cerrados") => void;
   onNavigate?: (view: SidebarView) => void;
 }
 
@@ -171,7 +171,10 @@ export default function DashboardPhaseDistribution({
           )}
           <button
             type="button"
-            onClick={() => onNavigate?.("causas")}
+            onClick={() => {
+              onFaseSelect("Cerrados");
+              onNavigate?.("causas");
+            }}
             aria-label="Ver expedientes cerrados"
             className="flex min-h-32 flex-col rounded-xl border border-leve-200 bg-leve-50/30 p-2.5 text-left transition-colors hover:border-leve-300 hover:bg-leve-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leve-500 sm:min-h-36 sm:p-3"
           >

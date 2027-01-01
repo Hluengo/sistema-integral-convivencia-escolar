@@ -135,6 +135,7 @@ const BitacoraTabContent = memo(function BitacoraTabContent({
     isCreatingManualLog: isSavingManualEntry,
     manualLogError: manualEntryError,
     resetManualLogError: onResetManualEntryError,
+    privacyMode,
   } = useTimelineContext();
   const [manualFile, setManualFile] = useState<File | null>(null);
   const [filter, setFilter] = useState<BitacoraEntry["tipo"] | "Todos">(
@@ -199,7 +200,8 @@ const BitacoraTabContent = memo(function BitacoraTabContent({
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             {causa.apoderadoEmail && (
               <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 sm:self-center">
-                <Mail className="size-3.5" /> Apoderado: {causa.apoderadoEmail}
+                <Mail className="size-3.5" /> Apoderado:{" "}
+                {privacyMode ? "correo protegido" : causa.apoderadoEmail}
               </span>
             )}
             <div className="relative w-full sm:w-64">
@@ -367,7 +369,7 @@ const BitacoraTabContent = memo(function BitacoraTabContent({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-sm font-bold text-neutral-900">
-                          {entry.titulo}
+                            {privacyMode ? "Registro protegido" : entry.titulo}
                         </h3>
                         <span
                           className={`rounded-full border px-2 py-0.5 text-11px font-semibold ${style.tone}`}
@@ -397,11 +399,15 @@ const BitacoraTabContent = memo(function BitacoraTabContent({
                         </p>
                       )}
                     <p className="mt-1 whitespace-pre-wrap text-sm text-neutral-600">
-                      {entry.descripcion}
+                      {privacyMode
+                        ? "Descripción protegida"
+                        : entry.descripcion}
                     </p>
                     <p className="mt-2 flex items-center gap-1.5 text-neutral-500 text-xs">
                       <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                      {entry.participantes.length > 0
+                      {privacyMode
+                        ? "Participantes protegidos"
+                        : entry.participantes.length > 0
                         ? entry.participantes.join(", ")
                         : "Sin participantes"}
                     </p>
@@ -414,6 +420,11 @@ const BitacoraTabContent = memo(function BitacoraTabContent({
                         <span className="truncate font-medium text-brand-700">
                           Documento adjunto
                         </span>
+                        {privacyMode ? (
+                          <span className="ml-auto px-2 font-medium text-brand-700">
+                            Documento protegido
+                          </span>
+                        ) : (
                         <button
                           type="button"
                           onClick={() => {
@@ -429,6 +440,7 @@ const BitacoraTabContent = memo(function BitacoraTabContent({
                           />{" "}
                           Ver
                         </button>
+                        )}
                       </div>
                     )}
                   </div>

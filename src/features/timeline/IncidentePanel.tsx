@@ -112,7 +112,9 @@ export default function IncidentePanel({
             <div>
               <dt className="text-brand-800/70">Lugar</dt>
               <dd className="font-medium text-brand-950">
-                {data.incidente.lugar || "No informado"}
+                {privacyMode
+                  ? "Descripción protegida"
+                  : data.incidente.lugar || "No informado"}
               </dd>
             </div>
           </div>
@@ -130,7 +132,7 @@ export default function IncidentePanel({
           </div>
         </dl>
         <p className="mt-2 whitespace-pre-wrap rounded-lg bg-white/70 p-2.5 text-xs text-brand-950">
-          {data.incidente.descripcion}
+          {privacyMode ? "Descripción protegida" : data.incidente.descripcion}
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
           {data.causas.map((linkedCausa) => (
@@ -167,7 +169,7 @@ export default function IncidentePanel({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="font-semibold text-neutral-900 text-xs">
-                          {activity.title}
+                          {privacyMode ? "Actuación protegida" : activity.title}
                         </p>
                         <p className="text-11px text-brand-800">
                           {activity.kind === "hito" ? "Hito" : "Avance"} ·{" "}
@@ -181,9 +183,17 @@ export default function IncidentePanel({
                       </time>
                     </div>
                     <p className="mt-1.5 whitespace-pre-wrap text-neutral-600 text-11px">
-                      {activity.description}
+                      {privacyMode
+                        ? "Descripción protegida"
+                        : activity.description}
                     </p>
                     {activity.documentUrl && (
+                      privacyMode ? (
+                        <span className="mt-1.5 inline-flex items-center gap-1 font-semibold text-info-700 text-xs">
+                          <File className="size-3" aria-hidden="true" />
+                          Documento protegido
+                        </span>
+                      ) : (
                       <button
                         type="button"
                         onClick={() =>
@@ -194,6 +204,7 @@ export default function IncidentePanel({
                         <File className="size-3" aria-hidden="true" />
                         {activity.documentName || "Ver documento adjunto"}
                       </button>
+                      )
                     )}
                   </article>
                 );

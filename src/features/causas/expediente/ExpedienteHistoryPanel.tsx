@@ -69,7 +69,7 @@ const STATUS_LABELS: Record<ExpedienteHistoryEntry["status"], string> = {
 export default function ExpedienteHistoryPanel({
   causa,
 }: ExpedienteHistoryPanelProps) {
-  const { currentRole } = useTimelineContext();
+  const { currentRole, privacyMode } = useTimelineContext();
   const [entries, setEntries] = useState<ExpedienteHistoryEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -230,7 +230,7 @@ export default function ExpedienteHistoryPanel({
           </h3>
           <p className="mt-0.5 text-neutral-600 text-xs">
             Actuaciones, avances y registros compartidos ordenados por fecha del
-            hecho.
+            hecho. {privacyMode && "Los textos libres y participantes se ocultan en pantalla."}
           </p>
         </div>
       </div>
@@ -431,7 +431,7 @@ export default function ExpedienteHistoryPanel({
                     <div className="flex-1 space-y-3">
                       <div className="flex flex-wrap items-center gap-2">
                         <h4 className="font-bold text-neutral-900 text-sm">
-                          {entry.title}
+                          {privacyMode ? "Actuación protegida" : entry.title}
                         </h4>
                         <span className="rounded border border-neutral-200 bg-neutral-100 px-1.5 py-0.5 font-medium text-11px text-neutral-600">
                           {entry.type}
@@ -444,15 +444,23 @@ export default function ExpedienteHistoryPanel({
                         </span>
                       </div>
                       <p className="whitespace-pre-wrap leading-relaxed text-neutral-600 text-xs">
-                        {entry.description}
+                        {privacyMode
+                          ? "Descripción protegida"
+                          : entry.description}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-11px text-neutral-500">
                         {entry.responsible && (
-                          <span>Responsable: {entry.responsible}</span>
+                          <span>
+                            Responsable:{" "}
+                            {privacyMode ? "Protegido" : entry.responsible}
+                          </span>
                         )}
                         {entry.participants.length > 0 && (
                           <span>
-                            Participantes: {entry.participants.join(", ")}
+                            Participantes:{" "}
+                            {privacyMode
+                              ? "Protegidos"
+                              : entry.participants.join(", ")}
                           </span>
                         )}
                         {entry.milestoneId && (
@@ -471,7 +479,7 @@ export default function ExpedienteHistoryPanel({
                         <div className="mt-2 flex flex-wrap gap-2">
                           {entry.documentNames.map((name, index) => {
                             const path = entry.documentPaths[index];
-                            return path ? (
+                            return path && !privacyMode ? (
                               <button
                                 key={`${path}-${name}`}
                                 type="button"
@@ -482,7 +490,7 @@ export default function ExpedienteHistoryPanel({
                                   className="size-3"
                                   aria-hidden="true"
                                 />
-                                {name}
+                                {privacyMode ? "Documento adjunto" : name}
                                 <Download
                                   className="size-3"
                                   aria-hidden="true"
@@ -497,7 +505,7 @@ export default function ExpedienteHistoryPanel({
                                   className="size-3"
                                   aria-hidden="true"
                                 />
-                                {name}
+                                {privacyMode ? "Documento adjunto" : name}
                               </span>
                             );
                           })}
@@ -516,7 +524,9 @@ export default function ExpedienteHistoryPanel({
                             className="mt-0.5 size-3 shrink-0"
                             aria-hidden="true"
                           />
-                          {entry.correctionReason}
+                          {privacyMode
+                            ? "Motivo de rectificación protegido"
+                            : entry.correctionReason}
                         </p>
                       )}
                     </div>

@@ -230,7 +230,9 @@ export default function CausasView({
       </section>
 
       {/* Table follows the same hierarchy as Anotaciones. */}
-      {showClosedCases ? (
+      {workspace.isCausasLoading ? (
+        <ViewLoader view="causas" compact />
+      ) : showClosedCases ? (
         <Suspense fallback={<ViewLoader view="causas" compact />}>
           <ClosedCases
             causas={workspace.causas}
@@ -239,8 +241,6 @@ export default function CausasView({
             onSelectCausa={handleSelectCausa}
           />
         </Suspense>
-      ) : workspace.isCausasLoading ? (
-        <ViewLoader view="causas" compact />
       ) : visibleCausas.length > 0 ? (
         <div className="space-y-3">
           <CausasTable
@@ -268,7 +268,11 @@ export default function CausasView({
           <div className="card p-8">
             <EmptyState
               icon={Scale}
-              title="Ningún expediente coincide"
+              title={
+                workspace.causas.length === 0
+                  ? "No existen expedientes activos"
+                  : "Ningún expediente coincide"
+              }
               description={
                 workspace.hasMoreCausas
                   ? "Puede cargar más expedientes o intentar con otros filtros."

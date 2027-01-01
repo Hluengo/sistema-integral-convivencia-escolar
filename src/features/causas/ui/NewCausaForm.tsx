@@ -22,7 +22,7 @@ import Button from "../../../shared/ui/Button";
 import FormField from "../../../shared/ui/FormField";
 import Input from "../../../shared/ui/Input";
 import Select from "../../../shared/ui/Select";
-import { getStudentState } from "./newCausaFormState";
+import { getStudentState, isBasicSchoolCourse } from "./newCausaFormState";
 
 interface NewCausaFormProps {
   form: UseFormReturn<NewCausaFormValues>;
@@ -80,8 +80,12 @@ export default function NewCausaForm({
   const manualStudentEntry = studentState === "no-students";
   // Editable solo en ingreso manual (conserva la lógica anterior).
   const isRutEditable = manualStudentEntry;
-  const basicCourses = courses.filter((course) => course.level === "BASICA");
-  const mediaCourses = courses.filter((course) => course.level === "MEDIA");
+  const basicCourses = courses.filter((course) =>
+    isBasicSchoolCourse(course.level, course.name),
+  );
+  const mediaCourses = courses.filter(
+    (course) => !isBasicSchoolCourse(course.level, course.name),
+  );
 
   return (
     <div className="space-y-4 p-4 sm:p-6">
@@ -309,9 +313,10 @@ export default function NewCausaForm({
 
         <div className="border-b border-neutral-100 pb-2">
           <p className="text-xs text-neutral-500 leading-relaxed">
-            La gravedad, la conducta RICE y el Aula Segura se derivan
-            automáticamente al seleccionar una falta del reglamento en el
-            control superior.
+            La conducta, gravedad y referencia a Aula Segura son una
+            clasificación preliminar sugerida por el RICE. Revísalas según los
+            antecedentes del caso; seleccionar una conducta no acredita los
+            hechos ni determina por sí solo el procedimiento aplicable.
           </p>
         </div>
 
@@ -344,13 +349,13 @@ export default function NewCausaForm({
         />
 
         <FormField
-          label="Fiscalizador a cargo"
+          label="Responsable de la investigación"
           htmlFor="create-responsable"
           error={errors.newResponsable?.message}
         >
           <Input
             id="create-responsable"
-            aria-label="Fiscalizador a cargo"
+            aria-label="Responsable de la investigación"
             type="text"
             spellCheck={false}
             invalid={!!errors.newResponsable}
@@ -360,10 +365,11 @@ export default function NewCausaForm({
         </FormField>
 
         <div className="rounded-lg border border-gravisima-200 bg-gravisima-50 p-3 font-medium font-sans text-gravisima-700 text-xs leading-normal">
-          <strong>Plazo de indagación:</strong> según Ley 21809, el plazo máximo
-          es de {plazoInvestigacionDias} {plazoInvestigacionUnidad}. Se reduce a
-          10 días hábiles en casos de alta complejidad (Aula Segura o faltas Muy
-          Grave/Gravísima).
+          <strong>Referencia de plazo configurada:</strong>{" "}
+          {plazoInvestigacionDias} {plazoInvestigacionUnidad}. Confirma el
+          procedimiento aplicable, la fecha de inicio y el fundamento normativo
+          antes de comunicar un plazo; esta clasificación preliminar no lo
+          determina por sí sola.
         </div>
 
         <div className="sticky bottom-0 -mx-4 border-neutral-100 border-t bg-white/95 px-4 pt-2 pb-1 backdrop-blur sm:-mx-6 sm:px-6">

@@ -238,7 +238,9 @@ function ClosedCases({
                         <span className="flex items-center gap-1">
                           <UserCheck className="h-3 w-3 text-neutral-500" />
                           {causa.responsable
-                            ? causa.responsable.split(" (")[0]
+                            ? privacyMode
+                              ? "Responsable protegido"
+                              : causa.responsable.split(" (")[0]
                             : "Sin responsable"}
                         </span>
                       </div>
@@ -247,7 +249,7 @@ function ClosedCases({
                       <div className="mt-3 flex items-center gap-3">
                         <div className="max-w-xs flex-1">
                           <div className="mb-1 flex items-center justify-between text-11px text-neutral-500">
-                            <span>Debido proceso</span>
+                            <span>Hitos registrados</span>
                             <span className="font-semibold text-neutral-600">
                               {completedCount}/{totalCount}
                             </span>
@@ -265,7 +267,9 @@ function ClosedCases({
 
                       {/* Context */}
                       <p className="mt-2 line-clamp-1 border-neutral-200 border-l-2 pl-2 text-11px text-neutral-500 italic leading-relaxed">
-                        {causa.observaciones}
+                        {privacyMode
+                          ? "Descripción protegida"
+                          : causa.observaciones}
                       </p>
                     </div>
 

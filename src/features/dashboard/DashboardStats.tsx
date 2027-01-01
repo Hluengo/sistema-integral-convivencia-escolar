@@ -70,7 +70,7 @@ function asPendingBreakdown(value: number) {
 
 interface DashboardStatsProps {
   causas: Causa[];
-  onFaseSelect: (fase: FaseProcedimental | "Todas") => void;
+  onFaseSelect: (fase: FaseProcedimental | "Todas" | "Cerrados") => void;
   onboardingEnabled?: boolean;
   coursesCount?: number;
   onNavigate?: (view: SidebarView) => void;
