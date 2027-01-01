@@ -48,6 +48,8 @@ import {
   splitAnnotationTotals,
 } from "./dashboardTrends";
 import { getDashboardActions } from "./dashboardActions";
+import { formatChileLongDate } from "../../shared/lib/dateTime";
+import Button from "../../shared/ui/Button";
 
 const DASHBOARD_STALE_TIME_MS = 300_000;
 
@@ -76,6 +78,7 @@ interface DashboardStatsProps {
   coursesCount?: number;
   onNavigate?: (view: SidebarView) => void;
   onSelectCausa?: (causaId: string) => void;
+  onCreateCausa?: () => void;
   privacyMode?: boolean;
 }
 
@@ -116,6 +119,7 @@ export default function DashboardStats({
   coursesCount = 0,
   onNavigate,
   onSelectCausa,
+  onCreateCausa,
   privacyMode = false,
 }: DashboardStatsProps) {
   const authenticatedStats = getStats(causas);
@@ -338,13 +342,7 @@ export default function DashboardStats({
       : santiagoHour < 20
         ? "Buenas tardes"
         : "Buenas noches";
-  const currentDate = new Intl.DateTimeFormat("es-CL", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "America/Santiago",
-  }).format(now);
+  const currentDate = formatChileLongDate(now.toISOString());
 
   if (!isAuthenticated && total === 0 && !kpiError) {
     return (
@@ -366,15 +364,22 @@ export default function DashboardStats({
           <h1 className="text-xl font-semibold tracking-tight text-neutral-900 sm:text-2xl">
             {!privacyMode && isAuthenticated && profileName?.trim()
               ? `${greeting}, ${profileName.trim().split(/\s+/)[0]}`
-              : "Panel ejecutivo"}
+              : privacyMode
+                ? "Resumen de gestión"
+                : "Resumen de gestión"}
           </h1>
-          <p className="mt-1 text-sm capitalize text-neutral-600">
+          <p className="mt-1 text-sm text-neutral-600">
             {currentDate}
             {!privacyMode && isAuthenticated && profileRole
               ? ` · ${profileRole.replace(/[_-]+/g, " ")}`
               : ""}
           </p>
         </div>
+        {onCreateCausa ? (
+          <Button onClick={onCreateCausa} className="min-h-10">
+            Nuevo expediente
+          </Button>
+        ) : null}
       </header>
       {onboardingEnabled && tenantId && userId && onNavigate ? (
         <OnboardingChecklist
@@ -413,10 +418,12 @@ export default function DashboardStats({
         negativeAnnotations={negativeAnnotations}
         positiveAnnotations={positiveAnnotations}
         otherAnnotations={otherAnnotations}
+        annotationPeriod={`Últimos 6 meses observados · ciclo escolar ${trendSummary.schoolYear}`}
         overdueDeadlines={overdueDeadlines}
         dueWithin48Hours={dueWithin48Hours}
         withoutDelay={withoutDelay}
         onFaseSelect={() => onFaseSelect("Todas")}
+        onClosedSelect={() => onFaseSelect("Cerrados")}
       />
 
       {isAuthenticated ? (

@@ -42,8 +42,10 @@ test("resumen real: capturas responsive y navegación por teclado, sin red", asy
             <DashboardExecutiveSummary total={24} newThisMonth={3} closed={9} closureRate={38}
               active={15} investigatingCount={7} resolvingCount={4} annotationTotal={1251}
               negativeAnnotations={744} positiveAnnotations={332} otherAnnotations={175}
+              annotationPeriod="Últimos 6 meses observados · ciclo escolar 2027"
               overdueDeadlines={2} dueWithin48Hours={3} withoutDelay={10}
-               onFaseSelect={()=>{document.getElementById('result').textContent='Expedientes abiertos';}}/>
+               onFaseSelect={()=>{document.getElementById('result').textContent='Expedientes abiertos';}}
+               onClosedSelect={()=>{document.getElementById('result').textContent='Expedientes cerrados';}}/>
              <section aria-label="Listado sintético de expedientes">
                <CausasTable causas={[causa]} privacyMode={true} onSelectCausa={()=>{}}/>
              </section>

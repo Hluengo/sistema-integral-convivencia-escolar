@@ -21,6 +21,38 @@ interface CartaStatusFilterStudent {
   cartaStatuses?: string[] | null;
 }
 
+export const ANNOTATION_FILTER_OPTIONS = [
+  { key: "todos", label: "Todos" },
+  { key: "con_registro", label: "Con registro disciplinario" },
+  { key: "sin_carta", label: "Sin carta" },
+  { key: "amonestacion", label: "Amonestación" },
+  { key: "compromiso", label: "Compromiso" },
+  { key: "derivacion", label: "Derivación" },
+] as const;
+
+interface AnnotationEmptyMessageInput {
+  studentCount: number;
+  filteredCount: number;
+  activeFilter: string;
+  hasSearchOrCourseFilter: boolean;
+}
+
+export function getAnnotationEmptyMessage({
+  studentCount,
+  filteredCount,
+  activeFilter,
+  hasSearchOrCourseFilter,
+}: AnnotationEmptyMessageInput): string {
+  if (studentCount === 0) {
+    return "No hay estudiantes registrados para este periodo.";
+  }
+  if (filteredCount > 0) return "";
+  if (activeFilter === "con_registro" && !hasSearchOrCourseFilter) {
+    return "No hay estudiantes con registros disciplinarios para el periodo seleccionado.";
+  }
+  return "No se encontraron estudiantes con los filtros seleccionados.";
+}
+
 export const WITHOUT_COURSE_FILTER = "__without_course__";
 
 function courseOrder(label: string): number {
@@ -74,6 +106,7 @@ export function matchesAnnotationFilter(
   if (filter === "con_registro") {
     return negativeCount >= 1 || Boolean(student.effective_letter_type);
   }
+  if (filter === "todos") return true;
   if (filter === "sin_carta") {
     return negativeCount >= 1 && negativeCount <= 4 && stage.key === "none";
   }

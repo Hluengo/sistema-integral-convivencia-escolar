@@ -5,7 +5,8 @@
  */
 
 import type { ReactNode } from "react";
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { Info, TrendingDown, TrendingUp } from "lucide-react";
+import { formatChileNumber } from "../lib/numberFormat";
 
 interface StatCardProps {
   label: string;
@@ -19,6 +20,7 @@ interface StatCardProps {
   footer?: ReactNode;
   valueAside?: ReactNode;
   trend?: { value: string; positive: boolean };
+  helpText?: string;
 }
 
 const ICON_DEFAULT = "bg-brand-50 text-brand-700";
@@ -35,6 +37,7 @@ export default function StatCard({
   footer,
   valueAside,
   trend,
+  helpText,
 }: StatCardProps) {
   const Comp = onClick ? "button" : "div";
   const interactionProps = onClick
@@ -44,33 +47,50 @@ export default function StatCard({
         "aria-label": `Ver detalles de ${label}`,
       }
     : {};
+  const displayValue =
+    typeof value === "number" ? formatChileNumber(value) : value;
 
   return (
     <Comp
       {...interactionProps}
-      className={`group relative flex h-full w-full flex-col rounded-xl border border-border-default bg-white p-5 shadow-xs transition-colors duration-150 ${onClick ? "cursor-pointer hover:border-brand-200 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-500" : ""}`}
+      className={`group relative grid h-full w-full grid-rows-[minmax(32px,auto)_minmax(36px,auto)_minmax(30px,auto)_auto] gap-y-1 rounded-xl border border-border-default bg-white p-4 shadow-xs transition-colors duration-150 ${onClick ? "cursor-pointer hover:border-brand-200 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-500" : ""}`}
     >
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <span className="font-medium text-neutral-600 text-[13px]">
-            {label}
-          </span>
-          {sublabel && (
-            <span className="mt-1 block text-neutral-500 text-[13px] leading-5">
-              {sublabel}
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <span className="line-clamp-2 min-w-0 font-medium text-neutral-700 text-sm leading-4">
+          {label}
+        </span>
+        <div className="flex shrink-0 items-center gap-1">
+          {helpText ? (
+            <span className="group/help relative inline-flex">
+              <button
+                type="button"
+                aria-label={`Información sobre ${label}`}
+                title={helpText}
+                className="inline-flex size-7 items-center justify-center rounded-md text-neutral-500 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              >
+                <Info className="size-4" aria-hidden="true" />
+              </button>
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute right-0 top-full z-20 mt-1 hidden w-56 rounded-lg border border-border-default bg-white p-2 text-left text-xs font-normal leading-4 text-neutral-700 shadow-md group-hover/help:block group-focus-within/help:block"
+              >
+                {helpText}
+              </span>
             </span>
-          )}
-        </div>
-        <div className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${iconBg}`}>
-          <Icon className={`size-[18px] ${iconColor}`} aria-hidden="true" />
+          ) : null}
+          <span
+            className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${iconBg}`}
+          >
+            <Icon className={`size-4 ${iconColor}`} aria-hidden="true" />
+          </span>
         </div>
       </div>
 
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex min-w-0 items-center justify-between gap-2">
         <span
-          className={`font-semibold tabular-nums text-[32px] leading-none tracking-tight ${isAlert ? "text-danger-700" : "text-neutral-900"}`}
+          className={`font-semibold tabular-nums text-[30px] leading-none tracking-tight ${isAlert ? "text-danger-700" : "text-neutral-900"}`}
         >
-          {value}
+          {displayValue}
         </span>
         {valueAside ? <span className="min-w-0">{valueAside}</span> : null}
         {trend && (
@@ -90,9 +110,14 @@ export default function StatCard({
           </span>
         )}
       </div>
-      {footer ? (
-        <div className="mt-4 border-border-default border-t pt-3">{footer}</div>
-      ) : null}
+      <p className="line-clamp-2 text-neutral-600 text-[13px] leading-4">
+        {sublabel || "\u00a0"}
+      </p>
+      <div className="self-end">
+        {footer ? (
+          <div className="border-border-default border-t pt-2">{footer}</div>
+        ) : null}
+      </div>
     </Comp>
   );
 }

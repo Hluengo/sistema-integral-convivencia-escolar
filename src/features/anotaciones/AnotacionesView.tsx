@@ -9,7 +9,7 @@ import {
   Suspense,
 } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { FileUp, Shield, Plus } from "lucide-react";
+import { FileUp, Plus, MoreHorizontal } from "lucide-react";
 import type { Annotation, AnotacionStudent } from "../../shared/lib/types";
 import {
   fetchAnnotations,
@@ -27,6 +27,7 @@ import {
   applyCartaStatesToStudents,
   buildCartaStatusLabels,
 } from "./annotationStudentCartaStates";
+import { getYearInChile } from "../../shared/lib/dateUtils";
 
 const AnotacionesStudentDetailModal = lazy(
   () => import("./AnotacionesStudentDetailModal"),
@@ -65,7 +66,7 @@ export default function AnotacionesView({ privacyMode }: AnotacionesViewProps) {
     useState<boolean>(false);
   const [isBulkImportModalOpen, setIsBulkImportModalOpen] =
     useState<boolean>(false);
-  const [activeFilter, setActiveFilter] = useState<string>("con_registro");
+  const [activeFilter, setActiveFilter] = useState<string>("todos");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const studentsQuery = useQuery({
     queryKey: ["anotaciones", "students", tenantId],
@@ -130,9 +131,7 @@ export default function AnotacionesView({ privacyMode }: AnotacionesViewProps) {
     enabled: Boolean(tenantId && selectedStudent?.id),
     staleTime: 1000 * 60 * 5,
   });
-  const isLoading = studentsQuery.isLoading;
-  const dbError =
-    studentsQuery.error instanceof Error ? studentsQuery.error.message : null;
+  const isLoading = studentsQuery.isLoading || cartaStatesQuery.isLoading;
   const loadData = useCallback(async () => {
     await Promise.all([
       queryClient.invalidateQueries({
@@ -146,7 +145,7 @@ export default function AnotacionesView({ privacyMode }: AnotacionesViewProps) {
   const refreshStudentTable = loadData;
 
   const FILTER_LABELS: Record<string, string> = {
-    con_registro: "Con registro",
+    con_registro: "Con registro disciplinario",
     sin_carta: "Sin carta",
     amonestacion: "Amonestación",
     compromiso: "Compromiso",
@@ -160,34 +159,67 @@ export default function AnotacionesView({ privacyMode }: AnotacionesViewProps) {
   }
 
   return (
-    <div className="animate-fade-in space-y-6">
+    <div className="animate-fade-in space-y-3 sm:space-y-6">
       <PageHeader
         eyebrow="Convivencia Escolar · Debido Proceso"
         title="Anotaciones"
         description="Registro de anotaciones disciplinarias de estudiantes"
+        compactOnMobile
         action={
-          <div className="flex flex-wrap justify-end gap-2">
-            {(["superadmin", "admin", "direccion"] as string[]).includes(
-              profileRole ?? "",
-            ) && (
+          <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+            <div className="hidden flex-wrap justify-end gap-2 sm:flex">
+              {(["superadmin", "admin", "direccion"] as string[]).includes(
+                profileRole ?? "",
+              ) && (
+                <Button
+                  variant="secondary"
+                  onClick={() => setIsBulkImportModalOpen(true)}
+                  className="shrink-0"
+                  aria-label="Importar fichas PDF"
+                >
+                  <FileUp className="h-4 w-4" aria-hidden="true" />
+                  Importar fichas PDF
+                </Button>
+              )}
               <Button
-                variant="secondary"
-                onClick={() => setIsBulkImportModalOpen(true)}
+                onClick={() => setIsNewProcessModalOpen(true)}
                 className="shrink-0"
-                aria-label="Importar fichas PDF"
+                aria-label="Crear nuevo proceso"
               >
-                <FileUp className="h-4 w-4" aria-hidden="true" />
-                Importar fichas PDF
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Nuevo proceso
               </Button>
-            )}
+            </div>
             <Button
               onClick={() => setIsNewProcessModalOpen(true)}
-              className="shrink-0"
+              className="min-h-10 shrink-0 px-3 sm:hidden"
               aria-label="Crear nuevo proceso"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              Nuevo Proceso
+              <Plus className="size-4" aria-hidden="true" />
+              Nuevo
             </Button>
+            {(["superadmin", "admin", "direccion"] as string[]).includes(
+              profileRole ?? "",
+            ) ? (
+              <details className="relative sm:hidden">
+                <summary
+                  aria-label="Más acciones de anotaciones"
+                  className="flex min-h-10 min-w-10 cursor-pointer list-none items-center justify-center rounded-lg border border-border-default bg-white text-neutral-700 hover:bg-surface-hover"
+                >
+                  <MoreHorizontal className="size-5" aria-hidden="true" />
+                </summary>
+                <div className="absolute right-0 z-30 mt-1 w-56 rounded-lg border border-border-default bg-white p-1.5 shadow-lg">
+                  <button
+                    type="button"
+                    onClick={() => setIsBulkImportModalOpen(true)}
+                    className="flex min-h-11 w-full items-center gap-2 rounded-md px-3 text-left text-sm text-neutral-700 hover:bg-surface-hover"
+                  >
+                    <FileUp className="size-4" aria-hidden="true" />
+                    Importar fichas PDF
+                  </button>
+                </div>
+              </details>
+            ) : null}
           </div>
         }
       />
@@ -196,38 +228,20 @@ export default function AnotacionesView({ privacyMode }: AnotacionesViewProps) {
         onSearchChange={setSearchQuery}
         searchValue={searchQuery}
         activeFilters={
-          activeFilter !== "con_registro"
+          activeFilter !== "todos"
             ? [
                 {
                   key: activeFilter,
                   label: activeFilterLabel,
-                  onRemove: () => setActiveFilter("con_registro"),
+                  onRemove: () => setActiveFilter("todos"),
                 },
               ]
             : []
         }
-        onClearAll={() => setActiveFilter("con_registro")}
+        onClearAll={() => setActiveFilter("todos")}
         labelBusqueda="Buscar estudiantes"
         placeholder="Buscar por nombre, RUN o curso…"
       />
-      {/* DB Error Alert */}
-      {dbError && (
-        <div className="flex items-start gap-3 rounded-xl border border-gravisima-200 bg-gravisima-50 p-4 shadow-sm">
-          <Shield className="mt-0.5 h-5 w-5 shrink-0 text-gravisima-500" />
-          <div className="space-y-1 text-gravisima-700 text-xs">
-            <p className="font-bold">Protección de Datos de NNA</p>
-            <p className="leading-relaxed">
-              No se pudo conectar con la base de datos. Los datos mostrados
-              corresponden a información local. Los nombres y RUT de los
-              estudiantes se encuentran protegidos por normativa de privacidad.
-            </p>
-            <p className="mt-1 font-mono text-11px text-gravisima-600">
-              Error: {dbError}
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* Student Table - full width */}
       {cartaStatesQuery.isError ? (
         <p role="alert" className="text-sm text-gravisima-700">
@@ -254,8 +268,11 @@ export default function AnotacionesView({ privacyMode }: AnotacionesViewProps) {
         setActiveFilter={setActiveFilter}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
-        isLoading={isLoading}
+        isLoading={false}
         cartaStatuses={cartaStatuses}
+        studentsError={studentsQuery.isError}
+        onRetry={() => void studentsQuery.refetch()}
+        periodLabel={`Periodo consultado: año escolar ${getYearInChile(new Date())}`}
       />
 
       {/* Student Detail Modal */}

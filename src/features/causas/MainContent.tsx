@@ -80,8 +80,8 @@ export default function MainContent({
     (state) => state.setSelectedFaseFilter,
   );
   const handleFaseSelect = useCallback(
-      (fase: FaseProcedimental | "Todas" | "Cerrados") =>
-        setSelectedFaseFilter(fase),
+    (fase: FaseProcedimental | "Todas" | "Cerrados") =>
+      setSelectedFaseFilter(fase),
     [setSelectedFaseFilter],
   );
 
@@ -139,6 +139,7 @@ export default function MainContent({
                 coursesCount={coursesCount}
                 onNavigate={navigation.onNavigate}
                 onSelectCausa={navigation.onSelectCausaFromDashboard}
+                onCreateCausa={createCausa.onOpen}
                 privacyMode={privacyMode}
               />
             </Suspense>

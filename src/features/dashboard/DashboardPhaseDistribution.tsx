@@ -81,7 +81,11 @@ export default function DashboardPhaseDistribution({
             [
               ["all", "Todos", metrics.filterCounts.all],
               ["onTime", "Investigación en plazo", metrics.filterCounts.onTime],
-              ["toResolve", "Resolución / apelación", metrics.filterCounts.toResolve],
+              [
+                "toResolve",
+                "Resolución / apelación",
+                metrics.filterCounts.toResolve,
+              ],
             ] as const
           ).map(([value, label, count]) => (
             <button
@@ -97,138 +101,177 @@ export default function DashboardPhaseDistribution({
           ))}
         </div>
       </div>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-neutral-600 text-xs">
-        <span>
-          Secuencia procesal: {metrics.visibleActiveCount} activos en la vista
-        </span>
-        <span>{metrics.closedCount} cerrados fuera de la secuencia activa</span>
-      </div>
-      <div
-        className="mt-2 flex h-2 overflow-hidden rounded-full bg-slate-100"
-        role="img"
-        aria-label={
-          metrics.visibleActiveCount > 0
-            ? `Distribución de ${metrics.visibleActiveCount} casos activos por fase`
-            : "Sin casos activos para graficar"
-        }
-      >
-        {metrics.visibleActiveCount > 0
-          ? PHASE_CARDS.map(({ phase, color }) => {
-              const count = rowByPhase.get(phase)?.count ?? 0;
-              return count > 0 ? (
-                <span
-                  key={phase}
-                  className={color}
-                  style={{
-                    width: `${(count / metrics.visibleActiveCount) * 100}%`,
-                  }}
-                  aria-hidden="true"
-                />
-              ) : null;
-            })
-          : null}
-      </div>
-      <div className="mt-5">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-          {PHASE_CARDS.map(
-            ({ phase, description, tone, badge, badgeTone }, index) => {
-              const row = rowByPhase.get(phase) ?? {
-                count: 0,
-                percentage: 0,
-              };
-              return (
-                <button
-                  key={phase}
-                  type="button"
-                  onClick={() => {
-                    onFaseSelect(phase);
-                    onNavigate?.("causas");
-                  }}
-                  aria-label={`Ver expedientes activos en etapa ${phase} (${row.count})`}
-                  className="flex min-h-32 flex-col rounded-xl border border-neutral-200 bg-neutral-50/60 p-2.5 text-left transition-colors sm:min-h-36 sm:p-3 hover:border-brand-300 hover:bg-brand-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`rounded px-1.5 py-0.5 font-bold text-xs ${tone}`}
-                    >
-                      ETAPA {index + 1}
-                    </span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs ${badgeTone}`}
-                    >
-                      {badge}
-                    </span>
-                  </div>
-                  <h3 className="mt-2 font-semibold text-neutral-900 text-sm">
-                    {phase}
-                  </h3>
-                  <p className="mt-1 flex-1 text-neutral-600 text-xs leading-relaxed">
-                    {description}
-                  </p>
-                  <div className="mt-3 flex items-end justify-between gap-2 border-t border-neutral-200 pt-2">
-                    <span className="text-neutral-500 text-xs">
-                      <strong className="mr-1 text-lg text-neutral-950 tabular-nums">
-                        {row.count}
-                      </strong>
-                      activos
-                    </span>
-                    <span
-                      className={`rounded-md px-2 py-1 font-semibold text-xs tabular-nums ${tone}`}
-                    >
-                      {row.percentage}%
-                    </span>
-                  </div>
-                </button>
-              );
-            },
-          )}
+      {metrics.activeCount === 0 ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-secondary px-3 py-2.5">
+          <p className="text-neutral-700 text-sm">
+            No hay expedientes activos.{" "}
+            <span className="font-semibold tabular-nums">
+              {metrics.closedCount}
+            </span>{" "}
+            cerrados.
+          </p>
           <button
             type="button"
             onClick={() => {
               onFaseSelect("Cerrados");
               onNavigate?.("causas");
             }}
-            aria-label={`Ver expedientes cerrados (${metrics.closedCount})`}
-            className="flex min-h-32 flex-col rounded-xl border border-leve-200 bg-leve-50/30 p-2.5 text-left transition-colors hover:border-leve-300 hover:bg-leve-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leve-500 sm:min-h-36 sm:p-3"
+            className="min-h-10 rounded-lg px-3 font-semibold text-brand-700 text-[13px] hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="rounded px-1.5 py-0.5 font-bold text-leve-700 text-xs">
-                ARCHIVADOS
-              </span>
-              <Archive className="size-4 text-leve-700" aria-hidden="true" />
-            </div>
-            <h3 className="mt-2 font-semibold text-neutral-900 text-sm">
-              Cerrados
-            </h3>
-            <p className="mt-1 flex-1 text-neutral-600 text-xs leading-relaxed">
-              Expedientes finalizados y disponibles para consulta. Porcentaje
-              sobre el total de casos.
-            </p>
-            <div className="mt-3 flex items-end justify-between gap-2 border-t border-leve-200 pt-2">
-              <span className="text-neutral-500 text-xs">
-                <strong className="mr-1 text-lg text-neutral-950 tabular-nums">
-                  {metrics.closedCount}
-                </strong>
-                cerrados
-              </span>
-              <span className="rounded-md bg-leve-100 px-2 py-1 font-semibold text-leve-700 text-xs tabular-nums">
-                {metrics.closedPercentage}%
-              </span>
-            </div>
+            Ver expedientes cerrados
           </button>
         </div>
-        {!metrics.hasAnyCase && (
-          <p className="mt-3 text-neutral-600 text-xs">
-            No hay expedientes activos ni cerrados para distribuir.
-          </p>
-        )}
-        {metrics.hasAnyCase && metrics.activeCount === 0 && (
-          <p className="mt-3 text-neutral-600 text-xs">
-            No hay expedientes activos; los filtros de etapas muestran 0 y los
-            cerrados se contabilizan aparte.
-          </p>
-        )}
-      </div>
+      ) : null}
+      <details
+        open={metrics.activeCount > 0}
+        className={metrics.activeCount === 0 ? "mt-2" : ""}
+      >
+        {metrics.activeCount === 0 ? (
+          <summary className="min-h-10 cursor-pointer rounded-lg px-2 py-2 font-semibold text-brand-700 text-[13px] hover:bg-brand-50">
+            Ver distribución completa por etapa
+          </summary>
+        ) : null}
+        <div className={metrics.activeCount === 0 ? "mt-2" : ""}>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-neutral-600 text-xs">
+            <span>
+              Secuencia procesal: {metrics.visibleActiveCount} activos en la
+              vista
+            </span>
+            <span>
+              {metrics.closedCount} cerrados fuera de la secuencia activa
+            </span>
+          </div>
+          <div
+            className="mt-2 flex h-2 overflow-hidden rounded-full bg-slate-100"
+            role="img"
+            aria-label={
+              metrics.visibleActiveCount > 0
+                ? `Distribución de ${metrics.visibleActiveCount} casos activos por fase`
+                : "Sin casos activos para graficar"
+            }
+          >
+            {metrics.visibleActiveCount > 0
+              ? PHASE_CARDS.map(({ phase, color }) => {
+                  const count = rowByPhase.get(phase)?.count ?? 0;
+                  return count > 0 ? (
+                    <span
+                      key={phase}
+                      className={color}
+                      style={{
+                        width: `${(count / metrics.visibleActiveCount) * 100}%`,
+                      }}
+                      aria-hidden="true"
+                    />
+                  ) : null;
+                })
+              : null}
+          </div>
+          <div className="mt-5">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+              {PHASE_CARDS.map(
+                ({ phase, description, tone, badge, badgeTone }, index) => {
+                  const row = rowByPhase.get(phase) ?? {
+                    count: 0,
+                    percentage: 0,
+                  };
+                  return (
+                    <button
+                      key={phase}
+                      type="button"
+                      onClick={() => {
+                        onFaseSelect(phase);
+                        onNavigate?.("causas");
+                      }}
+                      aria-label={`Ver expedientes activos en etapa ${phase} (${row.count})`}
+                      className="flex min-h-32 flex-col rounded-xl border border-neutral-200 bg-neutral-50/60 p-2.5 text-left transition-colors sm:min-h-36 sm:p-3 hover:border-brand-300 hover:bg-brand-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`rounded px-1.5 py-0.5 font-bold text-xs ${tone}`}
+                        >
+                          ETAPA {index + 1}
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs ${badgeTone}`}
+                        >
+                          {badge}
+                        </span>
+                      </div>
+                      <h3 className="mt-2 font-semibold text-neutral-900 text-sm">
+                        {phase}
+                      </h3>
+                      <p className="mt-1 flex-1 text-neutral-600 text-xs leading-relaxed">
+                        {description}
+                      </p>
+                      <div className="mt-3 flex items-end justify-between gap-2 border-t border-neutral-200 pt-2">
+                        <span className="text-neutral-500 text-xs">
+                          <strong className="mr-1 text-lg text-neutral-950 tabular-nums">
+                            {row.count}
+                          </strong>
+                          activos
+                        </span>
+                        <span
+                          className={`rounded-md px-2 py-1 font-semibold text-xs tabular-nums ${tone}`}
+                        >
+                          {row.percentage}%
+                        </span>
+                      </div>
+                    </button>
+                  );
+                },
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  onFaseSelect("Cerrados");
+                  onNavigate?.("causas");
+                }}
+                aria-label={`Ver expedientes cerrados (${metrics.closedCount})`}
+                className="flex min-h-32 flex-col rounded-xl border border-leve-200 bg-leve-50/30 p-2.5 text-left transition-colors hover:border-leve-300 hover:bg-leve-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leve-500 sm:min-h-36 sm:p-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded px-1.5 py-0.5 font-bold text-leve-700 text-xs">
+                    ARCHIVADOS
+                  </span>
+                  <Archive
+                    className="size-4 text-leve-700"
+                    aria-hidden="true"
+                  />
+                </div>
+                <h3 className="mt-2 font-semibold text-neutral-900 text-sm">
+                  Cerrados
+                </h3>
+                <p className="mt-1 flex-1 text-neutral-600 text-xs leading-relaxed">
+                  Expedientes finalizados y disponibles para consulta.
+                  Porcentaje sobre el total de casos.
+                </p>
+                <div className="mt-3 flex items-end justify-between gap-2 border-t border-leve-200 pt-2">
+                  <span className="text-neutral-500 text-xs">
+                    <strong className="mr-1 text-lg text-neutral-950 tabular-nums">
+                      {metrics.closedCount}
+                    </strong>
+                    cerrados
+                  </span>
+                  <span className="rounded-md bg-leve-100 px-2 py-1 font-semibold text-leve-700 text-xs tabular-nums">
+                    {metrics.closedPercentage}%
+                  </span>
+                </div>
+              </button>
+            </div>
+            {!metrics.hasAnyCase && (
+              <p className="mt-3 text-neutral-600 text-xs">
+                No hay expedientes activos ni cerrados para distribuir.
+              </p>
+            )}
+            {metrics.hasAnyCase && metrics.activeCount === 0 && (
+              <p className="mt-3 text-neutral-600 text-xs">
+                No hay expedientes activos; los filtros de etapas muestran 0 y
+                los cerrados se contabilizan aparte.
+              </p>
+            )}
+          </div>
+        </div>
+      </details>
     </section>
   );
 }

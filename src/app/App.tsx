@@ -237,7 +237,7 @@ function AppSession() {
   return (
     <ToastProvider>
       <AppProvider>
-        <div className="flex min-h-dvh overflow-x-clip bg-surface font-sans text-neutral-800 antialiased">
+        <div className="flex h-dvh min-h-0 overflow-hidden bg-surface font-sans text-neutral-800 antialiased">
           <SkipToContent />
           <Suspense fallback={<CommandPaletteSkeleton />}>
             <Lazy.CommandPalette
@@ -269,7 +269,7 @@ function AppSession() {
               canAccessPlatform={canAccessPlatform}
             />
           </Suspense>
-          <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             <Suspense fallback={<HeaderSkeleton />}>
               <Lazy.Header
                 privacyMode={privacyMode}
@@ -291,38 +291,40 @@ function AppSession() {
             {loadError && (
               <AppLoadError message={loadError} onRetry={retryLoad} />
             )}
-            <Suspense fallback={<MainContentSkeleton />}>
-              <Lazy.MainContent
-                currentView={currentView}
-                causaWorkspace={{
-                  causas,
-                  selectedCausaId,
-                  setSelectedCausaId,
-                  selectedCausa,
-                  isCausaDetailLoading,
-                  isCausasLoading,
-                  loadError,
-                  retryLoad,
-                  filteredCausas,
-                  hasMoreCausas,
-                  isLoadingMoreCausas,
-                  onLoadMoreCausas: loadMoreCausas,
-                }}
-                createCausa={{
-                  onOpen: openCreateForm,
-                  onToggle: toggleCreateForm,
-                  onOpenGroup: openGroupForm,
-                }}
-                navigation={{
-                  onNavigate: handleViewChange,
-                  onReopenCausa: handleReopenCausa,
-                  onSelectCausaFromDashboard: handleSelectCausaFromDashboard,
-                }}
-                onboardingEnabled={onboardingEnabled}
-                coursesCount={coursesCount}
-              />
-            </Suspense>
-            <AppFooter />
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <Suspense fallback={<MainContentSkeleton />}>
+                <Lazy.MainContent
+                  currentView={currentView}
+                  causaWorkspace={{
+                    causas,
+                    selectedCausaId,
+                    setSelectedCausaId,
+                    selectedCausa,
+                    isCausaDetailLoading,
+                    isCausasLoading,
+                    loadError,
+                    retryLoad,
+                    filteredCausas,
+                    hasMoreCausas,
+                    isLoadingMoreCausas,
+                    onLoadMoreCausas: loadMoreCausas,
+                  }}
+                  createCausa={{
+                    onOpen: openCreateForm,
+                    onToggle: toggleCreateForm,
+                    onOpenGroup: openGroupForm,
+                  }}
+                  navigation={{
+                    onNavigate: handleViewChange,
+                    onReopenCausa: handleReopenCausa,
+                    onSelectCausaFromDashboard: handleSelectCausaFromDashboard,
+                  }}
+                  onboardingEnabled={onboardingEnabled}
+                  coursesCount={coursesCount}
+                />
+              </Suspense>
+              <AppFooter />
+            </div>
           </div>
           {newCausaModal}
           <Suspense fallback={<ModalSkeleton />}>

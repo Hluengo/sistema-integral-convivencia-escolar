@@ -1,12 +1,21 @@
 /** @license SPDX-License-Identifier: Apache-2.0 */
 
 import { useMemo, useState } from "react";
-import { ArrowRight, CheckCircle2, Circle, ListChecks, X } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  Circle,
+  ListChecks,
+} from "lucide-react";
 import type { SidebarView } from "../../widgets/sidebar/Sidebar";
 import Button from "../../shared/ui/Button";
 import {
   getOnboardingStorageKey,
+  getOnboardingExpandedStorageKey,
+  readOnboardingExpanded,
   readOnboardingState,
+  writeOnboardingExpanded,
   writeOnboardingState,
   type OnboardingState,
   type OnboardingStepId,
@@ -74,98 +83,130 @@ export default function OnboardingChecklist({
     () => getOnboardingStorageKey(tenantId, userId),
     [tenantId, userId],
   );
+  const expandedStorageKey = useMemo(
+    () => getOnboardingExpandedStorageKey(tenantId, userId),
+    [tenantId, userId],
+  );
   const [state, setState] = useState<OnboardingState>(() =>
     readOnboardingState(storageKey),
   );
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(() =>
+    readOnboardingExpanded(expandedStorageKey),
+  );
   const isReady = (step: OnboardingStepId) =>
     state.completed[step] ||
     (readiness ? readiness[step] : step === "courses" && coursesCount > 0);
   const completed = STEPS.filter((step) => isReady(step.id)).length;
   const isComplete = completed === STEPS.length;
+  const percentage = Math.round((completed / STEPS.length) * 100);
+  const pendingStep = STEPS.find((step) => !isReady(step.id));
 
   const updateState = (next: OnboardingState) => {
     setState(next);
     writeOnboardingState(storageKey, next);
   };
 
-  if (state.dismissed && !expanded) return null;
+  // Legacy dismissed preferences must not permanently hide the new collapsible
+  // checklist; completed setups still stay out of the dashboard.
+  if (isComplete) return null;
+  const toggleExpanded = () => {
+    const nextExpanded = !expanded;
+    setExpanded(nextExpanded);
+    writeOnboardingExpanded(expandedStorageKey, nextExpanded);
+  };
 
   return (
-    <section className="card overflow-hidden border-brand-100 bg-linear-to-br from-brand-50/80 via-white to-white">
-      <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-6">
-        <div className="flex items-start gap-3">
-          <span className="rounded-xl bg-brand-600 p-2.5 text-white shadow-sm">
-            <ListChecks className="size-5" aria-hidden="true" />
-          </span>
-          <div>
-            <p className="font-semibold text-brand-800 text-xs">
-              Inicio guiado
-            </p>
-            <h2 className="mt-1 font-bold text-neutral-900 text-lg">
-              Deja tu establecimiento listo
+    <section
+      className="card overflow-hidden border-border-default bg-white"
+      aria-labelledby="onboarding-title"
+    >
+      <div className="flex min-h-[76px] flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+          <ListChecks className="size-4" aria-hidden="true" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <h2
+              id="onboarding-title"
+              className="font-semibold text-neutral-900 text-sm"
+            >
+              Configuración institucional
             </h2>
-            <p className="mt-1 max-w-xl text-neutral-600 text-sm">
-              Completa estas tareas iniciales para comenzar a trabajar con una
-              configuración clara.
-            </p>
+            <span className="font-semibold text-brand-700 text-[13px] tabular-nums">
+              {percentage}% completado
+            </span>
+          </div>
+          <p className="text-neutral-600 text-[13px]">
+            {completed} de {STEPS.length} tareas · {STEPS.length - completed}{" "}
+            {STEPS.length - completed === 1 ? "pendiente" : "pendientes"}
+            {!expanded && pendingStep ? (
+              <span className="hidden sm:inline">
+                {" "}
+                · Siguiente: {pendingStep.label}
+              </span>
+            ) : null}
+          </p>
+          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-brand-100">
+            <div
+              className="h-full rounded-full bg-brand-600 transition-[width]"
+              style={{ width: `${percentage}%` }}
+              role="progressbar"
+              aria-label="Progreso de configuración institucional"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={percentage}
+            />
           </div>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            updateState({ ...state, dismissed: true });
-            setExpanded(false);
-          }}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center self-end rounded-lg text-neutral-500 transition-colors hover:bg-white hover:text-neutral-700 sm:self-start"
-          aria-label="Ocultar inicio guiado"
-        >
-          <X className="size-4" aria-hidden="true" />
-        </button>
+        <div className="ml-auto flex shrink-0 items-center gap-1">
+          {pendingStep?.view ? (
+            <Button
+              variant="secondary"
+              onClick={() => onNavigate(pendingStep.view as SidebarView)}
+              className="hidden min-h-10 sm:inline-flex"
+            >
+              Continuar configuración
+            </Button>
+          ) : null}
+          <button
+            type="button"
+            onClick={toggleExpanded}
+            aria-expanded={expanded}
+            aria-controls="onboarding-task-list"
+            aria-label={
+              expanded ? "Contraer configuración" : "Expandir configuración"
+            }
+            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-surface-hover hover:text-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            <ChevronDown
+              className={`size-4 transition-transform duration-150 ${expanded ? "rotate-180" : ""}`}
+              aria-hidden="true"
+            />
+          </button>
+        </div>
       </div>
 
-      <div className="border-neutral-200/70 border-t px-5 py-4 sm:px-6">
-        <div className="flex items-center justify-between gap-3 text-xs">
-          <span className="font-semibold text-neutral-700">
-            {completed} de {STEPS.length} tareas completadas
-          </span>
-          <span className="font-semibold text-brand-700">
-            {Math.round((completed / STEPS.length) * 100)}%
-          </span>
-        </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-brand-100">
-          <div
-            className="h-full rounded-full bg-brand-600 transition-[width]"
-            style={{ width: `${(completed / STEPS.length) * 100}%` }}
-          />
-        </div>
-
-        {isComplete ? (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-leve-200 bg-leve-50 px-4 py-3">
-            <div className="flex items-center gap-2 text-leve-700 text-sm">
-              <CheckCircle2 className="size-4" aria-hidden="true" />
-              <span className="font-semibold">
-                Configuración inicial completada.
-              </span>
-            </div>
+      {expanded && (
+        <div
+          id="onboarding-task-list"
+          className="border-t border-border-default px-4 py-3 sm:px-5"
+        >
+          {pendingStep?.view ? (
             <Button
-              variant="ghost"
-              onClick={() => setExpanded((value) => !value)}
-              className="rounded-lg px-3 py-1.5 text-xs"
+              variant="secondary"
+              onClick={() => onNavigate(pendingStep.view as SidebarView)}
+              className="mb-3 min-h-10 w-full sm:hidden"
             >
-              {expanded ? "Ocultar tareas" : "Revisar tareas"}
+              Continuar configuración
             </Button>
-          </div>
-        ) : null}
-
-        {expanded && (
-          <div className="mt-4 grid gap-2">
+          ) : null}
+          <div className="grid gap-2">
             {STEPS.map((step) => {
               const isStepComplete = Boolean(isReady(step.id));
               return (
                 <div
                   key={step.id}
-                  className={`flex flex-col gap-3 rounded-xl border px-3 py-3 sm:flex-row sm:items-center sm:justify-between ${isStepComplete ? "border-leve-200 bg-leve-50/60" : "border-neutral-200 bg-white"}`}
+                  className={`flex flex-col gap-2 rounded-lg border px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between ${isStepComplete ? "border-leve-200 bg-leve-50/60" : "border-warning-200 bg-warning-50/40"}`}
                 >
                   <button
                     type="button"
@@ -214,8 +255,8 @@ export default function OnboardingChecklist({
               );
             })}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </section>
   );
 }

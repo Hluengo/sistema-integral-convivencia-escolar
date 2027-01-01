@@ -1,6 +1,7 @@
 /** @license SPDX-License-Identifier: Apache-2.0 */
 
 const ONBOARDING_STORAGE_PREFIX = "onboarding_completed_v1";
+const ONBOARDING_EXPANDED_PREFIX = "onboarding_expanded_v1";
 
 export type OnboardingStepId =
   "profile" | "courses" | "templates" | "members" | "rules";
@@ -15,6 +16,31 @@ export function getOnboardingStorageKey(
   userId: string,
 ): string {
   return `${ONBOARDING_STORAGE_PREFIX}:${tenantId}:${userId}`;
+}
+
+export function getOnboardingExpandedStorageKey(
+  tenantId: string,
+  userId: string,
+): string {
+  return `${ONBOARDING_EXPANDED_PREFIX}:${tenantId}:${userId}`;
+}
+
+export function readOnboardingExpanded(key: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(key) === "true";
+  } catch {
+    return false;
+  }
+}
+
+export function writeOnboardingExpanded(key: string, expanded: boolean): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(key, String(expanded));
+  } catch {
+    // La expansión es solo una preferencia visual de esta sesión.
+  }
 }
 
 export function readOnboardingState(key: string): OnboardingState {

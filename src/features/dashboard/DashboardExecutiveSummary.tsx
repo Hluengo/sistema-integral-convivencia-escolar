@@ -9,6 +9,7 @@ import {
   Archive,
 } from "lucide-react";
 import StatCard from "../../shared/ui/StatCard";
+import { formatChileNumber } from "../../shared/lib/numberFormat";
 
 interface DashboardExecutiveSummaryProps {
   total: number;
@@ -22,10 +23,12 @@ interface DashboardExecutiveSummaryProps {
   negativeAnnotations: number;
   positiveAnnotations: number;
   otherAnnotations: number;
+  annotationPeriod: string;
   overdueDeadlines: number;
   dueWithin48Hours: number;
   withoutDelay: number;
   onFaseSelect: () => void;
+  onClosedSelect: () => void;
 }
 
 export default function DashboardExecutiveSummary({
@@ -40,10 +43,12 @@ export default function DashboardExecutiveSummary({
   negativeAnnotations,
   positiveAnnotations,
   otherAnnotations,
+  annotationPeriod,
   overdueDeadlines,
   dueWithin48Hours,
   withoutDelay,
   onFaseSelect,
+  onClosedSelect,
 }: DashboardExecutiveSummaryProps) {
   return (
     <section
@@ -53,7 +58,7 @@ export default function DashboardExecutiveSummary({
       <StatCard
         label="Expedientes abiertos"
         value={active}
-        sublabel={`de ${total} expedientes del ciclo`}
+        sublabel={`de ${total} del ciclo`}
         icon={Activity}
         iconBg="bg-neutral-50"
         iconColor="text-neutral-600"
@@ -61,12 +66,16 @@ export default function DashboardExecutiveSummary({
         footer={
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-neutral-600 text-[13px]">
             <span>
-              <strong className="text-neutral-900">{investigatingCount}</strong>{" "}
+              <strong className="text-neutral-900 tabular-nums">
+                {formatChileNumber(investigatingCount)}
+              </strong>{" "}
               en investigación
             </span>
             <span>
-              <strong className="text-neutral-900">{resolvingCount}</strong> en
-              resolución
+              <strong className="text-neutral-900 tabular-nums">
+                {formatChileNumber(resolvingCount)}
+              </strong>{" "}
+              en resolución
             </span>
           </div>
         }
@@ -74,19 +83,25 @@ export default function DashboardExecutiveSummary({
       <StatCard
         label="Plazos vencidos"
         value={overdueDeadlines}
-        sublabel="Plazos de investigación, resolución o apelación expirados"
+        sublabel="Investigación, resolución o apelación"
         icon={overdueDeadlines > 0 ? Clock3 : CheckCircle2}
         iconBg={overdueDeadlines > 0 ? "bg-danger-50" : "bg-success-50"}
-        iconColor={overdueDeadlines > 0 ? "text-danger-700" : "text-success-700"}
+        iconColor={
+          overdueDeadlines > 0 ? "text-danger-700" : "text-success-700"
+        }
         isAlert={overdueDeadlines > 0}
         footer={
           <div className="flex flex-wrap gap-x-3 gap-y-1 text-neutral-600 text-[13px]">
             <span>
-              <strong className="text-neutral-900">{dueWithin48Hours}</strong>{" "}
+              <strong className="text-neutral-900 tabular-nums">
+                {formatChileNumber(dueWithin48Hours)}
+              </strong>{" "}
               vencen en 48 h
             </span>
             <span>
-              <strong className="text-neutral-900">{withoutDelay}</strong>{" "}
+              <strong className="text-neutral-900 tabular-nums">
+                {formatChileNumber(withoutDelay)}
+              </strong>{" "}
               dentro de plazo
             </span>
           </div>
@@ -95,39 +110,38 @@ export default function DashboardExecutiveSummary({
       <StatCard
         label="Expedientes cerrados"
         value={closed}
-        sublabel="Expedientes finalizados y archivados"
+        sublabel="Finalizados o archivados"
         icon={Archive}
         iconBg="bg-success-50"
         iconColor="text-success-700"
-        valueAside={
-            <span className="rounded-full bg-success-50 px-2 py-1 font-semibold text-[13px] text-success-700">
-            {closureRate}% del total registrado
-          </span>
-        }
         footer={
-          <span className="block text-neutral-600 text-[13px]">
-            Disponibles en la vista de expedientes cerrados
-          </span>
+          <button
+            type="button"
+            onClick={onClosedSelect}
+            className="min-h-8 rounded-md px-1 text-left font-semibold text-brand-700 text-[13px] hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            Ver expedientes cerrados
+          </button>
         }
       />
       <StatCard
-        label="Anotaciones del ciclo"
+        label="Anotaciones recientes"
         value={annotationTotal}
-        sublabel="Total de anotaciones registradas en la ventana observada"
+        sublabel={annotationPeriod}
         icon={CalendarDays}
         iconBg="bg-neutral-50"
         iconColor="text-neutral-600"
         footer={
-          <div className="flex flex-wrap gap-x-3 gap-y-1 font-medium text-[13px]">
-            <span className="text-danger-800">
-              {negativeAnnotations} negativas
+          <div className="flex flex-wrap gap-x-2 gap-y-1 font-medium text-[13px]">
+            <span className="text-danger-800 tabular-nums">
+              {formatChileNumber(negativeAnnotations)} negativas
             </span>
-            <span className="text-success-800">
-              {positiveAnnotations} positivas
+            <span className="text-success-800 tabular-nums">
+              {formatChileNumber(positiveAnnotations)} positivas
             </span>
             {otherAnnotations >= 0 ? (
-              <span className="text-neutral-700">
-                {otherAnnotations} otras
+              <span className="text-neutral-700 tabular-nums">
+                {formatChileNumber(otherAnnotations)} otras
               </span>
             ) : (
               <span
@@ -143,18 +157,14 @@ export default function DashboardExecutiveSummary({
       <StatCard
         label="Tasa de cierre"
         value={`${closureRate}%`}
-        sublabel="Cierres ÷ total de expedientes registrados"
+        sublabel="Cierres sobre el total del ciclo"
         icon={GitCompareArrows}
         iconBg="bg-brand-50"
         iconColor="text-brand-700"
+        helpText="Proporción de expedientes cerrados respecto del total registrado. No representa cumplimiento legal."
         valueAside={
           <span className="rounded-full bg-brand-50 px-2 py-1 font-semibold text-[13px] text-brand-700">
-            +{newThisMonth} este mes
-          </span>
-        }
-        footer={
-          <span className="block text-neutral-600 text-[13px]">
-            Esta tasa no supera 100% y no es un indicador de cumplimiento legal.
+            +{formatChileNumber(newThisMonth)} este mes
           </span>
         }
       />

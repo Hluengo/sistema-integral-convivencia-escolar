@@ -9,6 +9,8 @@ import {
   FileSpreadsheet,
   FileCheck2,
   GraduationCap,
+  SlidersHorizontal,
+  X,
 } from "lucide-react";
 import {
   maskName,
@@ -32,8 +34,13 @@ import {
   matchesCourseFilter,
   compareCourseLabels,
   WITHOUT_COURSE_FILTER,
+  ANNOTATION_FILTER_OPTIONS,
+  getAnnotationEmptyMessage,
 } from "./annotationStudentFilters";
 import { formatChileDate } from "../../shared/lib/dateTime";
+import { formatChileNumber } from "../../shared/lib/numberFormat";
+import Drawer from "@/shared/ui/Drawer";
+import Button from "@/shared/ui/Button";
 
 /** @license SPDX-License-Identifier: Apache-2.0 */
 
@@ -92,15 +99,10 @@ interface AnotacionesStudentTableProps {
   setSearchQuery: (query: string) => void;
   isLoading: boolean;
   cartaStatuses?: Record<string, string[]>;
+  studentsError?: boolean;
+  onRetry?: () => void;
+  periodLabel?: string;
 }
-
-const FILTER_TABS = [
-  { key: "con_registro", label: "Con Registro" },
-  { key: "sin_carta", label: "Sin Carta" },
-  { key: "amonestacion", label: "Amonestación" },
-  { key: "compromiso", label: "Compromiso" },
-  { key: "derivacion", label: "Derivación" },
-];
 
 function getEffectiveNegCount(s: { annotations_count: number }): number {
   return Number(s.annotations_count) || 0;
@@ -152,9 +154,16 @@ export default memo(function AnotacionesStudentTable({
   setSearchQuery,
   isLoading,
   cartaStatuses = {},
+  studentsError = false,
+  onRetry,
+  periodLabel,
 }: AnotacionesStudentTableProps) {
   const [selectedCourseId, setSelectedCourseId] = useState("");
   const [selectedCartaStatus, setSelectedCartaStatus] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [draftCourseId, setDraftCourseId] = useState("");
+  const [draftCartaStatus, setDraftCartaStatus] = useState("");
+  const [draftActiveFilter, setDraftActiveFilter] = useState(activeFilter);
   const courseOptions = useMemo(() => {
     const courses = new Map<string, string>();
     for (const student of students) {
@@ -178,13 +187,43 @@ export default memo(function AnotacionesStudentTable({
     searchQuery.trim() ||
     selectedCourseId ||
     selectedCartaStatus ||
-    activeFilter !== "con_registro",
+    activeFilter !== "todos",
   );
   const clearFilters = () => {
     setSearchQuery("");
     setSelectedCourseId("");
     setSelectedCartaStatus("");
-    setActiveFilter("con_registro");
+    setActiveFilter("todos");
+    setDraftCourseId("");
+    setDraftCartaStatus("");
+    setDraftActiveFilter("todos");
+  };
+  const activeFilterCount = [
+    activeFilter !== "todos",
+    Boolean(selectedCourseId),
+    Boolean(selectedCartaStatus),
+  ].filter(Boolean).length;
+  const emptyMessage = studentsError
+    ? ""
+    : getAnnotationEmptyMessage({
+        studentCount: students.length,
+        filteredCount: filteredStudents.length,
+        activeFilter,
+        hasSearchOrCourseFilter: Boolean(
+          searchQuery.trim() || selectedCourseId || selectedCartaStatus,
+        ),
+      });
+  const openFilters = () => {
+    setDraftCourseId(selectedCourseId);
+    setDraftCartaStatus(selectedCartaStatus);
+    setDraftActiveFilter(activeFilter);
+    setFiltersOpen(true);
+  };
+  const applyMobileFilters = () => {
+    setSelectedCourseId(draftCourseId);
+    setSelectedCartaStatus(draftCartaStatus);
+    setActiveFilter(draftActiveFilter);
+    setFiltersOpen(false);
   };
   const exportMenuRef = useRef<HTMLDetailsElement>(null);
   const [isExporting, setIsExporting] = useState(false);
@@ -225,13 +264,25 @@ export default memo(function AnotacionesStudentTable({
     <div className="space-y-4">
       <section
         aria-label="Filtros de anotaciones"
-        className="card space-y-4 border-border-default p-4 sm:p-5"
+        className="card space-y-3 border-border-default p-3 sm:space-y-4 sm:p-5"
       >
-        <p className="text-[13px] font-medium text-neutral-700" role="status" aria-live="polite">
-          Mostrando {filteredStudents.length} de {students.length} estudiante
-          {students.length !== 1 ? "s" : ""}
-        </p>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {!studentsError ? (
+            <p
+              className="text-[13px] font-medium text-neutral-700"
+              role="status"
+              aria-live="polite"
+            >
+              Mostrando {formatChileNumber(filteredStudents.length)} de{" "}
+              {formatChileNumber(students.length)} estudiante
+              {students.length !== 1 ? "s" : ""}
+            </p>
+          ) : null}
+          {periodLabel ? (
+            <span className="text-neutral-500 text-xs">{periodLabel}</span>
+          ) : null}
+        </div>
+        <div className="hidden flex-col gap-3 sm:flex sm:flex-row sm:items-center sm:justify-between">
           <div className="relative sm:w-56">
             <GraduationCap
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-neutral-400"
@@ -319,13 +370,13 @@ export default memo(function AnotacionesStudentTable({
           </details>
         </div>
 
-        {/* Filter Tabs (dentro del panel de filtros) */}
-        <div className="inline-flex flex-wrap gap-1 rounded-xl bg-neutral-100 p-1">
-          {FILTER_TABS.map((tab) => (
+        <div className="hidden flex-wrap gap-1 rounded-xl bg-neutral-100 p-1 sm:inline-flex">
+          {ANNOTATION_FILTER_OPTIONS.map((tab) => (
             <button
               key={tab.key}
               type="button"
               onClick={() => setActiveFilter(tab.key)}
+              aria-pressed={activeFilter === tab.key}
               className={`min-h-11 rounded-lg px-3.5 py-1.5 font-semibold text-sm transition-colors duration-150 ${
                 activeFilter === tab.key
                   ? "bg-white text-neutral-900 shadow-sm"
@@ -336,236 +387,498 @@ export default memo(function AnotacionesStudentTable({
             </button>
           ))}
         </div>
+        <div className="flex items-center justify-between gap-2 sm:hidden">
+          <details className="relative">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-lg border border-border-default bg-white px-3 text-[13px] font-semibold text-neutral-700 hover:bg-surface-hover">
+              Exportar
+              <ChevronDown className="size-4" aria-hidden="true" />
+            </summary>
+            <div className="absolute left-0 z-30 mt-1 w-64 rounded-lg border border-border-default bg-white p-1.5 shadow-lg">
+              {ANNOTATION_EXPORT_OPTIONS.map((option) => {
+                const count = getStudentsForAnnotationExport(
+                  students,
+                  filteredStudents,
+                  option.scope,
+                ).length;
+                return (
+                  <button
+                    key={option.scope}
+                    type="button"
+                    onClick={() => void handleExport(option.scope)}
+                    disabled={isExporting || count === 0}
+                    className="flex min-h-10 w-full items-center justify-between gap-2 rounded-md px-2.5 text-left text-xs font-medium text-neutral-700 hover:bg-surface-hover disabled:opacity-50"
+                  >
+                    <span className="flex items-center gap-2">
+                      <FileSpreadsheet className="size-4" aria-hidden="true" />
+                      {option.label}
+                    </span>
+                    {formatChileNumber(count)}
+                  </button>
+                );
+              })}
+            </div>
+          </details>
+          <button
+            type="button"
+            onClick={openFilters}
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border-default bg-white px-3 text-sm font-semibold text-neutral-700 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            <SlidersHorizontal className="size-4" aria-hidden="true" />
+            Filtros
+            {activeFilterCount > 0 ? (
+              <span className="rounded-full bg-brand-100 px-1.5 py-0.5 text-xs text-brand-800">
+                {activeFilterCount}
+              </span>
+            ) : null}
+          </button>
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="min-h-10 rounded-lg px-2 text-[13px] font-semibold text-brand-700 hover:bg-brand-50"
+            >
+              Limpiar filtros
+            </button>
+          ) : null}
+        </div>
+        {activeFilterCount > 0 ? (
+          <div
+            className="flex flex-wrap gap-1.5 sm:hidden"
+            aria-label="Filtros aplicados"
+          >
+            {activeFilter !== "todos" ? (
+              <button
+                type="button"
+                onClick={() => setActiveFilter("todos")}
+                className="inline-flex min-h-8 items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 text-xs font-medium text-brand-800"
+              >
+                {
+                  ANNOTATION_FILTER_OPTIONS.find(
+                    (item) => item.key === activeFilter,
+                  )?.label
+                }
+                <X className="size-3" aria-hidden="true" />
+              </button>
+            ) : null}
+            {selectedCourseId ? (
+              <button
+                type="button"
+                onClick={() => setSelectedCourseId("")}
+                className="inline-flex min-h-8 items-center gap-1 rounded-full border border-border-default bg-surface-secondary px-2.5 text-xs font-medium text-neutral-700"
+              >
+                {courseOptions.find(({ value }) => value === selectedCourseId)
+                  ?.label ?? "Curso"}
+                <X className="size-3" aria-hidden="true" />
+              </button>
+            ) : null}
+            {selectedCartaStatus ? (
+              <button
+                type="button"
+                onClick={() => setSelectedCartaStatus("")}
+                className="inline-flex min-h-8 items-center gap-1 rounded-full border border-border-default bg-surface-secondary px-2.5 text-xs font-medium text-neutral-700"
+              >
+                {selectedCartaStatus}
+                <X className="size-3" aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+        ) : null}
       </section>
+
+      <Drawer
+        open={filtersOpen}
+        onOpenChange={setFiltersOpen}
+        title="Filtros de anotaciones"
+        description="Ajusta los resultados del periodo consultado."
+        size="sm"
+        className="max-w-[calc(100vw-24px)]"
+      >
+        <div className="space-y-5">
+          <fieldset className="space-y-2">
+            <legend className="font-semibold text-neutral-800 text-sm">
+              Tipo de seguimiento
+            </legend>
+            <div className="grid gap-1">
+              {ANNOTATION_FILTER_OPTIONS.map((filter) => (
+                <label
+                  key={filter.key}
+                  className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm hover:bg-surface-hover"
+                >
+                  <input
+                    type="radio"
+                    name="annotation-mobile-filter"
+                    value={filter.key}
+                    aria-label={filter.label}
+                    checked={draftActiveFilter === filter.key}
+                    onChange={() => setDraftActiveFilter(filter.key)}
+                    className="accent-brand-700"
+                  />
+                  {filter.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label className="block space-y-1.5 text-sm font-semibold text-neutral-800">
+            Curso
+            <select
+              value={draftCourseId}
+              onChange={(event) => setDraftCourseId(event.target.value)}
+              className="min-h-11 w-full rounded-lg border border-border-default bg-white px-3 font-normal"
+            >
+              <option value="">Todos los cursos</option>
+              {courseOptions.map(({ value, label }) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block space-y-1.5 text-sm font-semibold text-neutral-800">
+            Estado de carta
+            <select
+              value={draftCartaStatus}
+              onChange={(event) => setDraftCartaStatus(event.target.value)}
+              className="min-h-11 w-full rounded-lg border border-border-default bg-white px-3 font-normal"
+            >
+              <option value="">Todos los estados</option>
+              <option value="Procesada">Procesada</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Archivada">Archivada</option>
+            </select>
+          </label>
+          <div className="flex gap-2 border-t border-border-default pt-4">
+            <Button
+              variant="secondary"
+              onClick={clearFilters}
+              className="flex-1"
+            >
+              Limpiar
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => setFiltersOpen(false)}
+              className="flex-1"
+            >
+              Cancelar
+            </Button>
+            <Button onClick={applyMobileFilters} className="flex-1">
+              Aplicar
+            </Button>
+          </div>
+        </div>
+      </Drawer>
 
       {exportError && (
         <p className="text-gravisima-600 text-sm" role="alert">
           {exportError}
         </p>
       )}
+      {studentsError ? (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger-200 bg-danger-50 px-3 py-2.5 text-sm text-danger-700"
+        >
+          <span>No fue posible cargar los estudiantes.</span>
+          {onRetry ? (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="min-h-9 rounded-md px-2 font-semibold underline underline-offset-2"
+            >
+              Reintentar
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {!studentsError ? (
+        <div
+          className="grid gap-2 sm:hidden"
+          aria-label="Resultados de anotaciones"
+        >
+          {filteredStudents.length === 0 ? (
+            <div className="rounded-xl border border-border-default bg-white px-4 py-5 text-center">
+              <p className="text-neutral-600 text-sm">{emptyMessage}</p>
+              {hasActiveFilters ? (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="mt-2 min-h-10 rounded-lg px-3 font-semibold text-brand-700 hover:bg-brand-50"
+                >
+                  Limpiar filtros
+                </button>
+              ) : null}
+            </div>
+          ) : (
+            filteredStudents.map((student, index) => {
+              const negativeCount = getEffectiveNegCount(student);
+              const stage = getEffectiveDisciplinaryStage(
+                negativeCount,
+                student.effective_letter_type,
+              );
+              const status = getDisciplinaryStatusLabel(
+                negativeCount,
+                student.effective_letter_type,
+              );
+              const label = privacyMode
+                ? `Ver detalle de estudiante ${index + 1}`
+                : `Ver detalle de ${student.full_name}`;
+              return (
+                <button
+                  key={student.id}
+                  type="button"
+                  onClick={() => onSelectStudent(student)}
+                  aria-label={label}
+                  className="flex min-h-[76px] w-full items-center justify-between gap-3 rounded-xl border border-border-default bg-white px-3 py-2.5 text-left transition-colors hover:border-brand-200 hover:bg-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold text-neutral-900 text-sm">
+                      {maskName(student.full_name, privacyMode)}
+                    </span>
+                    <span className="mt-0.5 block truncate text-neutral-600 text-[13px]">
+                      {student.course_name || "Sin curso"} ·{" "}
+                      {formatChileNumber(
+                        Number(student.positive_annotations_count) || 0,
+                      )}{" "}
+                      positivas · {formatChileNumber(negativeCount)} negativas
+                    </span>
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${status.bg}`}
+                  >
+                    {stage.key === "none" ? "Sin medida" : status.text}
+                  </span>
+                </button>
+              );
+            })
+          )}
+        </div>
+      ) : null}
 
       {/* Table */}
-      <div className="overflow-hidden rounded-xl border border-neutral-200/60 bg-white shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="min-w-full">
-            <thead className="border-b border-neutral-200/60 bg-neutral-50">
-              <tr aria-label="Estado de carga de estudiantes">
-                <th
-                  scope="col"
-                  className="px-4 py-3 text-left font-semibold text-neutral-700 text-xs"
-                >
-                  Estudiante
-                </th>
-
-                <th
-                  scope="col"
-                  className="hidden px-4 py-3 text-left font-semibold text-neutral-700 text-xs md:table-cell"
-                >
-                  Curso
-                </th>
-
-                <th
-                  scope="col"
-                  className="px-4 py-3 text-center font-semibold text-neutral-700 text-xs"
-                >
-                  Positivas
-                </th>
-                <th
-                  scope="col"
-                  className="px-4 py-3 text-center font-semibold text-neutral-700 text-xs"
-                >
-                  Negativas
-                </th>
-                <th
-                  scope="col"
-                  className="hidden px-4 py-3 text-left font-semibold text-neutral-700 text-xs lg:table-cell"
-                >
-                  Último Registro
-                </th>
-                <th
-                  scope="col"
-                  className="px-4 py-3 text-left font-semibold text-neutral-700 text-xs"
-                >
-                  Estado
-                </th>
-                <th
-                  scope="col"
-                  className="hidden px-4 py-3 text-left font-semibold text-neutral-700 text-xs md:table-cell"
-                >
-                  Estado de cartas
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-100">
-              {isLoading ? (
+      {!studentsError ? (
+        <div className="hidden overflow-hidden rounded-xl border border-neutral-200/60 bg-white shadow-sm sm:block">
+          <div className="overflow-x-auto">
+            <table className="min-w-full">
+              <thead className="border-b border-neutral-200/60 bg-neutral-50">
                 <tr aria-label="Estado de carga de estudiantes">
-                  <td
-                    colSpan={7}
-                    className="px-4 py-12 text-center text-neutral-500 text-sm"
+                  <th
+                    scope="col"
+                    className="px-4 py-3 text-left font-semibold text-neutral-700 text-xs"
                   >
-                    <div className="flex items-center justify-center gap-2">
-                      <div
-                        className="size-4 animate-spin rounded-full border-2 border-brand-600 border-t-transparent"
-                        aria-hidden="true"
-                      />
-                      Cargando estudiantes...
-                    </div>
-                  </td>
-                </tr>
-              ) : filteredStudents.length === 0 ? (
-                <tr aria-label="Sin resultados">
-                  <td colSpan={7} className="px-4 py-12 text-center">
-                    <p className="text-neutral-600 text-sm">
-                      {hasActiveFilters
-                        ? "No se encontraron estudiantes con los filtros seleccionados."
-                        : "Aún no hay estudiantes para mostrar."}
-                    </p>
-                    {hasActiveFilters && (
-                      <button
-                        type="button"
-                        onClick={clearFilters}
-                        className="mt-3 rounded-lg border border-brand-200 bg-white px-3 py-2 font-semibold text-brand-700 text-sm transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                      >
-                        Limpiar filtros
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ) : (
-                filteredStudents.map((student, index) => {
-                  const effectiveNeg = getEffectiveNegCount(student);
-                  const effectiveStage = getEffectiveDisciplinaryStage(
-                    effectiveNeg,
-                    student.effective_letter_type,
-                  );
-                  const style = getSemaphoricStyle(effectiveStage.min);
-                  const status = getDisciplinaryStatusLabel(
-                    effectiveNeg,
-                    student.effective_letter_type,
-                  );
-                  const negativeCount = student.annotations_count || 0;
-                  const studentLabel = privacyMode
-                    ? `estudiante ${index + 1}`
-                    : student.full_name;
+                    Estudiante
+                  </th>
 
-                  return (
-                    <tr
-                      key={student.id}
-                      className={`transition-colors ${style.rowBg}`}
+                  <th
+                    scope="col"
+                    className="hidden px-4 py-3 text-left font-semibold text-neutral-700 text-xs md:table-cell"
+                  >
+                    Curso
+                  </th>
+
+                  <th
+                    scope="col"
+                    className="px-4 py-3 text-center font-semibold text-neutral-700 text-xs"
+                  >
+                    Positivas
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-3 text-center font-semibold text-neutral-700 text-xs"
+                  >
+                    Negativas
+                  </th>
+                  <th
+                    scope="col"
+                    className="hidden px-4 py-3 text-left font-semibold text-neutral-700 text-xs lg:table-cell"
+                  >
+                    Último Registro
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-3 text-left font-semibold text-neutral-700 text-xs"
+                  >
+                    Estado
+                  </th>
+                  <th
+                    scope="col"
+                    className="hidden px-4 py-3 text-left font-semibold text-neutral-700 text-xs md:table-cell"
+                  >
+                    Estado de cartas
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-100">
+                {isLoading ? (
+                  <tr aria-label="Estado de carga de estudiantes">
+                    <td
+                      colSpan={7}
+                      className="px-4 py-12 text-center text-neutral-500 text-sm"
                     >
-                      <td className="whitespace-nowrap px-4 py-3 font-medium text-neutral-900 text-sm">
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => onSelectStudent(student)}
-                            className="-my-3 inline-flex cursor-pointer items-center rounded-md py-3 text-left font-semibold text-neutral-900 transition-colors hover:text-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
-                            aria-label={`Ver detalle de ${studentLabel}`}
-                          >
-                            {maskName(student.full_name, privacyMode)}
-                          </button>
-                        </div>
-                      </td>
-                      <td className="hidden whitespace-nowrap px-4 py-3 text-neutral-600 text-sm md:table-cell">
-                        {student.course_name || "—"}
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-center text-neutral-600 text-sm">
-                        <span className="inline-flex items-center justify-center rounded-full bg-leve-100 px-2.5 py-0.5 font-semibold text-neutral-800 text-xs">
-                          {Number(student.positive_annotations_count) || 0}
-                        </span>
-                        {student.ai_analysis &&
-                          student.ai_analysis.positivas > 0 && (
-                            <span className="ml-1 inline-flex items-center rounded-full bg-brand-100 px-1.5 py-0.5 font-semibold text-11px text-brand-800">
-                              +{student.ai_analysis.positivas}
-                            </span>
-                          )}
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-center text-neutral-600 text-sm">
-                        <span
-                          className={`inline-flex items-center justify-center rounded-full px-2.5 py-0.5 font-semibold text-xs ${style.badge}`}
+                      <div className="flex items-center justify-center gap-2">
+                        <div
+                          className="size-4 animate-spin rounded-full border-2 border-brand-600 border-t-transparent"
+                          aria-hidden="true"
+                        />
+                        Cargando estudiantes...
+                      </div>
+                    </td>
+                  </tr>
+                ) : filteredStudents.length === 0 ? (
+                  <tr aria-label="Sin resultados">
+                    <td colSpan={7} className="px-4 py-12 text-center">
+                      <p className="text-neutral-600 text-sm">{emptyMessage}</p>
+                      {hasActiveFilters && (
+                        <button
+                          type="button"
+                          onClick={clearFilters}
+                          className="mt-3 rounded-lg border border-brand-200 bg-white px-3 py-2 font-semibold text-brand-700 text-sm transition-colors hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                         >
-                          {effectiveNeg}
-                        </span>
-                        {student.ai_analysis &&
-                          student.ai_analysis.negativas > negativeCount && (
-                            <span
-                              className="ml-1 inline-flex items-center rounded-full bg-brand-50 px-1.5 py-0.5 font-semibold text-11px text-brand-600"
-                              title={`${negativeCount} registradas + ${student.ai_analysis.negativas} IA`}
-                            >
-                              IA
-                            </span>
-                          )}
-                      </td>
-                      <td className="hidden whitespace-nowrap px-4 py-3 text-neutral-600 text-sm lg:table-cell">
-                        {formatChileDate(student.last_annotation_date)}
-                      </td>
-                      <td
-                        className="whitespace-nowrap px-4 py-3 text-sm"
-                        aria-label={`Estado disciplinario: ${status.text}`}
+                          Limpiar filtros
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ) : (
+                  filteredStudents.map((student, index) => {
+                    const effectiveNeg = getEffectiveNegCount(student);
+                    const effectiveStage = getEffectiveDisciplinaryStage(
+                      effectiveNeg,
+                      student.effective_letter_type,
+                    );
+                    const style = getSemaphoricStyle(effectiveStage.min);
+                    const status = getDisciplinaryStatusLabel(
+                      effectiveNeg,
+                      student.effective_letter_type,
+                    );
+                    const negativeCount = student.annotations_count || 0;
+                    const studentLabel = privacyMode
+                      ? `estudiante ${index + 1}`
+                      : student.full_name;
+
+                    return (
+                      <tr
+                        key={student.id}
+                        className={`transition-colors ${style.rowBg}`}
                       >
-                        <span
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium text-xs ${status.bg}`}
+                        <td className="whitespace-nowrap px-4 py-3 font-medium text-neutral-900 text-sm">
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => onSelectStudent(student)}
+                              className="-my-3 inline-flex cursor-pointer items-center rounded-md py-3 text-left font-semibold text-neutral-900 transition-colors hover:text-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+                              aria-label={`Ver detalle de ${studentLabel}`}
+                            >
+                              {maskName(student.full_name, privacyMode)}
+                            </button>
+                          </div>
+                        </td>
+                        <td className="hidden whitespace-nowrap px-4 py-3 text-neutral-600 text-sm md:table-cell">
+                          {student.course_name || "—"}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-center text-neutral-600 text-sm">
+                          <span className="inline-flex items-center justify-center rounded-full bg-leve-100 px-2.5 py-0.5 font-semibold text-neutral-800 text-xs">
+                            {formatChileNumber(
+                              Number(student.positive_annotations_count) || 0,
+                            )}
+                          </span>
+                          {student.ai_analysis &&
+                            student.ai_analysis.positivas > 0 && (
+                              <span className="ml-1 inline-flex items-center rounded-full bg-brand-100 px-1.5 py-0.5 font-semibold text-11px text-brand-800">
+                                +{student.ai_analysis.positivas}
+                              </span>
+                            )}
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-center text-neutral-600 text-sm">
+                          <span
+                            className={`inline-flex items-center justify-center rounded-full px-2.5 py-0.5 font-semibold text-xs ${style.badge}`}
+                          >
+                            {formatChileNumber(effectiveNeg)}
+                          </span>
+                          {student.ai_analysis &&
+                            student.ai_analysis.negativas > negativeCount && (
+                              <span
+                                className="ml-1 inline-flex items-center rounded-full bg-brand-50 px-1.5 py-0.5 font-semibold text-11px text-brand-600"
+                                title={`${negativeCount} registradas + ${student.ai_analysis.negativas} IA`}
+                              >
+                                IA
+                              </span>
+                            )}
+                        </td>
+                        <td className="hidden whitespace-nowrap px-4 py-3 text-neutral-600 text-sm lg:table-cell">
+                          {formatChileDate(student.last_annotation_date)}
+                        </td>
+                        <td
+                          className="whitespace-nowrap px-4 py-3 text-sm"
+                          aria-label={`Estado disciplinario: ${status.text}`}
                         >
                           <span
-                            className={`inline-block size-2 rounded-full ${style.dot}`}
-                            aria-hidden="true"
-                          />
-                          <span className="hidden md:inline">
-                            {status.text}
+                            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium text-xs ${status.bg}`}
+                          >
+                            <span
+                              className={`inline-block size-2 rounded-full ${style.dot}`}
+                              aria-hidden="true"
+                            />
+                            <span className="hidden md:inline">
+                              {status.text}
+                            </span>
                           </span>
-                        </span>
-                      </td>
-                      <td className="hidden whitespace-nowrap px-4 py-3 text-sm md:table-cell">
-                        {(() => {
-                          const statuses = cartaStatuses[student.id];
-                          if (!statuses || statuses.length === 0) {
-                            return <span className="text-neutral-500">—</span>;
-                          }
-                          const sorted = [...statuses].sort((a, b) => {
-                            if (a === "Pendiente") return -1;
-                            if (b === "Pendiente") return 1;
-                            if (a === "Procesada" && b === "Archivada")
-                              return -1;
-                            if (a === "Archivada" && b === "Procesada")
-                              return 1;
-                            return 0;
-                          });
-                          return (
-                            <div className="flex flex-wrap gap-1">
-                              {sorted.map((s) => {
-                                const badge = CARD_STATUS_BADGE[s];
-                                if (!badge) return null;
-                                return (
-                                  <span
-                                    key={s}
-                                    className={`inline-flex items-center rounded-full px-2 py-0.5 font-medium text-11px ${badge.bg} ${badge.textClass}`}
-                                  >
-                                    {s}
-                                  </span>
-                                );
-                              })}
-                            </div>
-                          );
-                        })()}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                        </td>
+                        <td className="hidden whitespace-nowrap px-4 py-3 text-sm md:table-cell">
+                          {(() => {
+                            const statuses = cartaStatuses[student.id];
+                            if (!statuses || statuses.length === 0) {
+                              return (
+                                <span className="text-neutral-500">—</span>
+                              );
+                            }
+                            const sorted = [...statuses].sort((a, b) => {
+                              if (a === "Pendiente") return -1;
+                              if (b === "Pendiente") return 1;
+                              if (a === "Procesada" && b === "Archivada")
+                                return -1;
+                              if (a === "Archivada" && b === "Procesada")
+                                return 1;
+                              return 0;
+                            });
+                            return (
+                              <div className="flex flex-wrap gap-1">
+                                {sorted.map((s) => {
+                                  const badge = CARD_STATUS_BADGE[s];
+                                  if (!badge) return null;
+                                  return (
+                                    <span
+                                      key={s}
+                                      className={`inline-flex items-center rounded-full px-2 py-0.5 font-medium text-11px ${badge.bg} ${badge.textClass}`}
+                                    >
+                                      {s}
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            );
+                          })()}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      ) : null}
 
       {/* Footer: Pagination info and color legend */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="hidden flex-col gap-3 sm:flex sm:flex-row sm:items-center sm:justify-between">
         <p className="text-neutral-600 text-sm">
           Mostrando{" "}
           <span className="font-medium text-neutral-700">
-            {filteredStudents.length}
+            {formatChileNumber(filteredStudents.length)}
           </span>{" "}
           de{" "}
           <span className="font-medium text-neutral-700">
-            {students.length}
+            {formatChileNumber(students.length)}
           </span>{" "}
           estudiantes
         </p>

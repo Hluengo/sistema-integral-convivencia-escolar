@@ -28,10 +28,7 @@ import {
   X,
 } from "lucide-react";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
-import {
-  SidebarUserMenu,
-  SidebarAulaSeguraAlert,
-} from "./SidebarUserMenu";
+import { SidebarUserMenu, SidebarAulaSeguraAlert } from "./SidebarUserMenu";
 import { fetchInstitutionDocumentSettings } from "../../shared/api/services/institution.service";
 import { useAuthStore } from "../../shared/lib/stores/authStore";
 
@@ -196,9 +193,9 @@ function SidebarContent({
   ];
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       <div
-        className={`flex min-h-20 items-center border-white/10 border-b bg-navy-900 ${isCollapsed && !mobile ? "justify-center px-3 py-4" : "gap-3 px-5 py-4"}`}
+        className={`flex min-h-20 shrink-0 items-center border-white/10 border-b bg-navy-900 ${mobile ? "gap-3 py-4 pr-14 pl-5" : isCollapsed ? "justify-center px-3 py-4" : "gap-3 px-5 py-4"}`}
       >
         <SidebarBrand showText={!isCollapsed || mobile} />
         {isCollapsed && !mobile && (
@@ -233,7 +230,7 @@ function SidebarContent({
       </div>
 
       <nav
-        className="min-h-0 flex-1 space-y-3 overflow-y-auto px-2 py-3"
+        className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-2 py-3"
         aria-label="Secciones principales"
       >
         {groups.map(([label, ids]) => {
@@ -251,7 +248,7 @@ function SidebarContent({
               className="space-y-1"
             >
               {(!isCollapsed || mobile) && (
-              <p className="px-3 text-[13px] font-semibold text-slate-400 uppercase tracking-[0.12em]">
+                <p className="px-3 text-[13px] font-semibold text-slate-400 uppercase tracking-[0.12em]">
                   {label}
                 </p>
               )}
@@ -269,7 +266,7 @@ function SidebarContent({
                       onViewChange(item.id);
                       onNavigate?.();
                     }}
-                  className={`group relative flex min-h-11 w-full cursor-pointer select-none items-center gap-3 rounded-lg border border-transparent font-medium text-sm transition-colors duration-150 ${isCollapsed && !mobile ? "justify-center px-0" : "px-3"}
+                    className={`group relative flex min-h-11 w-full cursor-pointer select-none items-center gap-3 rounded-lg border border-transparent font-medium text-sm transition-colors duration-150 ${isCollapsed && !mobile ? "justify-center px-0" : "px-3"}
                 ${
                   isActive
                     ? "bg-navy-700 font-semibold text-white before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-sky-300"
@@ -446,7 +443,7 @@ export default memo(function Sidebar({
       {mobileOpen && (
         <div
           ref={mobileSidebarRef}
-          className="fixed inset-y-0 left-0 z-50 w-[280px] translate-x-0 border-r border-white/10 bg-navy-900 shadow-xl shadow-neutral-950/20 transition-transform duration-200 ease-out-expo xl:hidden"
+          className="fixed inset-y-0 left-0 z-50 h-dvh w-[min(280px,calc(100vw-24px))] translate-x-0 border-r border-white/10 bg-navy-900 shadow-xl shadow-neutral-950/20 transition-transform duration-200 ease-out-expo xl:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Menú móvil"
@@ -468,7 +465,7 @@ export default memo(function Sidebar({
       )}
 
       <aside
-        className={`relative hidden shrink-0 flex-col border-navy-800 border-r bg-navy-900 transition-[width] duration-200 ease-out-expo xl:flex ${
+        className={`relative hidden h-full min-h-0 shrink-0 flex-col border-navy-800 border-r bg-navy-900 transition-[width] duration-200 ease-out-expo xl:flex ${
           isCollapsed ? "w-[72px]" : "w-[248px]"
         }`}
         aria-label="Barra de navegación principal"

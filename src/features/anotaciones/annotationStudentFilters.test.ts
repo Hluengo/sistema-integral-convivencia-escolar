@@ -62,7 +62,10 @@ describe("annotationStudentFilters", () => {
   });
 
   it("Todos incluye estudiantes sin anotaciones positivas, negativas ni carta", () => {
-    assert.equal(matchesAnnotationFilter({ annotations_count: 0 }, "todos"), true);
+    assert.equal(
+      matchesAnnotationFilter({ annotations_count: 0 }, "todos"),
+      true,
+    );
     assert.equal(
       matchesAnnotationFilter(
         { annotations_count: 0, effective_letter_type: null },
