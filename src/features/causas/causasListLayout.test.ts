@@ -116,6 +116,21 @@ describe("Listado de causas activas", () => {
     assert.match(history, /privacyMode/);
   });
 
+  it("protege el correo del apoderado en la bitácora y títulos de comunicaciones", () => {
+    const bitacora = read("../timeline/BitacoraTab.tsx");
+    assert.match(bitacora, /privacyMode \? "correo protegido" : causa\.apoderadoEmail/);
+    assert.match(bitacora, /Enviado a correo protegido/);
+    assert.match(bitacora, /privacyMode \? "Registro protegido" : entry\.titulo/);
+  });
+
+  it("muestra etiquetas legibles de hitos en el historial del expediente", () => {
+    const history = read("expediente/ExpedienteHistoryPanel.tsx");
+    assert.match(history, /getBaseChecklist/);
+    assert.match(history, /MILESTONE_LABELS\.get\(entry\.milestoneId\)/);
+    assert.doesNotMatch(history, /Hito: \{entry\.milestoneId\}/);
+    assert.match(history, /Hecho vinculado/);
+  });
+
   it("no presenta los hitos registrados como una conclusión sobre debido proceso", () => {
     const closed = read("ClosedCases.tsx");
     assert.match(closed, /Hitos registrados/);

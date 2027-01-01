@@ -21,6 +21,7 @@ import Button from "../../shared/ui/Button";
 import ConfirmDialog from "../../shared/ConfirmDialog";
 import { useAuthStore } from "../../shared/lib/stores/authStore";
 import { canReopenCausaForRoles } from "../../shared/lib/causaPermissions";
+import { formatChileDate } from "../../shared/lib/dateTime";
 
 interface ClosedCasesProps {
   causas: Causa[];
@@ -225,11 +226,12 @@ function ClosedCases({
                       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-11px text-neutral-600">
                         <span className="flex items-center gap-1">
                           <CalendarDays className="h-3 w-3 text-neutral-500" />
-                          Abierto: {causa.fechaApertura}
+                          Abierto: {formatChileDate(causa.fechaApertura)}
                         </span>
                         <span className="flex items-center gap-1">
                           <CheckCircle2 className="h-3 w-3 text-success-500" />
-                          Cerrado: {causa.fechaUltimaActualizacion}
+                          Cerrado:{" "}
+                          {formatChileDate(causa.fechaUltimaActualizacion)}
                         </span>
                         <span className="flex items-center gap-1">
                           <Clock className="h-3 w-3 text-neutral-500" />
@@ -280,6 +282,7 @@ function ClosedCases({
                         onClick={() => onSelectCausa(causa)}
                         className="rounded-lg px-3 py-1.5 text-xs"
                         title="Ver detalle del caso"
+                        aria-label={`Ver detalle del expediente ${causa.id}`}
                       >
                         <FileText className="h-3 w-3" aria-hidden="true" />
                         <span>Ver</span>

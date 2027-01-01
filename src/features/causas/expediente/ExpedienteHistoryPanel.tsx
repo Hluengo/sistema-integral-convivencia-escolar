@@ -24,6 +24,7 @@ import {
 } from "../../../shared/api/services/storage.service";
 import { openDocument } from "../../../shared/api/services/storage.service";
 import { formatChileDateTime } from "../../../shared/lib/dateTime";
+import { getBaseChecklist } from "../../../shared/lib/data";
 import { nowDateOnly } from "../../../shared/lib/dateUtils";
 import type { Causa, ExpedienteHistoryEntry } from "../../../shared/lib/types";
 import { useTimelineContext } from "../../../shared/lib/useTimelineContext";
@@ -65,6 +66,13 @@ const STATUS_LABELS: Record<ExpedienteHistoryEntry["status"], string> = {
   rectificado: "Rectificado",
   invalidado: "Invalidado",
 };
+
+const MILESTONE_LABELS = new Map(
+  [...getBaseChecklist(1), ...getBaseChecklist(2)].map((item) => [
+    item.id,
+    item.label,
+  ]),
+);
 
 export default function ExpedienteHistoryPanel({
   causa,
@@ -403,7 +411,7 @@ export default function ExpedienteHistoryPanel({
         !error &&
         (entries.length > 0 ? (
           <div className="space-y-2">
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-neutral-600">
               Mostrando{" "}
               <strong className="text-neutral-700">{entries.length}</strong> de{" "}
               {entries.length} registros.
@@ -464,9 +472,15 @@ export default function ExpedienteHistoryPanel({
                           </span>
                         )}
                         {entry.milestoneId && (
-                          <span>Hito: {entry.milestoneId}</span>
+                          <span title={entry.milestoneId}>
+                            Hito:{" "}
+                            {MILESTONE_LABELS.get(entry.milestoneId) ??
+                              entry.milestoneId}
+                          </span>
                         )}
-                        {entry.hechoId && <span>Hecho: {entry.hechoId}</span>}
+                        {entry.hechoId && (
+                          <span title={entry.hechoId}>Hecho vinculado</span>
+                        )}
                         {entry.recordedAt &&
                           entry.recordedAt !== entry.occurredAt && (
                             <span>

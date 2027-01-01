@@ -373,7 +373,7 @@ export default function NewCausaForm({
         </div>
 
         <div className="sticky bottom-0 -mx-4 border-neutral-100 border-t bg-white/95 px-4 pt-2 pb-1 backdrop-blur sm:-mx-6 sm:px-6">
-          <div className="flex items-center justify-end gap-2 pt-1">
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
             <Button type="button" variant="ghost" onClick={onDiscard}>
               Descartar borrador
             </Button>

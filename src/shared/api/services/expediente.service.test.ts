@@ -152,6 +152,30 @@ describe("expediente agregado", () => {
     assert.ok(hitos[0]?.participants.includes("VICENTE OMAR DELGADO MOLINA"));
   });
 
+  it("muestra el nombre del archivo de bitácora sin exponer la ruta de almacenamiento", async () => {
+    const { buildExpedienteHistory } = await import("./expediente.service");
+    const expediente = createExpediente();
+    expediente.causa.bitacora = [
+      {
+        id: "log-adjunto",
+        fecha: "2026-09-25T10:00:00.000Z",
+        tipo: "Entrevista",
+        titulo: "Entrevista con adjunto",
+        descripcion: "Se adjunta acta.",
+        participantes: ["estudiante"],
+        documentoAdjunto: "tenant-1/DC-2026-001/acta-entrevista.pdf",
+        compartidoGrupal: false,
+      } as unknown as Causa["bitacora"][number],
+    ];
+    const entries = buildExpedienteHistory(expediente);
+    const entry = entries.find((item) => item.id === "bitacora:log-adjunto");
+    assert.equal(entry?.documentNames[0], "acta-entrevista.pdf");
+    assert.equal(
+      entry?.documentPaths[0],
+      "tenant-1/DC-2026-001/acta-entrevista.pdf",
+    );
+  });
+
   it("colapsa el duplicado exacto entre evento y bitácora sin vínculo y conserva el evento", async () => {
     const { buildExpedienteHistory } = await import("./expediente.service");
     const expediente = createExpediente();

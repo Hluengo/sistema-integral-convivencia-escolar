@@ -219,6 +219,17 @@ describe("computeBreaches", () => {
     assert.match(breaches[0], /Revisión de resguardo/);
   });
 
+  it("no duplica el prefijo ALERTA en las alertas legales de plazo", () => {
+    const causa = makeCausa({
+      fechaApertura: "2026-01-01",
+      estadoActual: "En Proceso de Indagación" as EstadoCausa,
+    });
+    const breaches = computeTestBreaches(causa);
+    for (const breach of breaches) {
+      assert.doesNotMatch(breach, /ALERTA LEGAL: ALERTA:/i);
+    }
+  });
+
   it("alerta por resolución ejecutoriada sin informar derecho a apelación", () => {
     const causa = makeCausa({
       estadoActual: "Resolución Ejecutoriada" as EstadoCausa,

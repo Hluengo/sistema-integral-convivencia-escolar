@@ -343,7 +343,7 @@ const BitacoraTabContent = memo(function BitacoraTabContent({
       {showChronology &&
         (filtered.length > 0 ? (
           <div className="space-y-3">
-            <p className="text-xs text-neutral-500">
+            <p className="text-xs text-neutral-600">
               Mostrando{" "}
               <strong className="text-neutral-700">{filtered.length}</strong> de{" "}
               {entries.length} comunicaciones
@@ -378,8 +378,10 @@ const BitacoraTabContent = memo(function BitacoraTabContent({
                         </span>
                         {isNotificacion && causa.apoderadoEmail && (
                           <span className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-11px font-medium text-blue-700">
-                            <Mail className="size-3" /> Enviado a{" "}
-                            {causa.apoderadoEmail}
+                            <Mail className="size-3" />{" "}
+                            {privacyMode
+                              ? "Enviado a correo protegido"
+                              : `Enviado a ${causa.apoderadoEmail}`}
                           </span>
                         )}
                         {hasCorreo && (

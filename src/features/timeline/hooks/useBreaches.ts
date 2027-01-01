@@ -18,6 +18,10 @@ import {
  * Lógica pura de detección de brechas de debido proceso (ley y reglamento aplicables).
  * Separada del hook para poder testearla sin infraestructura de rendering.
  */
+function legalAlert(message: string): string {
+  return `ALERTA LEGAL: ${message.replace(/^ALERTA:\s*/i, "")}`;
+}
+
 export function computeBreaches(causa: Causa, today?: string): string[] {
   const result: string[] = [];
   const hasAcompanamiento = causa.checklistDebidoProceso.find(
@@ -76,14 +80,14 @@ export function computeBreaches(causa: Causa, today?: string): string[] {
       `INCUMPLIMIENTO LEGAL: ${plazoInvestigacion.mensaje}. Máximo permitido: ${maxPlazoInvestigacionDias} días ${unidadPlazo} (Ley 21809, Art. 16E, letra g).`,
     );
   } else if (plazoInvestigacion.estado === "alerta") {
-    result.push(`ALERTA LEGAL: ${plazoInvestigacion.mensaje}`);
+    result.push(legalAlert(plazoInvestigacion.mensaje));
   }
 
   const plazoInformeConcluyente = verificarPlazoInformeConcluyente(causa);
   if (plazoInformeConcluyente.estado === "vencido") {
     result.push(`INCUMPLIMIENTO LEGAL: ${plazoInformeConcluyente.mensaje}.`);
   } else if (plazoInformeConcluyente.estado === "alerta") {
-    result.push(`ALERTA LEGAL: ${plazoInformeConcluyente.mensaje}`);
+    result.push(legalAlert(plazoInformeConcluyente.mensaje));
   }
 
   const plazoSuspension = verificarPlazoSuspension(causa);
@@ -92,7 +96,7 @@ export function computeBreaches(causa: Causa, today?: string): string[] {
       `INCUMPLIMIENTO LEGAL: ${plazoSuspension.mensaje}. Máximo permitido: ${MAX_PLAZO_SUSPENSION_DIAS} días hábiles (Ley 21809, Art. 16E, letra j).`,
     );
   } else if (plazoSuspension.estado === "alerta") {
-    result.push(`ALERTA LEGAL: ${plazoSuspension.mensaje}`);
+    result.push(legalAlert(plazoSuspension.mensaje));
   }
 
   const plazoNotificacion = verificarPlazoNotificacionSuperintendencia(causa);
@@ -101,7 +105,7 @@ export function computeBreaches(causa: Causa, today?: string): string[] {
       `INCUMPLIMIENTO LEGAL: ${plazoNotificacion.mensaje}. Plazo: ${MAX_PLAZO_NOTIFICACION_SUPERINTENDENCIA_DIAS} días hábiles (Ley 21809, Art. 16E).`,
     );
   } else if (plazoNotificacion.estado === "alerta") {
-    result.push(`ALERTA LEGAL: ${plazoNotificacion.mensaje}`);
+    result.push(legalAlert(plazoNotificacion.mensaje));
   }
 
   if (causa.esDenunciaConfidencial && !causa.identidadReservada) {

@@ -114,6 +114,12 @@ function documentNamesFor(
     .map((document) => document.display_name || document.original_name);
 }
 
+function documentFileName(path: string): string {
+  const clean = path.split("?")[0]?.split("#")[0] ?? path;
+  const name = clean.split("/").filter(Boolean).pop();
+  return name || path;
+}
+
 function documentPathsFor(
   entry: Pick<ExpedienteHistoryEntry, "milestoneId" | "hechoId"> & {
     eventId?: string;
@@ -190,7 +196,9 @@ export function buildExpedienteHistory(
       participants: entry.participantes,
       milestoneId: null,
       hechoId: null,
-      documentNames: entry.documentoAdjunto ? [entry.documentoAdjunto] : [],
+      documentNames: entry.documentoAdjunto
+        ? [documentFileName(entry.documentoAdjunto)]
+        : [],
       documentPaths: entry.documentoAdjunto ? [entry.documentoAdjunto] : [],
       status: "vigente",
       origin: entry.compartidoGrupal ? "grupal" : "individual",
