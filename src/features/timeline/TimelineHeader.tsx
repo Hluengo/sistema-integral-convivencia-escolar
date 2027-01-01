@@ -2,7 +2,11 @@
 
 import type { Causa, UserRole } from "../../shared/lib/types";
 import { AlertTriangle, LockKeyhole, Pencil, Trash2, X } from "lucide-react";
-import { getCausaStatus } from "../causas/causaPresentation";
+import {
+  getCausaDeadline,
+  getCausaStatus,
+} from "../causas/causaPresentation";
+import { getCausaOperationalPhase } from "../causas/causaOperationalSummary";
 import { DetailModalHeader } from "../../shared/ui/DetailModal";
 
 interface TimelineHeaderProps {
@@ -47,6 +51,13 @@ export default function TimelineHeader({
     .map((part) => part[0])
     .join("")
     .toUpperCase();
+  const deadline = getCausaDeadline(causa);
+  const operationalPhase = getCausaOperationalPhase(causa);
+  const deadlineToneClasses: Record<string, string> = {
+    overdue: "border-gravisima-200 bg-gravisima-50 text-gravisima-700",
+    warning: "border-grave-200 bg-grave-50 text-grave-700",
+    normal: "border-neutral-200 bg-neutral-100 text-neutral-700",
+  };
   return (
     <>
       <DetailModalHeader
@@ -70,6 +81,19 @@ export default function TimelineHeader({
             <span className="inline-flex items-center gap-1 rounded-md border border-leve-200 bg-leve-50 px-2 py-0.5 font-medium text-leve-700">
               <span className="size-1.5 rounded-full bg-leve-500" />
               {getCausaStatus(causa)}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-neutral-100 px-2 py-0.5 font-medium text-neutral-700">
+              {operationalPhase}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-md border border-neutral-200 bg-neutral-100 px-2 py-0.5 font-medium text-neutral-700 text-xs">
+              {causa.responsable || "—"}
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-semibold text-xs ${
+                deadlineToneClasses[deadline.tone] ?? deadlineToneClasses.normal
+              }`}
+            >
+              {deadline.text}
             </span>
             {privacyMode && (
               <span className="inline-flex items-center gap-1 rounded-md bg-neutral-100 px-2 py-0.5 font-medium text-neutral-600">
