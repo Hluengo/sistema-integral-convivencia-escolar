@@ -4,8 +4,12 @@
  */
 
 import { useState } from "react";
+import { FileText } from "lucide-react";
 import type { Causa, FaseProcedimental, UserRole } from "@/shared/lib/types";
-import { getCausaOperationalPhase } from "../causas/causaOperationalSummary";
+import {
+  getCausaOperationalPhase,
+  getCausaOperationalSummary,
+} from "../causas/causaOperationalSummary";
 import TimelineHeader from "./TimelineHeader";
 import TimelineTabs from "./TimelineTabs";
 import TimelineTabPanels from "./TimelineTabPanels";
@@ -16,6 +20,8 @@ import { useBreaches } from "./hooks/useBreaches";
 import type { TimelineTab } from "./timelineTabs.types";
 import TimelineOverlays from "./TimelineOverlays";
 import IncidentePanel from "./IncidentePanel";
+import CausaContextPanel from "./CausaContextPanel";
+import Drawer from "../../shared/ui/Drawer";
 
 interface InteractiveTimelineProps {
   causa: Causa;
@@ -64,6 +70,7 @@ export default function InteractiveTimeline({
   const [showEdit, setShowEdit] = useState(false);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
   const [showForceClose, setShowForceClose] = useState(false);
+  const [showContextPanel, setShowContextPanel] = useState(false);
 
   const timelineValue = useTimelineController({
     causa,
@@ -73,10 +80,52 @@ export default function InteractiveTimeline({
   });
   const currentFase = getCausaOperationalPhase(causa);
   const breaches = useBreaches(causa);
+  const summary = getCausaOperationalSummary(causa);
+  const contextSummary = {
+    currentPhase: summary.currentPhase,
+    nextChecklistItem: summary.nextChecklistItem
+      ? {
+          label: summary.nextChecklistItem.label,
+          phase: summary.nextChecklistPhase ?? "",
+        }
+      : null,
+    completedHitos: summary.completedHitos,
+    totalHitos: summary.totalHitos,
+    documentsCount: summary.documentsCount,
+    historyCount: summary.historyCount,
+  };
 
   return (
     <TimelineProvider value={timelineValue}>
-      <div className="flex h-full min-h-0 flex-col overflow-hidden bg-surface-sunken text-slate-800 antialiased">
+      {/* Panel lateral de contexto en móvil (drawer desplegable) */}
+      <Drawer
+        open={showContextPanel}
+        onOpenChange={setShowContextPanel}
+        title={`Contexto · ${causa.id}`}
+        description="Etapa, responsable, próximo vencimiento y acciones principales del expediente"
+        placement="right"
+        size="lg"
+      >
+        <CausaContextPanel
+          causa={causa}
+          summary={contextSummary}
+          privacyMode={privacyMode}
+          onRegisterHito={() => {
+            setActiveTab("bitacora");
+            setShowContextPanel(false);
+          }}
+          onViewHistory={() => {
+            setActiveTab("bitacora");
+            setShowContextPanel(false);
+          }}
+        />
+      </Drawer>
+
+      <div
+        className={`flex h-full min-h-0 overflow-hidden bg-surface-sunken text-slate-800 antialiased ${
+          showContextPanel ? "lg:hidden" : ""
+        }`}
+      >
         <TimelineHeader
           causa={causa}
           currentRole={currentRole}
@@ -126,6 +175,17 @@ export default function InteractiveTimeline({
             setSelectedPhase(phase ?? currentFase);
           }}
         />
+
+        {/* Botón flotante para abrir el contexto en móvil */}
+        <button
+          type="button"
+          className="lg:hidden fixed bottom-4 right-4 z-50 flex min-h-11 min-w-11 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg hover:bg-brand-800 active:scale-95"
+          aria-label="Ver contexto del expediente"
+          onClick={() => setShowContextPanel(true)}
+        >
+          <FileText className="size-5" aria-hidden="true" />
+        </button>
+
         <footer className="flex flex-col items-center justify-between gap-2 border-slate-200 border-t bg-white/70 px-8 py-4 text-xs text-slate-600 sm:flex-row">
           <span>Sistema Integral de Gestión de Convivencia Escolar · v3.4</span>
           <span className="font-mono text-11px">
@@ -133,6 +193,20 @@ export default function InteractiveTimeline({
           </span>
         </footer>
       </div>
+
+      {/* Panel lateral de contexto en escritorio (fijo a la derecha) */}
+      <aside
+        className="hidden lg:flex flex-col w-[320px] shrink-0 overflow-y-auto border-l border-neutral-200 bg-surface-sunken p-4 sm:p-6"
+        aria-label="Contexto del expediente"
+      >
+        <CausaContextPanel
+          causa={causa}
+          summary={contextSummary}
+          privacyMode={privacyMode}
+          onRegisterHito={() => setActiveTab("bitacora")}
+          onViewHistory={() => setActiveTab("bitacora")}
+        />
+      </aside>
     </TimelineProvider>
   );
 }
