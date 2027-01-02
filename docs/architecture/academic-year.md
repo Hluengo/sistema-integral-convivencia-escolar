@@ -76,9 +76,10 @@ funciones validan el año, usan intervalos semiabiertos marzo–enero con zona
 Chile y restringen `EXECUTE` a `authenticated` y `service_role`; `anon` y
 `public` no tienen ejecución.
 
-La migración solo está en el repositorio local: no se aplicó a una base remota.
-El frontend que la usa requiere que la migración se aplique en el entorno de
-destino antes de desplegar ese frontend. Las etiquetas y vistas deben seguir
+La migración se validó en la copia local aislada
+`runbook_audit_20261022_v3` y no se aplicó a una base remota. El frontend que la
+usa requiere que la migración se aplique en el entorno de destino antes de
+desplegar ese frontend. Las etiquetas y vistas deben seguir
 indicando que curso y nómina son los actuales. El análisis IA incluido en el
 resumen también es el último snapshot disponible, no un análisis versionado
 por año.

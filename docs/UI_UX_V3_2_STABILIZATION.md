@@ -59,13 +59,13 @@ migraciones remotas ni se realizaron operaciones de push, merge o deploy.
   las vistas autenticadas.
 
 La accesibilidad autenticada se evaluó localmente; el único flujo omitido
-requiere datos de cartas generables. La reproducción del historial completo de
-migraciones locales sigue bloqueada en
-`20261017183735_close_audit_authorization_gaps.sql` porque la base local no
-tiene `public.gmail_imports`. Las RPC académicas se ejecutaron directamente en
-Postgres local para probarlas, pero no quedaron registradas en el historial de
-migraciones; la migración del repositorio debe aplicarse normalmente en los
-entornos destino antes de desplegar el frontend. No se modificó ninguna base
+requiere datos de cartas generables. La base local de desarrollo `postgres`
+sigue sin `public.gmail_imports`, así que no se reintentó allí la cadena
+histórica ni se alteraron sus datos. Para aislar ese prerrequisito se usó la
+copia local vacía `runbook_audit_20261022_v3`, que ya contiene el fixture
+compartido; las migraciones `20270101140000` y `20270101150000` se aplicaron en
+una transacción y quedaron registradas en el ledger de esa copia. Las 24
+comprobaciones pgTAP se repitieron allí y pasaron. No se modificó ninguna base
 remota.
 
 ## Historial local
